@@ -462,7 +462,7 @@ void run(R (Solution::*fn)(Ts...), int argc = 0, char **argv = nullptr)
                 apply(fn, args);
                 []<size_t... Idx>(auto &&args, index_sequence<Idx...>)
                 {
-                    ((cout << "#" << (Idx + 1) << ": ",
+                    ((cout << (sizeof...(Ts) > 1 ? "#" + to_string(Idx + 1) + ": " : ""),
                       print_impl(cout, get<Idx + 1>(args), true)),
                      ...);
                 }(args, index_sequence_for<Ts...>{});
