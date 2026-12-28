@@ -74,7 +74,7 @@ _algo-trainer() {
 _algo-trainer_challenge() {
   local -a difficulties languages categories
   difficulties=(easy medium hard)
-  languages=(typescript javascript python java cpp rust go)
+  languages=(cpp)
   categories=(array string hash-table dynamic-programming tree graph sorting)
 
   _arguments \
@@ -82,7 +82,7 @@ _algo-trainer_challenge() {
     '(-d --difficulty)'{-d,--difficulty}'[Filter by difficulty]:difficulty:(easy medium hard)' \
     '(-c --category)'{-c,--category}'[Filter by category]:category:(array string hash-table dynamic-programming tree graph sorting searching binary-search backtracking greedy)' \
     '(-t --topic)'{-t,--topic}'[Filter by topic]:topic:' \
-    '(-l --language)'{-l,--language}'[Override default language]:language:(typescript javascript python java cpp rust go)' \
+    '(-l --language)'{-l,--language}'[Override default language]:language:(cpp)' \
     '(-f --force)'{-f,--force}'[Overwrite existing files]' \
     '--random[Start random problem (any difficulty)]' \
     '(-h --help)'{-h,--help}'[Show help message]'
@@ -118,7 +118,7 @@ _algo-trainer_config() {
     preferences.useEmoji
     preferences.useColors
   )
-  languages=(typescript javascript python java cpp rust go)
+  languages=(cpp)
 
   if (( CURRENT == 2 )); then
     _describe -t subcommands 'config subcommands' subcommands

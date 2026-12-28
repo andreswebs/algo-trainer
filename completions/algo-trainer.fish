@@ -30,7 +30,7 @@ complete -c algo-trainer -n '__fish_use_subcommand' -a progress -d 'View progres
 complete -c algo-trainer -n '__fish_seen_subcommand_from challenge' -s d -l difficulty -d 'Filter by difficulty' -a 'easy medium hard'
 complete -c algo-trainer -n '__fish_seen_subcommand_from challenge' -s c -l category -d 'Filter by category'
 complete -c algo-trainer -n '__fish_seen_subcommand_from challenge' -s t -l topic -d 'Filter by topic'
-complete -c algo-trainer -n '__fish_seen_subcommand_from challenge' -s l -l language -d 'Override default language' -a 'typescript javascript python java cpp rust go'
+complete -c algo-trainer -n '__fish_seen_subcommand_from challenge' -s l -l language -d 'Override default language' -a 'cpp'
 complete -c algo-trainer -n '__fish_seen_subcommand_from challenge' -s f -l force -d 'Overwrite existing files'
 complete -c algo-trainer -n '__fish_seen_subcommand_from challenge' -l random -d 'Start random problem'
 complete -c algo-trainer -n '__fish_seen_subcommand_from challenge' -s h -l help -d 'Show help message'
