@@ -23,7 +23,7 @@ import {
 } from '../../types/global.ts';
 import { pathExists } from '../../utils/fs.ts';
 import { logger, outputData } from '../../utils/output.ts';
-import { ExitCode } from '../exit-codes.ts';
+import { ExitCode, getExitCodeForError } from '../exit-codes.ts';
 import { showCommandHelp } from './help.ts';
 import { requireWorkspace } from './shared.ts';
 
@@ -275,6 +275,6 @@ export async function runCommand(args: Args): Promise<CommandResult> {
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     logger.error(`Run failed: ${message}`);
-    return { success: false, exitCode: ExitCode.GENERAL_ERROR };
+    return { success: false, exitCode: getExitCodeForError(error) };
   }
 }

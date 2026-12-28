@@ -15,7 +15,7 @@ complete -c algo-trainer -l verbose -d 'Enable verbose output'
 complete -c algo-trainer -l quiet -d 'Suppress non-essential output'
 complete -c algo-trainer -l no-color -d 'Disable colored output'
 complete -c algo-trainer -l no-emoji -d 'Disable emoji in output'
-complete -c algo-trainer -s c -l config -d 'Specify custom config file path' -r
+complete -c algo-trainer -l config -d 'Specify custom config file path' -r
 
 # Commands
 complete -c algo-trainer -n '__fish_use_subcommand' -a challenge -d 'Start a new coding challenge'

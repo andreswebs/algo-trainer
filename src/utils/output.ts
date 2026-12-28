@@ -101,6 +101,14 @@ function colorize(text: string, color: keyof typeof colors): string {
 }
 
 /**
+ * Prefix for a message that starts with an emoji, or nothing when emoji are disabled
+ * @example logger.log(`${emoji('📚')}Teaching Guide`)
+ */
+export function emoji(symbol: string): string {
+  return options.useEmoji ? `${symbol} ` : '';
+}
+
+/**
  * Table configuration for logger.table()
  */
 export interface TableConfig {

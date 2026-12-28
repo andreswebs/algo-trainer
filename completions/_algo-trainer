@@ -16,7 +16,7 @@ _algo-trainer() {
     '--quiet[Suppress non-essential output]'
     '--no-color[Disable colored output]'
     '--no-emoji[Disable emoji in output]'
-    '(-c --config)'{-c,--config}'[Specify custom config file path]:config file:_files'
+    '--config[Specify custom config file path]:config file:_files'
   )
 
   # Main command completion

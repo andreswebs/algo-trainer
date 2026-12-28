@@ -1,6 +1,0 @@
-# TC-'$tc': Teach command test
-# Expected: varies
-# Exit code: varies
-
-$ EXE --no-emoji --no-color teach generate two-sum 2>&1 >/dev/null || true
->=

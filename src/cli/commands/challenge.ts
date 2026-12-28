@@ -28,7 +28,7 @@ import {
   type SupportedLanguage,
 } from '../../types/global.ts';
 import { ProblemError, WorkspaceError } from '../../utils/errors.ts';
-import { logger } from '../../utils/output.ts';
+import { emoji, logger } from '../../utils/output.ts';
 import { ExitCode } from '../exit-codes.ts';
 import { promptDifficulty } from '../prompts.ts';
 import { showCommandHelp } from './help.ts';
@@ -284,7 +284,7 @@ async function loadTeachingGuidance(
     logger.newline();
     const intro = engine.getIntroduction();
     if (intro) {
-      logger.log('📚 Teaching Guide');
+      logger.log(`${emoji('📚')}Teaching Guide`);
       logger.separator(50, '═');
       logger.newline();
       logger.log(intro);
@@ -293,7 +293,7 @@ async function loadTeachingGuidance(
 
     const prePrompt = engine.getPrePrompt();
     if (prePrompt) {
-      logger.log('💡 Getting Started');
+      logger.log(`${emoji('💡')}Getting Started`);
       logger.separator(50, '═');
       logger.newline();
       logger.log(prePrompt);
@@ -301,7 +301,7 @@ async function loadTeachingGuidance(
     }
 
     if (intro || prePrompt) {
-      logger.info("💬 Use 'algo-trainer hint' for progressive hints if you get stuck");
+      logger.info(`${emoji('💬')}Use 'algo-trainer hint' for progressive hints if you get stuck`);
     }
   } catch (error) {
     logger.warn(

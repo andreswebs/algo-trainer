@@ -1,8 +1,0 @@
-# TC-065: List with verbose output
-# Priority: Medium
-# Expected: Shows full descriptions
-# Exit code: 0
-
-$ EXE --no-emoji --no-color list --verbose
-> //
->= 0

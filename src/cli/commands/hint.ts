@@ -14,7 +14,7 @@ import {
   updateProblemMetadata,
 } from '../../core/workspace/generation.ts';
 import type { CommandResult, SupportedLanguage } from '../../types/global.ts';
-import { logger } from '../../utils/output.ts';
+import { emoji, logger } from '../../utils/output.ts';
 import { ExitCode, getExitCodeForError } from '../exit-codes.ts';
 import { showCommandHelp } from './help.ts';
 import { requireProblemManager, requireWorkspace, resolveProblem } from './shared.ts';
@@ -97,7 +97,7 @@ function displayHints(
   if (showAll) {
     // Show all hints
     logger.newline();
-    logger.log('📚 All Available Hints:');
+    logger.log(`${emoji('📚')}All Available Hints:`);
     logger.newline();
     hints.forEach((hint, index) => {
       displayHint(index, hint, hintsUsed.includes(index));
@@ -117,7 +117,7 @@ function displayHints(
     }
 
     logger.newline();
-    logger.log(`💡 Hint Level ${requestedLevel}:`);
+    logger.log(`${emoji('💡')}Hint Level ${requestedLevel}:`);
     logger.newline();
     displayHint(index, hints[index], hintsUsed.includes(index));
     if (!hintsUsed.includes(index)) {
@@ -132,7 +132,7 @@ function displayHints(
   if (nextHintIndex === -1) {
     // All hints have been used, show summary
     logger.newline();
-    logger.log('✨ All hints have been viewed!');
+    logger.log(`${emoji('✨')}All hints have been viewed!`);
     logger.newline();
     hints.forEach((hint, index) => {
       displayHint(index, hint, true);
@@ -142,7 +142,7 @@ function displayHints(
 
   // Show the next hint
   logger.newline();
-  logger.log(`💡 Next Hint (Level ${nextHintIndex + 1} of ${hints.length}):`);
+  logger.log(`${emoji('💡')}Next Hint (Level ${nextHintIndex + 1} of ${hints.length}):`);
   logger.newline();
   displayHint(nextHintIndex, hints[nextHintIndex], false);
   newHintsUsed.push(nextHintIndex);
@@ -154,7 +154,9 @@ function displayHints(
 
   if (newHintsUsed.length < hints.length) {
     logger.newline();
-    logger.log(`💬 Use 'algo-trainer hint --level ${nextHintIndex + 2}' for the next hint`);
+    logger.log(
+      `${emoji('💬')}Use 'algo-trainer hint --level ${nextHintIndex + 2}' for the next hint`,
+    );
   }
 
   return newHintsUsed.sort((a, b) => a - b);
@@ -223,7 +225,7 @@ export async function hintCommand(args: Args): Promise<CommandResult> {
     const options = extractHintOptions(args);
     const config = configManager.getConfig();
 
-    await requireWorkspace();
+    const workspaceRoot = (await requireWorkspace()).root;
     const manager = await requireProblemManager();
 
     if (!options.problemSlug) {
@@ -253,17 +255,17 @@ export async function hintCommand(args: Args): Promise<CommandResult> {
     }
 
     const { exists, hintsUsed } = await loadProblemState(
-      config.workspace,
+      workspaceRoot,
       problem.slug,
       config.language,
     );
 
     logger.newline();
-    logger.log(`📝 ${problem.title} [${problem.difficulty.toUpperCase()}]`);
+    logger.log(`${emoji('📝')}${problem.title} [${problem.difficulty.toUpperCase()}]`);
 
     const updatedHintsUsed = displayHints(problem.hints, hintsUsed, options.level, options.all);
     await updateHintTracking(
-      config.workspace,
+      workspaceRoot,
       problem.slug,
       config.language,
       exists,

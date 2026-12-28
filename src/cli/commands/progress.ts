@@ -358,7 +358,7 @@ export async function progressCommand(args: Args): Promise<CommandResult> {
 
     // Get workspace from config
     const config = configManager.getConfig();
-    const workspaceRoot = config.workspace;
+    const workspaceRoot = config.workspace || process.cwd();
 
     // Check if workspace is initialized
     if (!(await isWorkspaceInitialized(workspaceRoot))) {

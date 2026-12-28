@@ -12,7 +12,7 @@ import type { Args } from '@std/cli/parse-args';
 import { configManager } from '../../config/manager.ts';
 import { TeachingScriptGenerator, validateTeachingScript } from '../../core/ai/mod.ts';
 import type { CommandResult } from '../../types/global.ts';
-import { logger } from '../../utils/output.ts';
+import { emoji, logger } from '../../utils/output.ts';
 import { ExitCode, getExitCodeForError } from '../exit-codes.ts';
 import { showCommandHelp } from './help.ts';
 import { requireProblemManager, resolveProblem } from './shared.ts';
@@ -150,7 +150,7 @@ async function handleGenerate(
   await writeFile(outputPath, yamlContent);
 
   logger.success(`Teaching script generated: ${outputPath}`);
-  logger.info(`Language: ${problem.difficulty}`);
+  logger.info(`Difficulty: ${problem.difficulty}`);
   logger.info(`Topics: ${problem.tags.join(', ')}`);
 
   return { success: true, exitCode: ExitCode.SUCCESS };
@@ -173,7 +173,7 @@ async function handleValidate(options: TeachOptions): Promise<CommandResult> {
   if (!result.valid) {
     logger.error('Validation failed:');
     for (const error of result.errors) {
-      logger.log(`  ❌ ${error}`);
+      logger.log(`  ${emoji('❌')}${error}`);
     }
     return { success: false, exitCode: ExitCode.GENERAL_ERROR };
   }
@@ -187,12 +187,12 @@ async function handleValidate(options: TeachOptions): Promise<CommandResult> {
 }
 
 function handleInfo(config: ReturnType<typeof configManager.getConfig>): CommandResult {
-  logger.log('\n📚 Teaching System Information\n');
-  logger.log(`AI Enabled: ${config.aiEnabled ? '✅ Yes' : '❌ No'}`);
+  logger.log(`\n${emoji('📚')}Teaching System Information\n`);
+  logger.log(`AI Enabled: ${config.aiEnabled ? `${emoji('✅')}Yes` : `${emoji('❌')}No`}`);
   logger.log(`Workspace: ${config.workspace || '(not set)'}`);
 
   if (!config.aiEnabled) {
-    logger.log('\n💡 Enable AI features with: algo-trainer config set aiEnabled true');
+    logger.log(`\n${emoji('💡')}Enable AI features with: algo-trainer config set aiEnabled true`);
   }
 
   logger.log('');

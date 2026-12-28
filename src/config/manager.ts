@@ -38,6 +38,13 @@ export class ConfigManager {
   }
 
   /**
+   * Use another configuration file. Takes effect on the next load.
+   */
+  setConfigPath(configPath: string): void {
+    this.configPath = configPath;
+  }
+
+  /**
    * Load configuration from file
    *
    * Configuration is loaded with the following precedence (highest to lowest):
@@ -232,8 +239,11 @@ export const configManager = new ConfigManager();
 
 /**
  * Initialize configuration system
+ *
+ * @param configPath - Configuration file to use instead of the default or AT_CONFIG_PATH
  */
-export async function initializeConfig(): Promise<Config> {
+export async function initializeConfig(configPath?: string): Promise<Config> {
+  if (configPath) configManager.setConfigPath(configPath);
   return await configManager.load();
 }
 

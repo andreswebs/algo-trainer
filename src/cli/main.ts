@@ -8,19 +8,25 @@
 
 import { parseArgs } from '@std/cli/parse-args';
 import { initializeConfig } from '../config/manager.ts';
+import type { UserPreferences } from '../types/global.ts';
 import { formatError } from '../utils/errors.ts';
-import { exitWithError, logger, outputData, setOutputOptions } from '../utils/output.ts';
+import {
+  exitWithError,
+  getOutputOptions,
+  logger,
+  outputData,
+  setOutputOptions,
+} from '../utils/output.ts';
 import { VERSION } from '../version.ts';
 import { dispatch, getAvailableCommands } from './commands/mod.ts';
 import { getEnvVarDocumentation, validateEnvironmentVariables } from './env.ts';
 import { ExitCode, getExitCodeForError } from './exit-codes.ts';
-import { extractGlobalFlags } from './types.ts';
+import { extractGlobalFlags, type GlobalFlags } from './types.ts';
 
 const PARSE_OPTIONS = {
   alias: {
     h: 'help',
     v: 'version',
-    c: 'config',
   },
   boolean: ['help', 'version', 'verbose', 'quiet'],
   string: ['config'],
@@ -58,7 +64,7 @@ GLOBAL OPTIONS:
     --quiet           Suppress non-essential output
     --no-color        Disable colored output
     --no-emoji        Disable emoji in output
-    -c, --config      Specify custom config file path
+    --config <path>   Specify custom config file path
 
 ${getEnvVarDocumentation()}
 
@@ -86,6 +92,23 @@ For more information about a specific command, run:
   logger.log(help.trim());
 }
 
+/**
+ * Flags win over the preferences, which already include the AT_* variables. Without
+ * preferences (before the configuration is loaded), the detected defaults apply.
+ */
+function applyOutputOptions(flags: GlobalFlags, preferences?: UserPreferences): void {
+  const { useColors, useEmoji } = getOutputOptions();
+  setOutputOptions({
+    useColors: useColors && flags.color && (preferences?.useColors ?? true),
+    useEmoji: flags.emoji && (preferences?.useEmoji ?? useEmoji),
+    verbosity: flags.verbose
+      ? 'verbose'
+      : flags.quiet
+        ? 'quiet'
+        : (preferences?.verbosity ?? 'normal'),
+  });
+}
+
 export async function main(inputArgs: string[] = process.argv.slice(2)): Promise<void> {
   try {
     // Validate environment variables early
@@ -104,11 +127,12 @@ export async function main(inputArgs: string[] = process.argv.slice(2)): Promise
       return;
     }
 
-    setOutputOptions({
-      useColors: globalFlags.color,
-      useEmoji: globalFlags.emoji,
-      verbosity: globalFlags.verbose ? 'verbose' : globalFlags.quiet ? 'quiet' : 'normal',
-    });
+    applyOutputOptions(globalFlags);
+
+    if (globalFlags.config?.trim() === '') {
+      logger.error('--config requires a file path');
+      process.exit(ExitCode.USAGE_ERROR);
+    }
 
     // Show global help only if no command is specified
     if ((globalFlags.help || args._.length === 0) && args._.length === 0) {
@@ -122,7 +146,8 @@ export async function main(inputArgs: string[] = process.argv.slice(2)): Promise
       return;
     }
 
-    await initializeConfig();
+    const config = await initializeConfig(globalFlags.config);
+    applyOutputOptions(globalFlags, config.preferences);
 
     const command = String(args._[0]);
     const result = await dispatch(command, args);

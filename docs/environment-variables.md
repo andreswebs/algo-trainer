@@ -42,6 +42,8 @@ export AT_CONFIG_PATH=/custom/path/config.json
 algo-trainer config list
 ```
 
+The `--config` flag does the same for a single command, and takes precedence over this variable.
+
 ### Language Settings
 
 #### `AT_LANGUAGE`

@@ -29,7 +29,7 @@ _algo-trainer_completion() {
     local commands="challenge complete config hint init list progress run teach"
 
     # Global flags available for all commands
-    local global_flags="--help --version --verbose --quiet --no-color --no-emoji --config -h -v -c"
+    local global_flags="--help --version --verbose --quiet --no-color --no-emoji --config -h -v"
 
     # Config subcommands
     local config_subcommands="list get set reset"
