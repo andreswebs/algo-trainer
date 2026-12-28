@@ -188,7 +188,7 @@ export async function newCommand(args: Args): Promise<CommandResult> {
 5. Add the name to the language lists in the three files under `completions/`.
 6. Update the available languages in `README.md`, `docs/user-guide.md` and `docs/environment-variables.md`.
 
-`test/core/languages/registry.test.ts` and `test/completions.test.ts` check steps 3 and 5.
+`test/core/languages/registry.test.ts`, `test/core/problem/signatures.test.ts` and `test/completions.test.ts` check steps 3, 4 and 5.
 
 ## Configuration System
 

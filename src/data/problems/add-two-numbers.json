@@ -32,6 +32,9 @@
   "tags": ["linked-list", "math", "recursion"],
   "companies": ["Amazon", "Microsoft", "Apple", "Facebook", "Google"],
   "leetcodeUrl": "https://leetcode.com/problems/add-two-numbers/",
+  "signatures": {
+    "cpp": "ListNode* addTwoNumbers(ListNode* l1, ListNode* l2)"
+  },
   "createdAt": "2024-01-15T10:30:00.000Z",
   "updatedAt": "2024-06-20T14:45:00.000Z",
   "metadata": {

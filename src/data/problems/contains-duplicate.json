@@ -27,6 +27,9 @@
   "tags": ["array", "hash-table", "sorting"],
   "companies": ["Amazon", "Apple", "Adobe", "Google"],
   "leetcodeUrl": "https://leetcode.com/problems/contains-duplicate/",
+  "signatures": {
+    "cpp": "bool containsDuplicate(vector<int>& nums)"
+  },
   "createdAt": "2024-01-15T10:30:00.000Z",
   "updatedAt": "2024-06-20T14:45:00.000Z",
   "metadata": {
