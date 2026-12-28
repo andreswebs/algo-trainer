@@ -34,7 +34,11 @@
  */
 
 import { join, resolve } from 'node:path';
-import type { SupportedLanguage } from '../../types/global.ts';
+import {
+  isSupportedLanguage,
+  SUPPORTED_LANGUAGES,
+  type SupportedLanguage,
+} from '../../types/global.ts';
 import { createErrorContext, ValidationError } from '../../utils/errors.ts';
 import type { ProblemWorkspacePaths, WorkspacePathConfig, WorkspacePaths } from './types.ts';
 import { WORKSPACE_RULES } from './types.ts';
@@ -152,22 +156,12 @@ function validateSlug(slug: string): void {
  * @throws {ValidationError} If the language is not supported
  */
 function validateLanguage(language: SupportedLanguage): void {
-  const validLanguages: readonly SupportedLanguage[] = [
-    'typescript',
-    'javascript',
-    'python',
-    'java',
-    'cpp',
-    'rust',
-    'go',
-  ] as const;
-
-  if (!validLanguages.includes(language)) {
+  if (!isSupportedLanguage(language)) {
     throw new ValidationError(
-      `Unsupported language: ${language}. Must be one of: ${validLanguages.join(', ')}`,
+      `Unsupported language: ${language}. Must be one of: ${SUPPORTED_LANGUAGES.join(', ')}`,
       createErrorContext('validateLanguage', {
         language,
-        validLanguages: Array.from(validLanguages),
+        validLanguages: [...SUPPORTED_LANGUAGES],
       }),
     );
   }

@@ -9,7 +9,7 @@
  */
 
 import { createInterface, type Interface } from 'node:readline';
-import type { Difficulty, SupportedLanguage } from '../types/global.ts';
+import { type Difficulty, SUPPORTED_LANGUAGES, type SupportedLanguage } from '../types/global.ts';
 
 // One interface per process: closing and recreating it per prompt drops buffered piped lines.
 let rl: Interface | undefined;
@@ -312,19 +312,9 @@ export async function promptDifficulty(defaultValue?: Difficulty): Promise<Diffi
 export async function promptLanguage(
   defaultValue?: SupportedLanguage,
 ): Promise<SupportedLanguage | null> {
-  const languages: SupportedLanguage[] = [
-    'typescript',
-    'javascript',
-    'python',
-    'java',
-    'cpp',
-    'rust',
-    'go',
-  ];
-
   return await promptSelect<SupportedLanguage>(
     'Select programming language:',
-    languages,
+    [...SUPPORTED_LANGUAGES],
     defaultValue !== undefined ? { defaultValue } : {},
   );
 }

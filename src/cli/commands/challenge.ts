@@ -16,12 +16,14 @@ import {
   isWorkspaceInitialized,
   problemExists,
 } from '../../core/mod.ts';
-import type {
-  CommandResult,
-  Difficulty,
-  Problem,
-  ProblemQuery,
-  SupportedLanguage,
+import {
+  type CommandResult,
+  type Difficulty,
+  isSupportedLanguage,
+  type Problem,
+  type ProblemQuery,
+  SUPPORTED_LANGUAGES,
+  type SupportedLanguage,
 } from '../../types/global.ts';
 import { ProblemError, WorkspaceError } from '../../utils/errors.ts';
 import { logger } from '../../utils/output.ts';
@@ -116,16 +118,6 @@ export function extractChallengeOptions(args: Args): ChallengeOptions {
   };
 }
 
-export const VALID_LANGUAGES: SupportedLanguage[] = [
-  'typescript',
-  'javascript',
-  'python',
-  'java',
-  'cpp',
-  'rust',
-  'go',
-];
-
 export async function resolveProblemSelection(
   options: ChallengeOptions,
   manager: {
@@ -185,7 +177,7 @@ export async function resolveLanguage(
 ): Promise<SupportedLanguage | null> {
   const effectiveLanguage = options.language || configLanguage;
 
-  let language: SupportedLanguage;
+  let language: string;
   if (!effectiveLanguage) {
     const prompted = await promptLanguage('cpp');
     if (prompted) {
@@ -195,12 +187,12 @@ export async function resolveLanguage(
       language = 'cpp';
     }
   } else {
-    language = effectiveLanguage as SupportedLanguage;
+    language = effectiveLanguage;
   }
 
-  if (!VALID_LANGUAGES.includes(language)) {
+  if (!isSupportedLanguage(language)) {
     logger.error(`Invalid language: ${effectiveLanguage}`);
-    logger.info(`Valid languages: ${VALID_LANGUAGES.join(', ')}`);
+    logger.info(`Valid languages: ${SUPPORTED_LANGUAGES.join(', ')}`);
     return null;
   }
 

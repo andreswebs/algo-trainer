@@ -11,11 +11,13 @@ import { readdir } from 'node:fs/promises';
 import type { Args } from '@std/cli/parse-args';
 import { configManager } from '../../config/manager.ts';
 import { archiveProblem, ProblemManager, problemExists } from '../../core/mod.ts';
-import type {
-  CommandResult,
-  ProblemQuery,
-  SupportedLanguage,
-  WorkspaceStructure,
+import {
+  type CommandResult,
+  isSupportedLanguage,
+  type ProblemQuery,
+  SUPPORTED_LANGUAGES,
+  type SupportedLanguage,
+  type WorkspaceStructure,
 } from '../../types/global.ts';
 import {
   CommandError,
@@ -26,7 +28,6 @@ import {
 import { logger } from '../../utils/output.ts';
 import { ExitCode } from '../exit-codes.ts';
 import { promptSelect, promptText } from '../prompts.ts';
-import { VALID_LANGUAGES } from './challenge.ts';
 import { showCommandHelp } from './help.ts';
 import { formatProblemSummary, requireWorkspace, resolveProblem } from './shared.ts';
 
@@ -243,10 +244,10 @@ export async function completeCommand(args: Args): Promise<CommandResult> {
     const options = extractCompleteOptions(args);
     const config = configManager.getConfig();
     const structure = await requireWorkspace();
-    const language = (options.language || config.language || 'typescript') as SupportedLanguage;
-    if (!VALID_LANGUAGES.includes(language)) {
+    const language = options.language || config.language || 'typescript';
+    if (!isSupportedLanguage(language)) {
       logger.error(`Invalid language: ${language}`);
-      logger.info(`Valid languages: ${VALID_LANGUAGES.join(', ')}`);
+      logger.info(`Valid languages: ${SUPPORTED_LANGUAGES.join(', ')}`);
       return { success: false, exitCode: ExitCode.USAGE_ERROR };
     }
 

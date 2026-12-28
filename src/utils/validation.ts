@@ -7,7 +7,7 @@
  * @module utils/validation
  */
 
-import type { Difficulty, SupportedLanguage } from '../types/global.ts';
+import { type Difficulty, SUPPORTED_LANGUAGES } from '../types/global.ts';
 import { ValidationError } from './errors.ts';
 
 /**
@@ -127,7 +127,7 @@ export function validateArray(
 function validateEnum<T extends string>(
   value: unknown,
   fieldName: string,
-  validValues: T[],
+  validValues: readonly T[],
 ): ValidationResult {
   if (typeof value !== 'string' || !validValues.includes(value as T)) {
     return createValidationResult(false, [
@@ -141,16 +141,7 @@ function validateEnum<T extends string>(
  * Validate supported language
  */
 export function validateSupportedLanguage(value: unknown): ValidationResult {
-  const validLanguages: SupportedLanguage[] = [
-    'typescript',
-    'javascript',
-    'python',
-    'java',
-    'cpp',
-    'rust',
-    'go',
-  ];
-  return validateEnum(value, 'language', validLanguages);
+  return validateEnum(value, 'language', SUPPORTED_LANGUAGES);
 }
 
 /**

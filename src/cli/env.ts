@@ -7,7 +7,13 @@
  * @module cli/env
  */
 
-import type { Config, SupportedLanguage, UserPreferences } from '../types/global.ts';
+import {
+  type Config,
+  isSupportedLanguage,
+  SUPPORTED_LANGUAGES,
+  type SupportedLanguage,
+  type UserPreferences,
+} from '../types/global.ts';
 import { logger } from '../utils/output.ts';
 
 /**
@@ -38,19 +44,6 @@ export const ENV_VARS = {
   /** Template style (minimal, documented, comprehensive) */
   TEMPLATE_STYLE: 'AT_TEMPLATE_STYLE',
 } as const;
-
-/**
- * Supported language values
- */
-const SUPPORTED_LANGUAGES: readonly SupportedLanguage[] = [
-  'typescript',
-  'javascript',
-  'python',
-  'java',
-  'cpp',
-  'rust',
-  'go',
-] as const;
 
 /**
  * Supported template styles
@@ -96,9 +89,7 @@ function validateLanguage(value: string | undefined): SupportedLanguage | undefi
   if (!value) return undefined;
 
   const normalized = value.trim().toLowerCase();
-  return SUPPORTED_LANGUAGES.includes(normalized as SupportedLanguage)
-    ? (normalized as SupportedLanguage)
-    : undefined;
+  return isSupportedLanguage(normalized) ? normalized : undefined;
 }
 
 /**
