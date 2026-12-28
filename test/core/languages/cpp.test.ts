@@ -19,7 +19,7 @@ const BUILD_TIMEOUT_MS = 120_000;
 const manager = new ProblemManager({ loadCustomProblems: false });
 await manager.init();
 
-describe.skipIf(Bun.which('cmake') === null)('C++ solution that returns void', () => {
+describe.skipIf(Bun.which('cmake') === null)('C++ solution', () => {
   let workspaceRoot: string;
 
   beforeEach(async () => {
@@ -30,8 +30,11 @@ describe.skipIf(Bun.which('cmake') === null)('C++ solution that returns void', (
     await rm(workspaceRoot, { recursive: true, force: true });
   });
 
-  async function runReverseString(body: string): Promise<{ stdout: string; expected: string }> {
-    const problem = manager.list().problems.find(({ slug }) => slug === 'reverse-string');
+  async function runSolution(
+    slug: string,
+    body: string,
+  ): Promise<{ stdout: string; expected: string }> {
+    const problem = manager.list().problems.find((candidate) => candidate.slug === slug);
     ok(problem);
     await generateProblemFiles({
       problem,
@@ -42,7 +45,7 @@ describe.skipIf(Bun.which('cmake') === null)('C++ solution that returns void', (
 
     const { dir, solutionFile } = getProblemPaths(
       { rootDir: workspaceRoot, language: 'cpp' },
-      problem.slug,
+      slug,
     );
     const placeholder = 'throw std::runtime_error("Not implemented");';
     const solution = await readFile(solutionFile, 'utf8');
@@ -60,19 +63,36 @@ describe.skipIf(Bun.which('cmake') === null)('C++ solution that returns void', (
   }
 
   it(
-    'prints the expected output when it is correct',
+    'that returns void prints the expected output when it is correct',
     async () => {
-      const { stdout, expected } = await runReverseString('ranges::reverse(s);');
+      const { stdout, expected } = await runSolution('reverse-string', 'ranges::reverse(s);');
       deepStrictEqual(stdout, expected);
     },
     BUILD_TIMEOUT_MS,
   );
 
   it(
-    'prints something else when it is wrong',
+    'that returns void prints something else when it is wrong',
     async () => {
-      const { stdout, expected } = await runReverseString('(void)s;');
+      const { stdout, expected } = await runSolution('reverse-string', '(void)s;');
       notDeepStrictEqual(stdout, expected);
+    },
+    BUILD_TIMEOUT_MS,
+  );
+
+  it(
+    'uses the standard library without an include',
+    async () => {
+      const { stdout, expected } = await runSolution(
+        'two-sum',
+        `unordered_map<int, int> seen;
+        for (int i = 0; i < static_cast<int>(nums.size()); i++) {
+            if (seen.contains(target - nums[i])) return {seen[target - nums[i]], i};
+            seen[nums[i]] = i;
+        }
+        return {};`,
+      );
+      deepStrictEqual(stdout, expected);
     },
     BUILD_TIMEOUT_MS,
   );

@@ -14,6 +14,28 @@
 #include <cstddef>
 #include <exception>
 #include <fstream>
+
+// Not used below. LeetCode provides these without an include, so solutions rely on them.
+#include <array>
+#include <bit>
+#include <bitset>
+#include <climits>
+#include <cmath>
+#include <cstring>
+#include <deque>
+#include <functional>
+#include <iomanip>
+#include <list>
+#include <map>
+#include <numeric>
+#include <optional>
+#include <random>
+#include <set>
+#include <sstream>
+#include <stack>
+#include <unordered_map>
+#include <unordered_set>
+
 using namespace std;
 
 struct TreeNode
