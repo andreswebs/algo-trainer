@@ -93,5 +93,5 @@ export interface LanguageDefinition {
   /** Quote style of a string literal */
   stringQuote: 'single' | 'double';
   /** Builds and runs a scaffolded solution */
-  run?: (options: RunOptions) => Promise<RunResult>;
+  run: (options: RunOptions) => Promise<RunResult>;
 }

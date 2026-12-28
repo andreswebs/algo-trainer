@@ -45,7 +45,7 @@
  * const result = await generateProblemFiles({
  *   problem,
  *   workspaceRoot: '/home/user/workspace',
- *   language: 'typescript',
+ *   language: 'cpp',
  *   templateStyle: 'documented',
  *   overwritePolicy: 'skip', // or 'overwrite' or 'error'
  * });

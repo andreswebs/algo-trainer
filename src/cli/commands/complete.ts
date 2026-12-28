@@ -244,7 +244,7 @@ export async function completeCommand(args: Args): Promise<CommandResult> {
     const options = extractCompleteOptions(args);
     const config = configManager.getConfig();
     const structure = await requireWorkspace();
-    const language = options.language || config.language || 'typescript';
+    const language = options.language || config.language;
     if (!isSupportedLanguage(language)) {
       logger.error(`Invalid language: ${language}`);
       logger.info(`Valid languages: ${SUPPORTED_LANGUAGES.join(', ')}`);

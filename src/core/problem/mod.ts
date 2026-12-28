@@ -41,7 +41,7 @@
  *
  * const context: TemplateContext = {
  *   problem: myProblem,
- *   language: 'typescript',
+ *   language: 'cpp',
  *   style: 'documented',
  *   includeImports: true,
  *   includeTypes: true,

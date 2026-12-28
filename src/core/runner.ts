@@ -4,7 +4,11 @@
  * @module core/runner
  */
 
-import type { SupportedLanguage } from '../types/global.ts';
+import {
+  isSupportedLanguage,
+  SUPPORTED_LANGUAGES,
+  type SupportedLanguage,
+} from '../types/global.ts';
 import { createErrorContext, WorkspaceError } from '../utils/errors.ts';
 import { LANGUAGES } from './languages/mod.ts';
 import type { RunOptions, RunResult } from './languages/types.ts';
@@ -12,20 +16,19 @@ import type { RunOptions, RunResult } from './languages/types.ts';
 /**
  * Run a scaffolded solution for the given language.
  *
- * Throws {@link WorkspaceError} when the language has no runner registered.
+ * Throws {@link WorkspaceError} when the language is not supported.
  */
 export async function runSolution(
   language: SupportedLanguage,
   options: RunOptions,
 ): Promise<RunResult> {
-  const run = LANGUAGES[language]?.run;
-  if (!run) {
+  if (!isSupportedLanguage(language)) {
     throw new WorkspaceError(
-      `'at run' is not implemented for language '${language}' yet`,
+      `Unsupported language: ${language}. Must be one of: ${SUPPORTED_LANGUAGES.join(', ')}`,
       createErrorContext('runSolution', { language }),
     );
   }
-  return await run(options);
+  return await LANGUAGES[language].run(options);
 }
 
 /**

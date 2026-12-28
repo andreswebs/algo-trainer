@@ -15,7 +15,7 @@ import {
   resolveTemplatePath,
   type TemplateContext,
 } from '../../../src/core/problem/templates.ts';
-import type { Problem, SupportedLanguage } from '../../../src/types/global.ts';
+import { type Problem, SUPPORTED_LANGUAGES } from '../../../src/types/global.ts';
 
 // Test problem with comprehensive data
 const testProblem: Problem = {
@@ -115,11 +115,11 @@ test('renderTemplate - renders C++ comprehensive solution template', async () =>
   deepStrictEqual(rendered.includes('{{PROBLEM_DIFFICULTY}}'), false);
 });
 
-test('renderAllTemplates - renders all TypeScript minimal templates', async () => {
+test('renderAllTemplates - renders all C++ minimal templates', async () => {
   const context: TemplateContext = {
     problem: testProblem,
     config: {
-      language: 'typescript',
+      language: 'cpp',
       style: 'minimal',
       includeImports: true,
       includeTypes: true,
@@ -127,17 +127,14 @@ test('renderAllTemplates - renders all TypeScript minimal templates', async () =
     },
   };
 
-  const { solution, test, readme } = await renderAllTemplates(context);
+  const { solution, readme } = await renderAllTemplates(context);
 
-  // Verify all three templates were rendered (typescript scaffolding includes test)
+  // Verify both templates were rendered
   ok(solution.includes('twoSum'));
-  ok(test != null);
-  ok(test.includes('Two Sum'));
   ok(readme.includes('# Two Sum'));
 
   // Verify no unresolved placeholders in any template
   deepStrictEqual(solution.includes('{{'), false);
-  deepStrictEqual(test.includes('{{'), false);
   deepStrictEqual(readme.includes('{{'), false);
 });
 
@@ -196,13 +193,11 @@ test('renderTemplate - uses custom placeholders when provided', async () => {
 });
 
 test('renderAllTemplates - works for all supported languages (minimal style)', async () => {
-  const languages = ['typescript', 'javascript', 'python', 'java', 'cpp', 'rust', 'go'];
-
-  for (const language of languages) {
+  for (const language of SUPPORTED_LANGUAGES) {
     const context: TemplateContext = {
       problem: testProblem,
       config: {
-        language: language as SupportedLanguage,
+        language,
         style: 'minimal',
         includeImports: true,
         includeTypes: true,
@@ -210,24 +205,11 @@ test('renderAllTemplates - works for all supported languages (minimal style)', a
       },
     };
 
-    const { solution, test, readme } = await renderAllTemplates(context);
+    const { solution, readme } = await renderAllTemplates(context);
 
     // Verify required templates rendered without errors
     deepStrictEqual(typeof solution, 'string');
     deepStrictEqual(typeof readme, 'string');
-
-    // cpp scaffolding skips the standalone test file (replaced by harness +
-    // input.txt + CMakeLists). All other languages still emit one.
-    if (language === 'cpp') {
-      deepStrictEqual(test, undefined);
-    } else {
-      ok(test != null);
-      deepStrictEqual(
-        test.includes('{{PROBLEM_'),
-        false,
-        `${language} test has unresolved placeholders`,
-      );
-    }
 
     // Verify no unresolved placeholders in solution and readme
     deepStrictEqual(

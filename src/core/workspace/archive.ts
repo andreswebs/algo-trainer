@@ -29,7 +29,7 @@
  * const result = await archiveProblem({
  *   workspaceRoot: '/home/user/workspace',
  *   slug: 'two-sum',
- *   language: 'typescript',
+ *   language: 'cpp',
  * });
  *
  * console.log(result.archivedTo); // /home/user/workspace/completed/two-sum
@@ -38,7 +38,7 @@
  * await unarchiveProblem({
  *   workspaceRoot: '/home/user/workspace',
  *   slug: 'two-sum',
- *   language: 'typescript',
+ *   language: 'cpp',
  * });
  * ```
  */
@@ -190,14 +190,14 @@ async function moveDirectory(from: string, to: string): Promise<void> {
  * const result = await archiveProblem({
  *   workspaceRoot: '/workspace',
  *   slug: 'two-sum',
- *   language: 'typescript',
+ *   language: 'cpp',
  * });
  *
  * // Archive with overwrite
  * const result = await archiveProblem({
  *   workspaceRoot: '/workspace',
  *   slug: 'two-sum',
- *   language: 'typescript',
+ *   language: 'cpp',
  *   onCollision: 'overwrite',
  * });
  * ```
@@ -329,14 +329,14 @@ export async function archiveProblem(options: ArchiveProblemOptions): Promise<Ar
  * const result = await unarchiveProblem({
  *   workspaceRoot: '/workspace',
  *   slug: 'two-sum',
- *   language: 'typescript',
+ *   language: 'cpp',
  * });
  *
  * // Restore a problem that was archived with a timestamp
  * const result = await unarchiveProblem({
  *   workspaceRoot: '/workspace',
  *   slug: 'two-sum-20260114-143045',
- *   language: 'typescript',
+ *   language: 'cpp',
  * });
  * ```
  */
@@ -463,7 +463,7 @@ export async function unarchiveProblem(options: UnarchiveProblemOptions): Promis
  *
  * @example
  * ```ts
- * const exists = await isArchived('/workspace', 'two-sum', 'typescript');
+ * const exists = await isArchived('/workspace', 'two-sum', 'cpp');
  * if (exists) {
  *   console.log('Problem is archived');
  * }
@@ -505,7 +505,7 @@ export async function listArchivedProblems(workspaceRoot: string): Promise<strin
   try {
     const config: WorkspacePathConfig = {
       rootDir: workspaceRoot,
-      language: 'typescript', // Language doesn't matter for listing directories
+      language: 'cpp', // Language doesn't matter for listing directories
     };
     const archivedPaths = getArchivedProblemPaths(config, 'dummy');
     const completedDir = join(archivedPaths.dir, '..');

@@ -10,15 +10,7 @@
 /**
  * Supported programming languages for problem solving
  */
-export const SUPPORTED_LANGUAGES = [
-  'typescript',
-  'javascript',
-  'python',
-  'java',
-  'cpp',
-  'rust',
-  'go',
-] as const;
+export const SUPPORTED_LANGUAGES = ['cpp'] as const;
 
 export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number];
 

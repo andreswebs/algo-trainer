@@ -45,8 +45,8 @@ function showHelp(): void {
         description: 'Get the language setting',
       },
       {
-        command: 'algo-trainer config set language python',
-        description: 'Set default language to Python',
+        command: 'algo-trainer config set language cpp',
+        description: 'Set default language to C++',
       },
       {
         command: 'algo-trainer config set preferences.theme dark',

@@ -74,8 +74,8 @@ export interface WorkspacePaths {
  * ```ts
  * const problemPaths: ProblemWorkspacePaths = {
  *   dir: '/home/user/workspace/problems/two-sum',
- *   solutionFile: '/home/user/workspace/problems/two-sum/solution.ts',
- *   testFile: '/home/user/workspace/problems/two-sum/solution_test.ts',
+ *   solutionFile: '/home/user/workspace/problems/two-sum/solution.cpp',
+ *   testFile: '/home/user/workspace/problems/two-sum/solution_test.cpp',
  *   readmeFile: '/home/user/workspace/problems/two-sum/README.md',
  *   metadataFile: '/home/user/workspace/problems/two-sum/.problem.json',
  * };
@@ -120,7 +120,7 @@ export interface ProblemWorkspacePaths {
  * ```ts
  * const config: WorkspacePathConfig = {
  *   rootDir: '/home/user/workspace',
- *   language: 'typescript',
+ *   language: 'cpp',
  * };
  *
  * const paths = getProblemPaths(config, 'two-sum');

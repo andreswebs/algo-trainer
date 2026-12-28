@@ -115,15 +115,7 @@ test('getWorkspacePaths - throws ValidationError for path traversal', () => {
 // =============================================================================
 
 test('getFileExtension - returns correct extensions', () => {
-  const testCases: Array<[string, string]> = [
-    ['typescript', '.ts'],
-    ['javascript', '.js'],
-    ['python', '.py'],
-    ['java', '.java'],
-    ['cpp', '.cpp'],
-    ['rust', '.rs'],
-    ['go', '.go'],
-  ];
+  const testCases: Array<[string, string]> = [['cpp', '.cpp']];
 
   for (const [language, expectedExt] of testCases) {
     // Type assertion is intentional to test runtime behavior with valid strings
@@ -145,15 +137,7 @@ test('getFileExtension - throws ValidationError for unsupported language', () =>
 // =============================================================================
 
 test('getTestFileName - returns correct names for each language', () => {
-  const testCases: Array<[string, string]> = [
-    ['typescript', 'solution_test.ts'],
-    ['javascript', 'solution_test.js'],
-    ['python', 'test_solution.py'],
-    ['java', 'SolutionTest.java'],
-    ['cpp', 'solution_test.cpp'],
-    ['rust', 'tests.rs'],
-    ['go', 'solution_test.go'],
-  ];
+  const testCases: Array<[string, string]> = [['cpp', 'solution_test.cpp']];
 
   for (const [language, expectedName] of testCases) {
     // Type assertion is intentional to test runtime behavior with valid strings
@@ -179,15 +163,7 @@ test('getTestFileName - throws ValidationError for unsupported language', () => 
 // =============================================================================
 
 test('getSolutionFileName - returns correct names for each language', () => {
-  const testCases: Array<[string, string]> = [
-    ['typescript', 'solution.ts'],
-    ['javascript', 'solution.js'],
-    ['python', 'solution.py'],
-    ['java', 'Solution.java'],
-    ['cpp', 'solution.cpp'],
-    ['rust', 'solution.rs'],
-    ['go', 'solution.go'],
-  ];
+  const testCases: Array<[string, string]> = [['cpp', 'solution.cpp']];
 
   for (const [language, expectedName] of testCases) {
     // Type assertion is intentional to test runtime behavior with valid strings

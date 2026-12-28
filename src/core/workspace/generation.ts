@@ -32,7 +32,7 @@
  * const result = await generateProblemFiles({
  *   problem,
  *   workspaceRoot: '/home/user/workspace',
- *   language: 'typescript',
+ *   language: 'cpp',
  *   templateStyle: 'documented',
  *   overwritePolicy: 'skip',
  * });
@@ -149,7 +149,7 @@ export interface GenerationResult {
  * const result = await generateProblemFiles({
  *   problem: myProblem,
  *   workspaceRoot: '/workspace',
- *   language: 'typescript',
+ *   language: 'cpp',
  *   templateStyle: 'documented',
  *   overwritePolicy: 'skip',
  * });
@@ -305,7 +305,7 @@ export async function generateProblemFiles(
  *
  * @example
  * ```ts
- * const exists = await problemExists('/workspace', 'two-sum', 'typescript');
+ * const exists = await problemExists('/workspace', 'two-sum', 'cpp');
  * if (exists) {
  *   console.log('Problem already exists in workspace');
  * }
@@ -344,7 +344,7 @@ export async function problemExists(
  *
  * @example
  * ```ts
- * const metadata = await getProblemMetadata('/workspace', 'two-sum', 'typescript');
+ * const metadata = await getProblemMetadata('/workspace', 'two-sum', 'cpp');
  * if (metadata) {
  *   console.log(`Generated at: ${metadata.generatedAt}`);
  * }
@@ -391,7 +391,7 @@ export async function getProblemMetadata(
  * const success = await updateProblemMetadata(
  *   '/workspace',
  *   'two-sum',
- *   'typescript',
+ *   'cpp',
  *   { hintsUsed: [0, 1] }
  * );
  * ```

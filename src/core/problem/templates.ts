@@ -148,8 +148,8 @@ export function resolveSharedTemplatePath(language: SupportedLanguage, fileName:
  *
  * @example
  * ```ts
- * const path = await resolveTemplatePath('typescript', 'minimal', 'solution');
- * // Returns: /path/to/src/data/templates/typescript/minimal/solution.tpl
+ * const path = await resolveTemplatePath('cpp', 'minimal', 'solution');
+ * // Returns: /path/to/src/data/templates/cpp/minimal/solution.tpl
  * ```
  */
 export async function resolveTemplatePath(
@@ -618,7 +618,7 @@ export function replacePlaceholders(
  * const context: TemplateContext = {
  *   problem: myProblem,
  *   config: {
- *     language: 'typescript',
+ *     language: 'cpp',
  *     style: 'minimal',
  *     includeImports: true,
  *     includeTypes: true,

@@ -29,7 +29,7 @@ export interface EnvConfig extends Omit<Partial<Config>, 'preferences'> {
 export const ENV_VARS = {
   /** Workspace directory path */
   WORKSPACE: 'AT_WORKSPACE',
-  /** Default language (typescript, python, etc.) */
+  /** Default language (for example, cpp) */
   LANGUAGE: 'AT_LANGUAGE',
   /** Enable verbose output (1/0, true/false) */
   VERBOSE: 'AT_VERBOSE',

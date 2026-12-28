@@ -27,7 +27,7 @@
  *
  * // Get paths for a specific problem
  * const problemPaths = getProblemPaths(
- *   { rootDir: '/home/user/workspace', language: 'typescript' },
+ *   { rootDir: '/home/user/workspace', language: 'cpp' },
  *   'two-sum'
  * );
  * ```
@@ -240,9 +240,7 @@ export function getWorkspacePaths(rootDir: string): WorkspacePaths {
  *
  * @example
  * ```ts
- * getFileExtension('typescript'); // '.ts'
- * getFileExtension('python');     // '.py'
- * getFileExtension('java');       // '.java'
+ * getFileExtension('cpp'); // '.cpp'
  * ```
  */
 export function getFileExtension(language: SupportedLanguage): string {
@@ -262,10 +260,7 @@ export function getFileExtension(language: SupportedLanguage): string {
  *
  * @example
  * ```ts
- * getTestFileName('typescript'); // 'solution_test.ts'
- * getTestFileName('python');     // 'test_solution.py'
- * getTestFileName('go');         // 'solution_test.go'
- * getTestFileName('java');       // 'SolutionTest.java'
+ * getTestFileName('cpp'); // 'solution_test.cpp'
  * ```
  */
 export function getTestFileName(language: SupportedLanguage): string {
@@ -277,7 +272,6 @@ export function getTestFileName(language: SupportedLanguage): string {
  * Get the solution file name for a given language
  *
  * Returns the conventional solution file name for the specified language.
- * Some languages (like Java) have specific naming requirements.
  *
  * @param language - The programming language
  * @returns The solution file name including extension
@@ -285,9 +279,7 @@ export function getTestFileName(language: SupportedLanguage): string {
  *
  * @example
  * ```ts
- * getSolutionFileName('typescript'); // 'solution.ts'
- * getSolutionFileName('python');     // 'solution.py'
- * getSolutionFileName('java');       // 'Solution.java'
+ * getSolutionFileName('cpp'); // 'solution.cpp'
  * ```
  */
 export function getSolutionFileName(language: SupportedLanguage): string {
@@ -308,10 +300,10 @@ export function getSolutionFileName(language: SupportedLanguage): string {
  *
  * @example
  * ```ts
- * const config = { rootDir: '/workspace', language: 'typescript' };
+ * const config = { rootDir: '/workspace', language: 'cpp' };
  * const paths = getProblemPaths(config, 'two-sum');
- * console.log(paths.solutionFile); // /workspace/problems/two-sum/solution.ts
- * console.log(paths.testFile);     // /workspace/problems/two-sum/solution_test.ts
+ * console.log(paths.solutionFile); // /workspace/problems/two-sum/solution.cpp
+ * console.log(paths.testFile);     // /workspace/problems/two-sum/solution_test.cpp
  * ```
  */
 export function getProblemPaths(config: WorkspacePathConfig, slug: string): ProblemWorkspacePaths {
@@ -345,7 +337,7 @@ export function getProblemPaths(config: WorkspacePathConfig, slug: string): Prob
  *
  * @example
  * ```ts
- * const config = { rootDir: '/workspace', language: 'typescript' };
+ * const config = { rootDir: '/workspace', language: 'cpp' };
  * const paths = getArchivedProblemPaths(config, 'two-sum');
  * console.log(paths.dir); // /workspace/completed/two-sum
  * ```

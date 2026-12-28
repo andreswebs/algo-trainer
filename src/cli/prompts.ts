@@ -146,8 +146,8 @@ export async function promptText(
  * ```ts
  * const language = await promptSelect(
  *   'Choose a language:',
- *   ['typescript', 'python', 'java'],
- *   { defaultValue: 'typescript' }
+ *   ['minimal', 'documented', 'comprehensive'],
+ *   { defaultValue: 'documented' }
  * );
  * ```
  */
