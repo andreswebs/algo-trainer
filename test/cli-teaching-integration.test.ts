@@ -37,7 +37,7 @@ id: "test-problem"
 title: "Test Problem"
 difficulty: "easy"
 tags: ["array"]
-language: "typescript"
+language: "cpp"
 steps:
   - type: intro
     content: "Welcome to the test problem!"

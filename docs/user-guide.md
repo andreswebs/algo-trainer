@@ -108,8 +108,7 @@ algo-trainer challenge hard
 algo-trainer challenge --random
 
 # Use a specific language
-algo-trainer challenge two-sum -l python
-algo-trainer challenge -d hard -l rust
+algo-trainer challenge two-sum -l cpp
 
 # Filter by topic
 algo-trainer challenge -t "dynamic-programming"
@@ -119,7 +118,7 @@ algo-trainer challenge -t "dynamic-programming"
 
 - Problem files are generated in `problems/[problem-slug]/`
 - You get a solution template in your chosen language
-- Problem description, test cases, and metadata are included
+- The problem description, example input and output, build files and metadata are included
 - If the problem has a teaching script, a short teaching guide and "getting started" advice are printed
 
 **Teaching scripts:** a teaching script is a `trainer.yaml` file. The first one found is used, in this order:
@@ -136,7 +135,8 @@ Navigate to the problem directory and work on your solution:
 
 ```sh
 cd problems/two-sum/
-# Edit solution.ts (or solution.py, solution.java, etc.)
+# Edit solution.cpp, then build it and compare its output with expected.txt
+algo-trainer run
 ```
 
 ### 4. Get Hints (Optional)
@@ -231,10 +231,13 @@ Each problem generates:
 
 ```txt
 problems/two-sum/
-├── solution.ts          # Your solution (or .py, .java, etc.)
-├── problem.md           # Problem description
-├── test-cases.json      # Test cases
-└── .metadata.json       # Progress tracking
+├── solution.cpp        # Your solution
+├── README.md            # Problem description
+├── input.txt            # Example inputs, read by `algo-trainer run`
+├── expected.txt         # Expected output, compared by `algo-trainer run`
+├── CMakeLists.txt       # Build configuration
+├── leetcode.hpp         # Harness that parses the input and prints the result
+└── .problem.json        # Metadata and hint tracking
 ```
 
 ---
@@ -286,7 +289,7 @@ Completed problems are moved to `completed/` with metadata:
 ls completed/
 
 # Review a past solution
-calgo-trainer completed/two-sum/solution.ts
+calgo-trainer completed/two-sum/solution.cpp
 calgo-trainer completed/two-sum/.metadata.json
 ```
 
@@ -317,9 +320,7 @@ algo-trainer config get preferences.theme
 
 ```sh
 # Set default language
-algo-trainer config set language python
-algo-trainer config set language typescript
-algo-trainer config set language java
+algo-trainer config set language cpp
 
 # Set preferences
 algo-trainer config set preferences.theme dark
@@ -332,19 +333,7 @@ algo-trainer config set aiEnabled true
 
 ### Supported Languages
 
-```sh
-algo-trainer config set language <language>
-```
-
-Available languages:
-
-- `cpp` (default)
-- `typescript`
-- `javascript`
-- `python`
-- `java`
-- `rust`
-- `go`
+The only available language is `cpp` (C++), which is also the default.
 
 ### Reset Configuration
 
@@ -362,7 +351,7 @@ Override configuration with environment variables:
 
 ```sh
 # Temporary language override
-AT_LANGUAGE=python algo-trainer challenge two-sum
+AT_LANGUAGE=cpp algo-trainer challenge two-sum
 
 # Custom workspace location
 AT_WORKSPACE=/tmp/practice algo-trainer init
@@ -436,26 +425,7 @@ algo-trainer challenge -d hard
 time algo-trainer complete <slug>
 ```
 
-### Use Case 4: Learning a New Language
-
-**Goal:** Implement solutions in a new language
-
-```sh
-# Set your learning language
-algo-trainer config set language rust
-
-# Start with familiar problems
-algo-trainer challenge two-sum
-algo-trainer challenge binary-search
-
-# Use verbose templates for learning
-algo-trainer config set preferences.templateStyle comprehensive
-
-# Challenge yourself
-algo-trainer challenge -d medium
-```
-
-### Use Case 5: Review Past Solutions
+### Use Case 4: Review Past Solutions
 
 **Goal:** Revisit and improve old solutions
 
@@ -467,7 +437,7 @@ ls completed/
 algo-trainer challenge two-sum --force
 
 # Compare with old solution
-diff problems/two-sum/solution.ts completed/two-sum/solution.ts
+diff problems/two-sum/solution.cpp completed/two-sum/solution.cpp
 
 # Mark new version complete
 algo-trainer complete two-sum
@@ -542,19 +512,6 @@ time algo-trainer complete two-sum
 - Hard: 45-60 minutes
 ```
 
-### Managing Multiple Languages
-
-```sh
-# Practice same problem in different languages
-algo-trainer challenge two-sum -l python
-algo-trainer complete two-sum --no-archive
-
-algo-trainer challenge two-sum -l rust --force
-algo-trainer complete two-sum
-
-# Both solutions kept in completed/
-```
-
 ### Workspace Organization
 
 ```sh
@@ -567,7 +524,7 @@ algo-trainer init ~/algo-practice-2025
 
 # Use multiple workspaces for different goals
 ~/interview-prep/     # Interview practice
-~/learning-rust/      # Language learning
+~/graph-problems/     # One topic in depth
 ~/daily-practice/     # Regular practice
 ```
 
@@ -671,11 +628,31 @@ algo-trainer challenge two-sum  # Use lowercase with hyphens
 
 ```sh
 # Set default language
-algo-trainer config set language python
+algo-trainer config set language cpp
 
 # Or override per-challenge
-algo-trainer challenge two-sum -l python --force
+algo-trainer challenge two-sum -l cpp --force
 ```
+
+---
+
+#### Issue: Unsupported language in the configuration file
+
+**Symptom:**
+
+```txt
+Unsupported language "python" in <config file>. Edit "language" in that file. Supported values: cpp
+```
+
+Every command fails with this error when the configuration file names a language that is not supported, for example one from an earlier version.
+
+**Solution:** open the file named in the message and change the value:
+
+```json
+"language": "cpp"
+```
+
+`algo-trainer config set` and `algo-trainer config reset` cannot fix this, because they load the same file first.
 
 ---
 
@@ -711,7 +688,7 @@ AT_VERBOSE=1 algo-trainer list
 **Symptom:**
 
 ```txt
-❌ Invalid AT_LANGUAGE: "pythn"
+❌ Invalid AT_LANGUAGE: "c++"
 ```
 
 **Solution:**
@@ -720,17 +697,8 @@ AT_VERBOSE=1 algo-trainer list
 # Check valid values
 algo-trainer --help  # Shows valid options
 
-# Use correct spelling
-AT_LANGUAGE=python algo-trainer challenge easy
-
-# Valid languages:
-AT_LANGUAGE=typescript
-AT_LANGUAGE=javascript
-AT_LANGUAGE=python
-AT_LANGUAGE=java
-AT_LANGUAGE=cpp
-AT_LANGUAGE=rust
-AT_LANGUAGE=go
+# Use a valid value
+AT_LANGUAGE=cpp algo-trainer challenge easy
 ```
 
 ---
@@ -774,19 +742,19 @@ algo-trainer --version
 | `algo-trainer complete`  | Mark as complete     | `algo-trainer complete two-sum`           |
 | `algo-trainer list`      | Browse problems      | `algo-trainer list -d easy -t array`      |
 | `algo-trainer progress`  | View stats           | `algo-trainer progress --detailed`        |
-| `algo-trainer config`    | Manage settings      | `algo-trainer config set language python` |
+| `algo-trainer config`    | Manage settings      | `algo-trainer config set language cpp` |
 
 ### Useful Flags
 
-| Flag               | Description          | Works With             |
-| ------------------ | -------------------- | ---------------------- |
-| `-d, --difficulty` | Filter by difficulty | challenge, list        |
-| `-t, --tag`        | Filter by tag        | challenge, list        |
-| `-l, --language`   | Override language    | challenge              |
-| `--force`          | Force overwrite      | challenge, init        |
-| `--json`           | JSON output          | list, progress, config |
-| `--verbose`        | Detailed output      | list, global           |
-| `--help`           | Show help            | all commands           |
+| Flag               | Description          | Works With               |
+| ------------------ | -------------------- | ------------------------ |
+| `-d, --difficulty` | Filter by difficulty | challenge, list          |
+| `-t, --tag`        | Filter by tag        | challenge, list          |
+| `-l, --language`   | Override language    | challenge, complete, run |
+| `--force`          | Force overwrite      | challenge, init          |
+| `--json`           | JSON output          | list, progress, config   |
+| `--verbose`        | Detailed output      | list, global             |
+| `--help`           | Show help            | all commands             |
 
 ### File Locations
 

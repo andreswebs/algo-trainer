@@ -10,19 +10,16 @@ import {
   formatCompanies,
   formatConstraints,
   formatExamples,
-  formatExamplesAsComments,
   formatExamplesAsLCInput,
   formatExamplesAsLCOutput,
   formatHints,
   formatLCValue,
   formatTags,
-  getLanguageScaffolding,
   renderAllTemplates,
   renderTemplate,
   replacePlaceholders,
   resolveSignature,
   resolveTemplatePath,
-  slugToClassName,
   slugToFunctionName,
   type TemplateContext,
   type TemplateKind,
@@ -65,7 +62,7 @@ const mockProblem: Problem = {
 };
 
 const mockTemplateConfig = {
-  language: 'typescript' as const,
+  language: 'cpp' as const,
   style: 'minimal' as const,
   includeImports: true,
   includeTypes: true,
@@ -87,31 +84,6 @@ test('slugToFunctionName - handles numbers in slug', () => {
   deepStrictEqual(slugToFunctionName('3sum'), 'threeSum');
   deepStrictEqual(slugToFunctionName('4sum-ii'), 'fourSumIi');
   deepStrictEqual(slugToFunctionName('number-1-problem'), 'numberOneProblem');
-});
-
-test('slugToClassName - converts kebab-case to PascalCase', () => {
-  deepStrictEqual(slugToClassName('two-sum'), 'TwoSum');
-  deepStrictEqual(slugToClassName('longest-substring'), 'LongestSubstring');
-  deepStrictEqual(slugToClassName('reverse-linked-list'), 'ReverseLinkedList');
-});
-
-test('slugToClassName - handles single word', () => {
-  deepStrictEqual(slugToClassName('reverse'), 'Reverse');
-  deepStrictEqual(slugToClassName('palindrome'), 'Palindrome');
-});
-
-test('slugToClassName - handles numbers in slug', () => {
-  deepStrictEqual(slugToClassName('3sum'), 'ThreeSum');
-  deepStrictEqual(slugToClassName('4sum-ii'), 'FourSumIi');
-  deepStrictEqual(slugToClassName('number-1-problem'), 'NumberOneProblem');
-});
-
-test('slugToClassName - handles complex edge cases', () => {
-  // Edge cases for class name generation
-  deepStrictEqual(slugToClassName('a'), 'A');
-  deepStrictEqual(slugToClassName('a-b-c-d-e'), 'ABCDE');
-  deepStrictEqual(slugToClassName('123-test'), 'OneTwoThreeTest');
-  deepStrictEqual(slugToClassName('test-123'), 'TestOneTwoThree');
 });
 
 test('formatExamples - formats single example correctly', () => {
@@ -167,22 +139,6 @@ test('formatExamples - handles empty examples array', () => {
 
   const formatted = formatExamples(problem);
   deepStrictEqual(formatted, 'No examples provided.');
-});
-
-test('formatExamplesAsComments - prefixes every example line with the comment marker', () => {
-  deepStrictEqual(
-    formatExamplesAsComments(mockProblem, '//'),
-    [
-      '// Example 1:',
-      '// Input: nums = [2,7,11,15], target = 9',
-      '// Output: [0,1]',
-      '// Explanation: Because nums[0] + nums[1] == 9, we return [0, 1].',
-      '//',
-      '// Example 2:',
-      '// Input: nums = [3,2,4], target = 6',
-      '// Output: [1,2]',
-    ].join('\n'),
-  );
 });
 
 test('formatConstraints - formats constraints as bulleted list', () => {
@@ -318,7 +274,7 @@ test('replacePlaceholders - handles no placeholders', () => {
 test('resolveTemplatePath - throws error for non-existent template', async () => {
   await assertRejectsWith(
     async () => {
-      await resolveTemplatePath('typescript', 'minimal', 'nonexistent' as TemplateKind);
+      await resolveTemplatePath('cpp', 'minimal', 'nonexistent' as TemplateKind);
     },
     TemplateError,
     'Template file not found',
@@ -511,129 +467,3 @@ test('resolveSignature - treats whitespace-only signature as missing', () => {
   };
   ok(resolveSignature(problem, 'cpp').includes('auto twoSum'));
 });
-
-test('getLanguageScaffolding - cpp uses harness scaffolding', () => {
-  const cpp = getLanguageScaffolding('cpp');
-  deepStrictEqual(cpp.templates, ['solution', 'readme']);
-  deepStrictEqual(cpp.extras, ['cmakelists', 'input', 'expected']);
-  deepStrictEqual(cpp.sharedAssets, ['harness']);
-});
-
-test('getLanguageScaffolding - other languages keep the default test scaffolding', () => {
-  for (const lang of ['typescript', 'javascript', 'python', 'java', 'rust', 'go'] as const) {
-    const spec = getLanguageScaffolding(lang);
-    deepStrictEqual(spec.templates, ['solution', 'test', 'readme']);
-    deepStrictEqual(spec.extras, []);
-    deepStrictEqual(spec.sharedAssets, []);
-  }
-});
-
-for (const language of ['typescript', 'javascript', 'go', 'java', 'python', 'rust'] as const) {
-  for (const style of ['minimal', 'documented', 'comprehensive'] as const) {
-    test(`renderTemplate - ${language} ${style} test template comments every example line`, async () => {
-      const rendered = await renderTemplate(
-        { problem: mockProblem, config: { ...mockTemplateConfig, language, style } },
-        'test',
-      );
-      const marker = language === 'python' ? '#' : '//';
-
-      const exampleLines = rendered
-        .split('\n')
-        .filter((line) => /(Example \d+:|Input:|Output:|Explanation:)/.test(line));
-      deepStrictEqual(exampleLines.length, 7);
-      for (const line of exampleLines) {
-        ok(line.trimStart().startsWith(`${marker} `), `uncommented example line: ${line}`);
-      }
-    });
-  }
-}
-
-for (const [language, testPattern] of [
-  [
-    'python',
-    /\(unittest\.TestCase\):\n( {4}#.*\n)+\n {4}@unittest\.skip\(.*\)\n {4}def test_\w+\(self\):/,
-  ],
-  ['go', /^func Test\w+\(t \*testing\.T\) \{\n\tt\.Skip\(/m],
-] as const) {
-  test(`renderTemplate - ${language} minimal test template registers a skipped test`, async () => {
-    const rendered = await renderTemplate(
-      { problem: mockProblem, config: { ...mockTemplateConfig, language } },
-      'test',
-    );
-
-    ok(testPattern.test(rendered), rendered);
-  });
-}
-
-const multiLineProblem: Problem = {
-  ...mockProblem,
-  description: 'First paragraph line.\nSecond line.\n\nThird paragraph.',
-};
-
-for (const [language, style, marker] of [
-  ['typescript', 'documented', '//'],
-  ['javascript', 'documented', '//'],
-  ['rust', 'documented', '//!'],
-  ['rust', 'comprehensive', '//!'],
-] as const) {
-  test(`renderTemplate - ${language} ${style} solution comments every description line`, async () => {
-    const rendered = await renderTemplate(
-      { problem: multiLineProblem, config: { ...mockTemplateConfig, language, style } },
-      'solution',
-    );
-
-    ok(
-      rendered.includes(
-        `${marker} First paragraph line.\n${marker} Second line.\n${marker}\n${marker} Third paragraph.\n`,
-      ),
-    );
-  });
-}
-
-test('renderTemplate - rust comprehensive solution comments every constraint and example line', async () => {
-  const rendered = await renderTemplate(
-    {
-      problem: mockProblem,
-      config: { ...mockTemplateConfig, language: 'rust', style: 'comprehensive' },
-    },
-    'solution',
-  );
-
-  ok(rendered.includes('//! - 2 <= nums.length <= 10^4\n//! - -10^9 <= nums[i] <= 10^9\n'));
-  ok(rendered.includes('/// Example 1:\n/// Input: nums = [2,7,11,15], target = 9\n'));
-  ok(rendered.includes('///\n/// Example 2:\n'));
-});
-
-for (const language of ['typescript', 'javascript'] as const) {
-  for (const style of ['minimal', 'documented', 'comprehensive'] as const) {
-    test(`renderTemplate - ${language} ${style} test template uses node:test and node:assert/strict`, async () => {
-      const rendered = await renderTemplate(
-        { problem: mockProblem, config: { ...mockTemplateConfig, language, style } },
-        'test',
-      );
-
-      ok(rendered.includes("import assert from 'node:assert/strict';\n"));
-      ok(/^import \{ [a-z, ]+ \} from 'node:test';$/m.test(rendered));
-      ok(!rendered.includes('@std/'));
-      ok(/^\s*(test|it(\.skip)?)\(/m.test(rendered), 'registers at least one test');
-    });
-  }
-}
-
-const quotedTitleProblem: Problem = { ...mockProblem, title: `Pascal's "Quoted" \\ Title` };
-
-for (const [language, style, expected] of [
-  ['typescript', 'minimal', `test('Pascal\\'s "Quoted" \\\\ Title', () => {`],
-  ['typescript', 'documented', `describe('Pascal\\'s "Quoted" \\\\ Title', () => {`],
-  ['javascript', 'comprehensive', `describe('Pascal\\'s "Quoted" \\\\ Title', () => {`],
-  ['java', 'documented', `@DisplayName("Pascal's \\"Quoted\\" \\\\ Title")`],
-] as const) {
-  test(`renderTemplate - ${language} ${style} test template escapes quotes in the title`, async () => {
-    const rendered = await renderTemplate(
-      { problem: quotedTitleProblem, config: { ...mockTemplateConfig, language, style } },
-      'test',
-    );
-
-    ok(rendered.includes(expected), rendered);
-  });
-}

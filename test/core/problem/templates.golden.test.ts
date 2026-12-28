@@ -34,6 +34,7 @@ const goldenTestProblem: Problem = {
   tags: ['array', 'hash-table'],
   companies: ['Amazon', 'Google'],
   leetcodeUrl: 'https://leetcode.com/problems/two-sum/',
+  signatures: { cpp: 'vector<int> twoSum(vector<int>& nums, int target)' },
 };
 
 // Fixtures directory path
@@ -47,11 +48,11 @@ async function loadGoldenFile(filename: string): Promise<string> {
   return await readFile(path, 'utf8');
 }
 
-test('golden output - TypeScript minimal solution template', async () => {
+test('golden output - C++ minimal solution template', async () => {
   const context: TemplateContext = {
     problem: goldenTestProblem,
     config: {
-      language: 'typescript',
+      language: 'cpp',
       style: 'minimal',
       includeImports: true,
       includeTypes: true,
@@ -68,32 +69,11 @@ test('golden output - TypeScript minimal solution template', async () => {
   deepStrictEqual(rendered, golden, 'Rendered solution template should match golden output');
 });
 
-test('golden output - TypeScript minimal test template', async () => {
+test('golden output - C++ minimal readme template', async () => {
   const context: TemplateContext = {
     problem: goldenTestProblem,
     config: {
-      language: 'typescript',
-      style: 'minimal',
-      includeImports: true,
-      includeTypes: true,
-      includeExample: false,
-    },
-    customPlaceholders: {
-      DATE: '2024-01-01', // Fixed date for reproducibility
-    },
-  };
-
-  const rendered = await renderTemplate(context, 'test');
-  const golden = await loadGoldenFile('test.golden.txt');
-
-  deepStrictEqual(rendered, golden, 'Rendered test template should match golden output');
-});
-
-test('golden output - TypeScript minimal readme template', async () => {
-  const context: TemplateContext = {
-    problem: goldenTestProblem,
-    config: {
-      language: 'typescript',
+      language: 'cpp',
       style: 'minimal',
       includeImports: true,
       includeTypes: true,

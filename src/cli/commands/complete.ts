@@ -8,14 +8,24 @@
  */
 
 import { readdir } from 'node:fs/promises';
+import { join } from 'node:path';
 import type { Args } from '@std/cli/parse-args';
 import { configManager } from '../../config/manager.ts';
-import { archiveProblem, ProblemManager, problemExists } from '../../core/mod.ts';
-import type {
-  CommandResult,
-  ProblemQuery,
-  SupportedLanguage,
-  WorkspaceStructure,
+import {
+  archiveProblem,
+  getWorkspaceStructure,
+  ProblemManager,
+  problemExists,
+  readFolderLanguage,
+  unsupportedFolderError,
+} from '../../core/mod.ts';
+import {
+  type CommandResult,
+  isSupportedLanguage,
+  type ProblemQuery,
+  SUPPORTED_LANGUAGES,
+  type SupportedLanguage,
+  type WorkspaceStructure,
 } from '../../types/global.ts';
 import {
   CommandError,
@@ -26,7 +36,6 @@ import {
 import { logger } from '../../utils/output.ts';
 import { ExitCode } from '../exit-codes.ts';
 import { promptSelect, promptText } from '../prompts.ts';
-import { VALID_LANGUAGES } from './challenge.ts';
 import { showCommandHelp } from './help.ts';
 import { formatProblemSummary, requireWorkspace, resolveProblem } from './shared.ts';
 
@@ -147,7 +156,8 @@ export async function resolveTargetProblem(
 
 /**
  * Validates that the problem exists in the workspace.
- * Throws ProblemError if the problem files are not found.
+ * Throws ProblemError if the problem files are not found, and WorkspaceError if the folder was
+ * created in an unsupported language.
  */
 export async function validateCompletion(
   problemSlug: string,
@@ -156,6 +166,11 @@ export async function validateCompletion(
 ): Promise<void> {
   const exists = await problemExists(workspaceRoot, problemSlug, language);
   if (!exists) {
+    const problemDir = join(getWorkspaceStructure(workspaceRoot).problems, problemSlug);
+    const folder = await readFolderLanguage(problemDir);
+    if (folder.status === 'unsupported') {
+      throw await unsupportedFolderError(problemDir, folder.value);
+    }
     throw new ProblemError(
       `Problem '${problemSlug}' not found in workspace`,
       createErrorContext('validateCompletion', { slug: problemSlug, workspaceRoot }),
@@ -243,10 +258,10 @@ export async function completeCommand(args: Args): Promise<CommandResult> {
     const options = extractCompleteOptions(args);
     const config = configManager.getConfig();
     const structure = await requireWorkspace();
-    const language = (options.language || config.language || 'typescript') as SupportedLanguage;
-    if (!VALID_LANGUAGES.includes(language)) {
+    const language = options.language || config.language;
+    if (!isSupportedLanguage(language)) {
       logger.error(`Invalid language: ${language}`);
-      logger.info(`Valid languages: ${VALID_LANGUAGES.join(', ')}`);
+      logger.info(`Valid languages: ${SUPPORTED_LANGUAGES.join(', ')}`);
       return { success: false, exitCode: ExitCode.USAGE_ERROR };
     }
 

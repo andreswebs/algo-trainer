@@ -1,12 +1,12 @@
 /**
  * Workspace file generation for problems (PMS-015)
  *
- * Provides functionality to generate solution, test, and README files
+ * Provides functionality to generate solution and README files
  * for problems in the workspace, using the template rendering system.
  *
  * ## Features
  *
- * - Generate all three file types (solution, test, README) for a problem
+ * - Generate the solution, README and language files for a problem
  * - Language-specific file naming and paths
  * - Configurable overwrite policies
  * - Metadata file generation for tracking problem progress
@@ -32,7 +32,7 @@
  * const result = await generateProblemFiles({
  *   problem,
  *   workspaceRoot: '/home/user/workspace',
- *   language: 'typescript',
+ *   language: 'cpp',
  *   templateStyle: 'documented',
  *   overwritePolicy: 'skip',
  * });
@@ -49,13 +49,11 @@ import type {
 } from '../../types/global.ts';
 import { createErrorContext, WorkspaceError } from '../../utils/errors.ts';
 import { createDirectory, pathExists, writeTextFile } from '../../utils/fs.ts';
+import { LANGUAGES } from '../languages/mod.ts';
 import {
-  EXTRA_OUTPUT_FILES,
-  getLanguageScaffolding,
   readSharedAsset,
   renderAllTemplates,
   renderExtraTemplate,
-  SHARED_ASSET_OUTPUT_FILES,
   type TemplateContext,
 } from '../problem/templates.ts';
 import { getProblemPaths } from './files.ts';
@@ -134,7 +132,7 @@ export interface GenerationResult {
 }
 
 /**
- * Generate all files (solution, test, README, metadata) for a problem
+ * Generate all files (solution, README, language files, metadata) for a problem
  *
  * Creates a directory for the problem and generates all necessary files
  * using the template rendering system. Handles overwrite policies and
@@ -149,7 +147,7 @@ export interface GenerationResult {
  * const result = await generateProblemFiles({
  *   problem: myProblem,
  *   workspaceRoot: '/workspace',
- *   language: 'typescript',
+ *   language: 'cpp',
  *   templateStyle: 'documented',
  *   overwritePolicy: 'skip',
  * });
@@ -179,34 +177,21 @@ async function buildArtifacts(
     includeExample,
   };
   const context: TemplateContext = { problem, config: templateConfig };
-  const scaffolding = getLanguageScaffolding(language);
-  const { solution, test, readme } = await renderAllTemplates(context);
+  const { solution, readme } = await renderAllTemplates(context);
 
   const artifacts: Artifact[] = [
     { path: paths.solutionFile, name: 'solution', content: solution },
     { path: paths.readmeFile, name: 'README', content: readme },
   ];
 
-  if (test !== undefined) {
-    artifacts.push({ path: paths.testFile, name: 'test', content: test });
+  const { extraFiles, sharedFiles } = LANGUAGES[language];
+  for (const { source, output } of extraFiles) {
+    const content = await renderExtraTemplate(context, source);
+    artifacts.push({ path: join(paths.dir, output), name: output, content });
   }
-
-  for (const extraKind of scaffolding.extras) {
-    const content = await renderExtraTemplate(context, extraKind);
-    artifacts.push({
-      path: join(paths.dir, EXTRA_OUTPUT_FILES[extraKind]),
-      name: EXTRA_OUTPUT_FILES[extraKind],
-      content,
-    });
-  }
-
-  for (const assetKind of scaffolding.sharedAssets) {
-    const content = await readSharedAsset(language, assetKind);
-    artifacts.push({
-      path: join(paths.dir, SHARED_ASSET_OUTPUT_FILES[assetKind]),
-      name: SHARED_ASSET_OUTPUT_FILES[assetKind],
-      content,
-    });
+  for (const { source, output } of sharedFiles) {
+    const content = await readSharedAsset(language, source);
+    artifacts.push({ path: join(paths.dir, output), name: output, content });
   }
 
   const now = new Date().toISOString();
@@ -305,7 +290,7 @@ export async function generateProblemFiles(
  *
  * @example
  * ```ts
- * const exists = await problemExists('/workspace', 'two-sum', 'typescript');
+ * const exists = await problemExists('/workspace', 'two-sum', 'cpp');
  * if (exists) {
  *   console.log('Problem already exists in workspace');
  * }
@@ -344,7 +329,7 @@ export async function problemExists(
  *
  * @example
  * ```ts
- * const metadata = await getProblemMetadata('/workspace', 'two-sum', 'typescript');
+ * const metadata = await getProblemMetadata('/workspace', 'two-sum', 'cpp');
  * if (metadata) {
  *   console.log(`Generated at: ${metadata.generatedAt}`);
  * }
@@ -391,7 +376,7 @@ export async function getProblemMetadata(
  * const success = await updateProblemMetadata(
  *   '/workspace',
  *   'two-sum',
- *   'typescript',
+ *   'cpp',
  *   { hintsUsed: [0, 1] }
  * );
  * ```

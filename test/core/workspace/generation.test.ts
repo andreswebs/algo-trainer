@@ -6,7 +6,7 @@
 
 import { test } from 'bun:test';
 import { deepStrictEqual, ok } from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { getFileExtension, getProblemPaths } from '../../../src/core/workspace/files.ts';
@@ -17,7 +17,7 @@ import {
   type ProblemWorkspaceMetadata,
   problemExists,
 } from '../../../src/core/workspace/generation.ts';
-import type { Problem, SupportedLanguage } from '../../../src/types/global.ts';
+import { type Problem, SUPPORTED_LANGUAGES } from '../../../src/types/global.ts';
 import { WorkspaceError } from '../../../src/utils/errors.ts';
 import { pathExists } from '../../../src/utils/fs.ts';
 import { assertRejectsWith } from '../../helpers/assert.ts';
@@ -89,7 +89,7 @@ test('generateProblemFiles - generates all files successfully', async () => {
     const options: GenerateProblemFilesOptions = {
       problem: mockProblem,
       workspaceRoot,
-      language: 'typescript',
+      language: 'cpp',
       templateStyle: 'minimal',
       overwritePolicy: 'skip',
     };
@@ -97,14 +97,13 @@ test('generateProblemFiles - generates all files successfully', async () => {
     const result = await generateProblemFiles(options);
 
     deepStrictEqual(result.success, true);
-    deepStrictEqual(result.filesCreated.length, 4); // solution, test, readme, metadata
+    deepStrictEqual(result.filesCreated.length, 7); // solution, readme, metadata and 4 harness files
     deepStrictEqual(result.filesSkipped.length, 0);
 
     // Verify files exist
-    const paths = getProblemPaths({ rootDir: workspaceRoot, language: 'typescript' }, 'two-sum');
+    const paths = getProblemPaths({ rootDir: workspaceRoot, language: 'cpp' }, 'two-sum');
 
     deepStrictEqual(await pathExists(paths.solutionFile), true);
-    deepStrictEqual(await pathExists(paths.testFile), true);
     deepStrictEqual(await pathExists(paths.readmeFile), true);
     deepStrictEqual(await pathExists(paths.metadataFile), true);
   } finally {
@@ -119,39 +118,16 @@ test('generateProblemFiles - solution file contains problem title', async () => 
     const options: GenerateProblemFilesOptions = {
       problem: mockProblem,
       workspaceRoot,
-      language: 'typescript',
+      language: 'cpp',
       templateStyle: 'documented',
     };
 
     await generateProblemFiles(options);
-    const paths = getProblemPaths({ rootDir: workspaceRoot, language: 'typescript' }, 'two-sum');
+    const paths = getProblemPaths({ rootDir: workspaceRoot, language: 'cpp' }, 'two-sum');
 
     const solutionContent = await readFile(paths.solutionFile, 'utf8');
 
     ok(solutionContent.includes('Two Sum'));
-  } finally {
-    await cleanupTempWorkspace(workspaceRoot);
-  }
-});
-
-test('generateProblemFiles - test file contains problem examples', async () => {
-  const workspaceRoot = await createTempWorkspace();
-
-  try {
-    const options: GenerateProblemFilesOptions = {
-      problem: mockProblem,
-      workspaceRoot,
-      language: 'typescript',
-      templateStyle: 'documented',
-    };
-
-    await generateProblemFiles(options);
-    const paths = getProblemPaths({ rootDir: workspaceRoot, language: 'typescript' }, 'two-sum');
-
-    const testContent = await readFile(paths.testFile, 'utf8');
-
-    // Should contain example data
-    ok(testContent.includes('Two Sum'));
   } finally {
     await cleanupTempWorkspace(workspaceRoot);
   }
@@ -164,12 +140,12 @@ test('generateProblemFiles - README contains problem description', async () => {
     const options: GenerateProblemFilesOptions = {
       problem: mockProblem,
       workspaceRoot,
-      language: 'typescript',
+      language: 'cpp',
       templateStyle: 'documented',
     };
 
     await generateProblemFiles(options);
-    const paths = getProblemPaths({ rootDir: workspaceRoot, language: 'typescript' }, 'two-sum');
+    const paths = getProblemPaths({ rootDir: workspaceRoot, language: 'cpp' }, 'two-sum');
 
     const readmeContent = await readFile(paths.readmeFile, 'utf8');
 
@@ -187,19 +163,19 @@ test('generateProblemFiles - metadata file contains correct data', async () => {
     const options: GenerateProblemFilesOptions = {
       problem: mockProblem,
       workspaceRoot,
-      language: 'typescript',
+      language: 'cpp',
       templateStyle: 'documented',
     };
 
     await generateProblemFiles(options);
-    const paths = getProblemPaths({ rootDir: workspaceRoot, language: 'typescript' }, 'two-sum');
+    const paths = getProblemPaths({ rootDir: workspaceRoot, language: 'cpp' }, 'two-sum');
 
     const metadataContent = await readFile(paths.metadataFile, 'utf8');
     const metadata: ProblemWorkspaceMetadata = JSON.parse(metadataContent);
 
     deepStrictEqual(metadata.problemId, mockProblem.id);
     deepStrictEqual(metadata.slug, mockProblem.slug);
-    deepStrictEqual(metadata.language, 'typescript');
+    deepStrictEqual(metadata.language, 'cpp');
     deepStrictEqual(metadata.templateStyle, 'documented');
     ok(metadata.generatedAt != null);
     ok(metadata.lastModified != null);
@@ -215,20 +191,20 @@ test('generateProblemFiles - overwritePolicy skip skips existing files', async (
     const options: GenerateProblemFilesOptions = {
       problem: mockProblem,
       workspaceRoot,
-      language: 'typescript',
+      language: 'cpp',
       templateStyle: 'minimal',
       overwritePolicy: 'skip',
     };
 
     // Generate files first time
     const result1 = await generateProblemFiles(options);
-    deepStrictEqual(result1.filesCreated.length, 4);
+    deepStrictEqual(result1.filesCreated.length, 7);
     deepStrictEqual(result1.filesSkipped.length, 0);
 
     // Generate files second time - should skip
     const result2 = await generateProblemFiles(options);
     deepStrictEqual(result2.filesCreated.length, 0);
-    deepStrictEqual(result2.filesSkipped.length, 4);
+    deepStrictEqual(result2.filesSkipped.length, 7);
   } finally {
     await cleanupTempWorkspace(workspaceRoot);
   }
@@ -241,22 +217,22 @@ test('generateProblemFiles - overwritePolicy overwrite replaces files', async ()
     const options: GenerateProblemFilesOptions = {
       problem: mockProblem,
       workspaceRoot,
-      language: 'typescript',
+      language: 'cpp',
       templateStyle: 'minimal',
       overwritePolicy: 'overwrite',
     };
 
     // Generate files first time
     const result1 = await generateProblemFiles(options);
-    deepStrictEqual(result1.filesCreated.length, 4);
+    deepStrictEqual(result1.filesCreated.length, 7);
 
     // Modify a file
-    const paths = getProblemPaths({ rootDir: workspaceRoot, language: 'typescript' }, 'two-sum');
+    const paths = getProblemPaths({ rootDir: workspaceRoot, language: 'cpp' }, 'two-sum');
     await writeFile(paths.solutionFile, '// Modified content');
 
     // Generate files second time - should overwrite
     const result2 = await generateProblemFiles(options);
-    deepStrictEqual(result2.filesCreated.length, 4);
+    deepStrictEqual(result2.filesCreated.length, 7);
     deepStrictEqual(result2.filesSkipped.length, 0);
 
     // Verify file was overwritten
@@ -274,7 +250,7 @@ test('generateProblemFiles - overwritePolicy error throws on existing files', as
     const options: GenerateProblemFilesOptions = {
       problem: mockProblem,
       workspaceRoot,
-      language: 'typescript',
+      language: 'cpp',
       templateStyle: 'minimal',
       overwritePolicy: 'skip',
     };
@@ -300,21 +276,11 @@ test('generateProblemFiles - overwritePolicy error throws on existing files', as
   }
 });
 
-test('generateProblemFiles - works for multiple languages', async () => {
+test('generateProblemFiles - works for every supported language', async () => {
   const workspaceRoot = await createTempWorkspace();
 
   try {
-    const languages: SupportedLanguage[] = [
-      'typescript',
-      'javascript',
-      'python',
-      'java',
-      'cpp',
-      'rust',
-      'go',
-    ];
-
-    for (const language of languages) {
+    for (const language of SUPPORTED_LANGUAGES) {
       const options: GenerateProblemFilesOptions = {
         problem: { ...mockProblem, slug: `two-sum-${language}` },
         workspaceRoot,
@@ -324,17 +290,6 @@ test('generateProblemFiles - works for multiple languages', async () => {
 
       const result = await generateProblemFiles(options);
       deepStrictEqual(result.success, true);
-
-      // Expected file count varies per language scaffolding spec.
-      // cpp emits: solution, README, metadata, CMakeLists.txt, input.txt,
-      //            expected.txt, leetcode.hpp.
-      // Other languages emit: solution, test, README, metadata.
-      const expectedCount = language === 'cpp' ? 7 : 4;
-      deepStrictEqual(
-        result.filesCreated.length,
-        expectedCount,
-        `${language}: expected ${expectedCount} files, got ${result.filesCreated.length}`,
-      );
     }
   } finally {
     await cleanupTempWorkspace(workspaceRoot);
@@ -351,16 +306,16 @@ test('generateProblemFiles - handles different template styles', async () => {
       const options: GenerateProblemFilesOptions = {
         problem: { ...mockProblem, slug: `two-sum-${style}` },
         workspaceRoot,
-        language: 'typescript',
+        language: 'cpp',
         templateStyle: style,
       };
 
       const result = await generateProblemFiles(options);
       deepStrictEqual(result.success, true);
-      deepStrictEqual(result.filesCreated.length, 4);
+      deepStrictEqual(result.filesCreated.length, 7);
 
       // Verify metadata has correct style
-      const metadata = await getProblemMetadata(workspaceRoot, `two-sum-${style}`, 'typescript');
+      const metadata = await getProblemMetadata(workspaceRoot, `two-sum-${style}`, 'cpp');
       ok(metadata != null);
       deepStrictEqual(metadata?.templateStyle, style);
     }
@@ -376,13 +331,13 @@ test('problemExists - returns true when problem exists', async () => {
     const options: GenerateProblemFilesOptions = {
       problem: mockProblem,
       workspaceRoot,
-      language: 'typescript',
+      language: 'cpp',
       templateStyle: 'minimal',
     };
 
     await generateProblemFiles(options);
 
-    const exists = await problemExists(workspaceRoot, 'two-sum', 'typescript');
+    const exists = await problemExists(workspaceRoot, 'two-sum', 'cpp');
     deepStrictEqual(exists, true);
   } finally {
     await cleanupTempWorkspace(workspaceRoot);
@@ -393,7 +348,7 @@ test('problemExists - returns false when problem does not exist', async () => {
   const workspaceRoot = await createTempWorkspace();
 
   try {
-    const exists = await problemExists(workspaceRoot, 'non-existent', 'typescript');
+    const exists = await problemExists(workspaceRoot, 'non-existent', 'cpp');
     deepStrictEqual(exists, false);
   } finally {
     await cleanupTempWorkspace(workspaceRoot);
@@ -407,18 +362,18 @@ test('getProblemMetadata - returns metadata for existing problem', async () => {
     const options: GenerateProblemFilesOptions = {
       problem: mockProblem,
       workspaceRoot,
-      language: 'typescript',
+      language: 'cpp',
       templateStyle: 'documented',
     };
 
     await generateProblemFiles(options);
 
-    const metadata = await getProblemMetadata(workspaceRoot, 'two-sum', 'typescript');
+    const metadata = await getProblemMetadata(workspaceRoot, 'two-sum', 'cpp');
 
     ok(metadata != null);
     deepStrictEqual(metadata?.problemId, mockProblem.id);
     deepStrictEqual(metadata?.slug, mockProblem.slug);
-    deepStrictEqual(metadata?.language, 'typescript');
+    deepStrictEqual(metadata?.language, 'cpp');
     deepStrictEqual(metadata?.templateStyle, 'documented');
   } finally {
     await cleanupTempWorkspace(workspaceRoot);
@@ -429,7 +384,7 @@ test('getProblemMetadata - returns null for non-existent problem', async () => {
   const workspaceRoot = await createTempWorkspace();
 
   try {
-    const metadata = await getProblemMetadata(workspaceRoot, 'non-existent', 'typescript');
+    const metadata = await getProblemMetadata(workspaceRoot, 'non-existent', 'cpp');
 
     deepStrictEqual(metadata, null);
   } finally {
@@ -444,7 +399,7 @@ test('generateProblemFiles - creates problem directory structure', async () => {
     const options: GenerateProblemFilesOptions = {
       problem: mockProblem,
       workspaceRoot,
-      language: 'typescript',
+      language: 'cpp',
       templateStyle: 'minimal',
     };
 
@@ -486,28 +441,23 @@ test('generateProblemFiles - handles problem with minimal data', async () => {
     const options: GenerateProblemFilesOptions = {
       problem: minimalProblem,
       workspaceRoot,
-      language: 'typescript',
+      language: 'cpp',
       templateStyle: 'minimal',
     };
 
     const result = await generateProblemFiles(options);
 
     deepStrictEqual(result.success, true);
-    deepStrictEqual(result.filesCreated.length, 4);
+    deepStrictEqual(result.filesCreated.length, 7);
 
     // Verify files were created and are not empty
-    const paths = getProblemPaths(
-      { rootDir: workspaceRoot, language: 'typescript' },
-      'minimal-problem',
-    );
+    const paths = getProblemPaths({ rootDir: workspaceRoot, language: 'cpp' }, 'minimal-problem');
 
     const solutionContent = await readFile(paths.solutionFile, 'utf8');
-    const testContent = await readFile(paths.testFile, 'utf8');
     const readmeContent = await readFile(paths.readmeFile, 'utf8');
 
     // All files should have some content
     deepStrictEqual(solutionContent.length > 0, true);
-    deepStrictEqual(testContent.length > 0, true);
     deepStrictEqual(readmeContent.length > 0, true);
   } finally {
     await cleanupTempWorkspace(workspaceRoot);
@@ -524,20 +474,19 @@ test('generateProblemFiles - handles special characters in workspace path', asyn
     const options: GenerateProblemFilesOptions = {
       problem: mockProblem,
       workspaceRoot,
-      language: 'typescript',
+      language: 'cpp',
       templateStyle: 'minimal',
     };
 
     const result = await generateProblemFiles(options);
 
     deepStrictEqual(result.success, true);
-    deepStrictEqual(result.filesCreated.length, 4);
+    deepStrictEqual(result.filesCreated.length, 7);
 
     // Verify files exist in the path with spaces
-    const paths = getProblemPaths({ rootDir: workspaceRoot, language: 'typescript' }, 'two-sum');
+    const paths = getProblemPaths({ rootDir: workspaceRoot, language: 'cpp' }, 'two-sum');
 
     deepStrictEqual(await pathExists(paths.solutionFile), true);
-    deepStrictEqual(await pathExists(paths.testFile), true);
     deepStrictEqual(await pathExists(paths.readmeFile), true);
     deepStrictEqual(await pathExists(paths.metadataFile), true);
   } finally {
@@ -552,19 +501,18 @@ test('generateProblemFiles - uses platform-specific path separators', async () =
     const options: GenerateProblemFilesOptions = {
       problem: mockProblem,
       workspaceRoot,
-      language: 'typescript',
+      language: 'cpp',
       templateStyle: 'minimal',
     };
 
     const result = await generateProblemFiles(options);
 
     // Verify the returned path uses the correct separator for the platform
-    const paths = getProblemPaths({ rootDir: workspaceRoot, language: 'typescript' }, 'two-sum');
+    const paths = getProblemPaths({ rootDir: workspaceRoot, language: 'cpp' }, 'two-sum');
 
     // All paths should be under the workspace root
     deepStrictEqual(paths.dir.startsWith(workspaceRoot), true);
     deepStrictEqual(paths.solutionFile.startsWith(workspaceRoot), true);
-    deepStrictEqual(paths.testFile.startsWith(workspaceRoot), true);
     deepStrictEqual(paths.readmeFile.startsWith(workspaceRoot), true);
 
     // Paths should not contain mixed separators
@@ -578,17 +526,7 @@ test('generateProblemFiles - file extensions match language', async () => {
   const workspaceRoot = await createTempWorkspace();
 
   try {
-    const languages: SupportedLanguage[] = [
-      'typescript',
-      'javascript',
-      'python',
-      'java',
-      'cpp',
-      'rust',
-      'go',
-    ];
-
-    for (const language of languages) {
+    for (const language of SUPPORTED_LANGUAGES) {
       const options: GenerateProblemFilesOptions = {
         problem: { ...mockProblem, slug: `test-${language}` },
         workspaceRoot,
@@ -610,7 +548,7 @@ test('generateProblemFiles - file extensions match language', async () => {
   }
 });
 
-test('generateProblemFiles - cpp scaffolds harness, CMakeLists, input.txt and skips test file', async () => {
+test('generateProblemFiles - cpp scaffolds exactly the solution, readme, metadata and harness files', async () => {
   const workspaceRoot = await createTempWorkspace();
 
   try {
@@ -631,23 +569,21 @@ test('generateProblemFiles - cpp scaffolds harness, CMakeLists, input.txt and sk
 
     const paths = getProblemPaths({ rootDir: workspaceRoot, language: 'cpp' }, 'two-sum');
 
-    // Standard files for cpp scaffolding
-    deepStrictEqual(await pathExists(paths.solutionFile), true);
-    deepStrictEqual(await pathExists(paths.readmeFile), true);
-    deepStrictEqual(await pathExists(paths.metadataFile), true);
-
-    // The standalone test file is intentionally NOT scaffolded for cpp
-    deepStrictEqual(await pathExists(paths.testFile), false);
+    deepStrictEqual((await readdir(paths.dir)).sort(), [
+      '.problem.json',
+      'CMakeLists.txt',
+      'README.md',
+      'expected.txt',
+      'input.txt',
+      'leetcode.hpp',
+      'solution.cpp',
+    ]);
 
     // Per-problem build + run kit
     const cmakelistsPath = join(paths.dir, 'CMakeLists.txt');
     const inputPath = join(paths.dir, 'input.txt');
     const expectedPath = join(paths.dir, 'expected.txt');
     const harnessPath = join(paths.dir, 'leetcode.hpp');
-    deepStrictEqual(await pathExists(cmakelistsPath), true);
-    deepStrictEqual(await pathExists(inputPath), true);
-    deepStrictEqual(await pathExists(expectedPath), true);
-    deepStrictEqual(await pathExists(harnessPath), true);
 
     // Solution uses the curated signature, the LC_LOCAL guards, and the
     // harness dispatch.

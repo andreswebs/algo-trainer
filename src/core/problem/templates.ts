@@ -18,102 +18,9 @@ import type {
 } from '../../types/global.ts';
 import { createErrorContext, TemplateError } from '../../utils/errors.ts';
 import { pathExists } from '../../utils/fs.ts';
+import type { TemplateKind } from '../languages/types.ts';
 
-/**
- * Template file kind
- */
-export type TemplateKind = 'solution' | 'test' | 'readme';
-
-/**
- * Extra (non-style) template files that some languages emit alongside the
- * standard solution/test/readme set.
- *
- * Files of this kind are rendered from `<lang>/_shared/<file>.tpl`.
- *
- * - `cmakelists` → `CMakeLists.txt`
- * - `input`      → `input.txt`
- * - `expected`   → `expected.txt` (golden output for `at run`)
- */
-export type ExtraTemplateKind = 'cmakelists' | 'input' | 'expected';
-
-/**
- * Files copied verbatim from `<lang>/_shared/` (no placeholder substitution).
- *
- * - `harness` → `leetcode.hpp` for cpp
- */
-export type SharedAssetKind = 'harness';
-
-/**
- * Per-language scaffolding spec. Drives which template kinds a language emits
- * when scaffolding a problem. Defaults to the original behaviour
- * (solution/test/readme) for languages without an explicit override.
- */
-export interface LanguageScaffolding {
-  /** Style-specific templates rendered with placeholder substitution */
-  templates: TemplateKind[];
-  /** Extra placeholder-rendered files from `_shared/` */
-  extras: ExtraTemplateKind[];
-  /** Files copied verbatim from `_shared/` */
-  sharedAssets: SharedAssetKind[];
-}
-
-const DEFAULT_SCAFFOLDING: LanguageScaffolding = {
-  templates: ['solution', 'test', 'readme'],
-  extras: [],
-  sharedAssets: [],
-};
-
-const CPP_SCAFFOLDING: LanguageScaffolding = {
-  templates: ['solution', 'readme'],
-  extras: ['cmakelists', 'input', 'expected'],
-  sharedAssets: ['harness'],
-};
-
-/**
- * Resolve the scaffolding spec for a language.
- *
- * For most languages this is the default solution/test/readme set. C++ uses
- * the leetcode-driver-style harness (no separate test file; per-problem CMake
- * + input.txt + vendored leetcode.hpp).
- */
-export function getLanguageScaffolding(language: SupportedLanguage): LanguageScaffolding {
-  switch (language) {
-    case 'cpp':
-      return CPP_SCAFFOLDING;
-    default:
-      return DEFAULT_SCAFFOLDING;
-  }
-}
-
-/**
- * File names for `_shared/` template files.
- */
-export const SHARED_TEMPLATE_FILES: Record<ExtraTemplateKind, string> = {
-  cmakelists: 'cmakelists.tpl',
-  input: 'input.tpl',
-  expected: 'expected.tpl',
-};
-
-/**
- * File names for `_shared/` raw assets (copied verbatim).
- */
-export const SHARED_ASSET_FILES: Record<SharedAssetKind, string> = {
-  harness: 'leetcode.hpp',
-};
-
-/**
- * Output file names produced by extras and shared assets within a problem
- * directory.
- */
-export const EXTRA_OUTPUT_FILES: Record<ExtraTemplateKind, string> = {
-  cmakelists: 'CMakeLists.txt',
-  input: 'input.txt',
-  expected: 'expected.txt',
-};
-
-export const SHARED_ASSET_OUTPUT_FILES: Record<SharedAssetKind, string> = {
-  harness: 'leetcode.hpp',
-};
+export type { TemplateKind };
 
 /**
  * Template context containing all data needed for rendering
@@ -132,13 +39,11 @@ export interface TemplateContext {
  */
 interface PlaceholderValues {
   PROBLEM_TITLE: string;
-  PROBLEM_TITLE_LITERAL: string;
   PROBLEM_SLUG: string;
   PROBLEM_ID: string;
   PROBLEM_DIFFICULTY: string;
   PROBLEM_DESCRIPTION: string;
   EXAMPLES: string;
-  EXAMPLES_AS_COMMENTS: string;
   EXAMPLES_LC_INPUT: string;
   EXAMPLES_LC_OUTPUT: string;
   CONSTRAINTS: string;
@@ -150,42 +55,7 @@ interface PlaceholderValues {
   LEETCODE_URL: string;
   DATE: string;
   FUNCTION_NAME: string;
-  CLASS_NAME: string;
   SIGNATURE: string;
-  FILE_EXTENSION: string;
-}
-
-/**
- * Render a value as a string literal: single-quoted for TypeScript and JavaScript, double-quoted
- * otherwise. JSON escapes are valid in Java too.
- */
-function stringLiteral(value: string, language: SupportedLanguage): string {
-  const json = JSON.stringify(value);
-  if (language !== 'typescript' && language !== 'javascript') return json;
-  return `'${json.slice(1, -1).replaceAll('\\"', '"').replaceAll("'", "\\'")}'`;
-}
-
-/**
- * Get the line comment marker for a given language
- */
-function lineCommentMarker(language: SupportedLanguage): string {
-  return language === 'python' ? '#' : '//';
-}
-
-/**
- * Get the file extension for a given language
- */
-function getFileExtension(language: SupportedLanguage): string {
-  const extensions: Record<SupportedLanguage, string> = {
-    typescript: '.ts',
-    javascript: '.js',
-    python: '.py',
-    java: '.java',
-    cpp: '.cpp',
-    go: '.go',
-    rust: '.rs',
-  };
-  return extensions[language];
 }
 
 /**
@@ -210,15 +80,15 @@ export function resolveSharedTemplatePath(language: SupportedLanguage, fileName:
  *
  * @param language - The programming language
  * @param style - The template style (minimal, documented, comprehensive)
- * @param kind - The template kind (solution, test, readme)
+ * @param kind - The template kind (solution, readme)
  * @returns The absolute path to the template file
  *
  * @throws {TemplateError} If the template file does not exist
  *
  * @example
  * ```ts
- * const path = await resolveTemplatePath('typescript', 'minimal', 'solution');
- * // Returns: /path/to/src/data/templates/typescript/minimal/solution.tpl
+ * const path = await resolveTemplatePath('cpp', 'minimal', 'solution');
+ * // Returns: /path/to/src/data/templates/cpp/minimal/solution.tpl
  * ```
  */
 export async function resolveTemplatePath(
@@ -242,67 +112,6 @@ export async function resolveTemplatePath(
   }
 
   return templatePath;
-}
-
-/**
- * Convert a problem slug to a valid class name (PascalCase)
- *
- * Converts kebab-case slugs to PascalCase class names.
- *
- * @param slug - The problem slug
- * @returns A PascalCase class name
- *
- * @example
- * ```ts
- * slugToClassName('two-sum') // 'TwoSum'
- * slugToClassName('3sum-closest') // 'ThreeSumClosest'
- * ```
- */
-export function slugToClassName(slug: string): string {
-  return slug
-    .split('-')
-    .map((word) => {
-      const digitWords = [
-        'zero',
-        'one',
-        'two',
-        'three',
-        'four',
-        'five',
-        'six',
-        'seven',
-        'eight',
-        'nine',
-      ];
-
-      // Find where digits end
-      const digitMatch = word.match(/^\d+/);
-
-      if (digitMatch) {
-        const digits = digitMatch[0];
-        const remainder = word.slice(digits.length);
-
-        // Convert each digit to a word and capitalize all
-        const convertedDigits = digits
-          .split('')
-          .map((d) => {
-            const digitWord = digitWords[Number.parseInt(d, 10)];
-            return digitWord.charAt(0).toUpperCase() + digitWord.slice(1);
-          })
-          .join('');
-
-        // Capitalize the first letter of the remainder if it exists
-        const capitalizedRemainder = remainder
-          ? remainder.charAt(0).toUpperCase() + remainder.slice(1)
-          : '';
-
-        return convertedDigits + capitalizedRemainder;
-      }
-
-      // No digits, capitalize first letter
-      return word.charAt(0).toUpperCase() + word.slice(1);
-    })
-    .join('');
 }
 
 /**
@@ -420,20 +229,6 @@ export function formatExamples(problem: Problem): string {
       return lines.join('\n');
     })
     .join('\n\n');
-}
-
-/**
- * Format examples as line comments, for templates that place them in code
- *
- * @param problem - The problem containing examples
- * @param commentMarker - The language's line comment marker, such as `//` or `#`
- * @returns The `formatExamples` output with every line commented
- */
-export function formatExamplesAsComments(problem: Problem, commentMarker: string): string {
-  return formatExamples(problem)
-    .split('\n')
-    .map((line) => (line ? `${commentMarker} ${line}` : commentMarker))
-    .join('\n');
 }
 
 /**
@@ -580,13 +375,11 @@ function buildPlaceholderValues(context: TemplateContext): PlaceholderValues {
 
   return {
     PROBLEM_TITLE: problem.title,
-    PROBLEM_TITLE_LITERAL: stringLiteral(problem.title, config.language),
     PROBLEM_SLUG: problem.slug,
     PROBLEM_ID: problem.id,
     PROBLEM_DIFFICULTY: problem.difficulty,
     PROBLEM_DESCRIPTION: problem.description,
     EXAMPLES: formatExamples(problem),
-    EXAMPLES_AS_COMMENTS: formatExamplesAsComments(problem, lineCommentMarker(config.language)),
     EXAMPLES_LC_INPUT: formatExamplesAsLCInput(problem),
     EXAMPLES_LC_OUTPUT: formatExamplesAsLCOutput(problem),
     CONSTRAINTS: formatConstraints(problem.constraints),
@@ -598,9 +391,7 @@ function buildPlaceholderValues(context: TemplateContext): PlaceholderValues {
     LEETCODE_URL: problem.leetcodeUrl || 'N/A',
     DATE: new Date().toISOString().split('T')[0], // YYYY-MM-DD format
     FUNCTION_NAME: slugToFunctionName(problem.slug),
-    CLASS_NAME: slugToClassName(problem.slug),
     SIGNATURE: resolveSignature(problem, config.language),
-    FILE_EXTENSION: getFileExtension(config.language),
   };
 }
 
@@ -677,7 +468,7 @@ export function replacePlaceholders(
  * with values from the problem and config.
  *
  * @param context - Template context containing problem and config
- * @param kind - The kind of template to render (solution, test, readme)
+ * @param kind - The kind of template to render (solution, readme)
  * @returns Rendered template content
  *
  * @throws {TemplateError} If template file is not found or rendering fails
@@ -687,7 +478,7 @@ export function replacePlaceholders(
  * const context: TemplateContext = {
  *   problem: myProblem,
  *   config: {
- *     language: 'typescript',
+ *     language: 'cpp',
  *     style: 'minimal',
  *     includeImports: true,
  *     includeTypes: true,
@@ -751,10 +542,9 @@ export async function renderTemplate(
  */
 export async function renderExtraTemplate(
   context: TemplateContext,
-  kind: ExtraTemplateKind,
+  fileName: string,
 ): Promise<string> {
   try {
-    const fileName = SHARED_TEMPLATE_FILES[kind];
     const templatePath = resolveSharedTemplatePath(context.config.language, fileName);
 
     if (!(await pathExists(templatePath))) {
@@ -762,7 +552,7 @@ export async function renderExtraTemplate(
         `Shared template file not found: ${fileName}`,
         createErrorContext('renderExtraTemplate', {
           language: context.config.language,
-          kind,
+          fileName,
           expectedPath: templatePath,
         }),
       );
@@ -784,7 +574,7 @@ export async function renderExtraTemplate(
       `Failed to render extra template: ${error instanceof Error ? error.message : String(error)}`,
       createErrorContext('renderExtraTemplate', {
         language: context.config.language,
-        kind,
+        fileName,
         error: error instanceof Error ? error.message : String(error),
       }),
     );
@@ -798,9 +588,8 @@ export async function renderExtraTemplate(
  */
 export async function readSharedAsset(
   language: SupportedLanguage,
-  kind: SharedAssetKind,
+  fileName: string,
 ): Promise<string> {
-  const fileName = SHARED_ASSET_FILES[kind];
   const assetPath = resolveSharedTemplatePath(language, fileName);
 
   if (!(await pathExists(assetPath))) {
@@ -808,7 +597,7 @@ export async function readSharedAsset(
       `Shared asset not found: ${fileName}`,
       createErrorContext('readSharedAsset', {
         language,
-        kind,
+        fileName,
         expectedPath: assetPath,
       }),
     );
@@ -818,39 +607,16 @@ export async function readSharedAsset(
 }
 
 /**
- * Render all scaffolding template files for a problem.
- *
- * Renders only the kinds listed by the language's scaffolding spec. For most
- * languages this is `solution`, `test`, and `readme`; for cpp it is `solution`
- * and `readme` only (the test slot is replaced by the input.txt + leetcode.hpp
- * harness).
+ * Render the solution and readme of a problem.
  *
  * @throws {TemplateError} If any template fails to render
  */
-export async function renderAllTemplates(context: TemplateContext): Promise<{
-  solution: string;
-  test?: string;
-  readme: string;
-}> {
-  const scaffolding = getLanguageScaffolding(context.config.language);
-
-  const renderIfPresent = async (kind: TemplateKind): Promise<string | undefined> => {
-    if (!scaffolding.templates.includes(kind)) return undefined;
-    return await renderTemplate(context, kind);
-  };
-
-  const [solution, test, readme] = await Promise.all([
+export async function renderAllTemplates(
+  context: TemplateContext,
+): Promise<{ solution: string; readme: string }> {
+  const [solution, readme] = await Promise.all([
     renderTemplate(context, 'solution'),
-    renderIfPresent('test'),
     renderTemplate(context, 'readme'),
   ]);
-
-  const result: { solution: string; test?: string; readme: string } = {
-    solution,
-    readme,
-  };
-  if (test !== undefined) {
-    result.test = test;
-  }
-  return result;
+  return { solution, readme };
 }

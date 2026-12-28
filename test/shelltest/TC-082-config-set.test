@@ -3,6 +3,6 @@
 # Expected: Set shows success message
 # Exit code: 0
 
-$ EXE --no-emoji --no-color config set language python
+$ EXE --no-emoji --no-color config set language cpp
 >2 //
 >= 0

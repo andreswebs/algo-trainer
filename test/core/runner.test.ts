@@ -14,6 +14,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { diffStrings, runSolution } from '../../src/core/runner.ts';
+import type { SupportedLanguage } from '../../src/types/global.ts';
 import { WorkspaceError } from '../../src/utils/errors.ts';
 import { assertRejectsWith } from '../helpers/assert.ts';
 
@@ -40,13 +41,13 @@ test('diffStrings - handles length mismatches by padding with empty lines', () =
 test('runSolution - rejects unsupported languages with a WorkspaceError', async () => {
   await assertRejectsWith(
     () =>
-      runSolution('python', {
+      runSolution('cobol' as SupportedLanguage, {
         problemDir: '/tmp/does-not-exist',
         inputFile: '/tmp/does-not-exist/input.txt',
         rebuild: true,
       }),
     WorkspaceError,
-    "'at run' is not implemented for language 'python'",
+    'Unsupported language: cobol',
   );
 });
 

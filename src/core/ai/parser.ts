@@ -33,7 +33,7 @@ import { validateTeachingScript } from './validator.ts';
  * title: Two Sum
  * difficulty: easy
  * tags: [array, hash-table]
- * language: typescript
+ * language: cpp
  * steps:
  *   - type: intro
  *     content: Welcome to Two Sum!

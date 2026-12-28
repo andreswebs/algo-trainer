@@ -10,14 +10,13 @@
 /**
  * Supported programming languages for problem solving
  */
-export type SupportedLanguage =
-  | 'typescript'
-  | 'javascript'
-  | 'python'
-  | 'java'
-  | 'cpp'
-  | 'rust'
-  | 'go';
+export const SUPPORTED_LANGUAGES = ['cpp'] as const;
+
+export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number];
+
+export function isSupportedLanguage(value: unknown): value is SupportedLanguage {
+  return (SUPPORTED_LANGUAGES as readonly unknown[]).includes(value);
+}
 
 /**
  * Problem difficulty levels

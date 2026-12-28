@@ -66,7 +66,7 @@ EXAMPLES:
     algo-trainer challenge easy           Start an easy challenge
     algo-trainer complete two-sum         Mark 'two-sum' as completed
     algo-trainer hint                     Get a hint for current problem
-    algo-trainer config set language ts   Set default language to TypeScript
+    algo-trainer config set language cpp  Set default language to C++
     algo-trainer init ~/my-practice       Initialize workspace
 
 EXIT CODES:

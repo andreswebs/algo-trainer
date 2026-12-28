@@ -25,6 +25,9 @@
   "tags": ["math", "dynamic-programming", "memoization"],
   "companies": ["Amazon", "Apple", "Adobe"],
   "leetcodeUrl": "https://leetcode.com/problems/climbing-stairs/",
+  "signatures": {
+    "cpp": "int climbingStairs(int n)"
+  },
   "createdAt": "2024-01-15T10:30:00.000Z",
   "updatedAt": "2024-06-20T14:45:00.000Z",
   "metadata": {

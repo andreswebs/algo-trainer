@@ -7,6 +7,7 @@
 import { describe, it } from 'bun:test';
 import { deepStrictEqual, ok } from 'node:assert/strict';
 import { ENV_VARS, getEnvVarDocumentation, loadEnvConfig } from '../src/cli/env.ts';
+import { SUPPORTED_LANGUAGES } from '../src/types/global.ts';
 
 describe('Environment Variable Configuration', () => {
   // Helper to set env vars and clean up. Clears ALL known AT_* vars on entry
@@ -63,9 +64,9 @@ describe('Environment Variable Configuration', () => {
     });
 
     it('should load language from AT_LANGUAGE', async () => {
-      await withEnv({ [ENV_VARS.LANGUAGE]: 'python' }, () => {
+      await withEnv({ [ENV_VARS.LANGUAGE]: 'cpp' }, () => {
         const config = loadEnvConfig();
-        deepStrictEqual(config.language, 'python');
+        deepStrictEqual(config.language, 'cpp');
       });
     });
 
@@ -77,9 +78,7 @@ describe('Environment Variable Configuration', () => {
     });
 
     it('should load all supported languages', async () => {
-      const languages = ['typescript', 'javascript', 'python', 'java', 'cpp', 'rust', 'go'];
-
-      for (const lang of languages) {
+      for (const lang of SUPPORTED_LANGUAGES) {
         await withEnv({ [ENV_VARS.LANGUAGE]: lang }, () => {
           const config = loadEnvConfig();
           deepStrictEqual(config.language, lang);
@@ -189,7 +188,7 @@ describe('Environment Variable Configuration', () => {
         await withEnv(
           {
             [ENV_VARS.WORKSPACE]: '/home/workspace',
-            [ENV_VARS.LANGUAGE]: 'typescript',
+            [ENV_VARS.LANGUAGE]: 'cpp',
             [ENV_VARS.TEMPLATE_STYLE]: 'documented',
             [ENV_VARS.VERBOSE]: '1',
             [ENV_VARS.NO_COLOR]: '0',
@@ -197,7 +196,7 @@ describe('Environment Variable Configuration', () => {
           () => {
             const config = loadEnvConfig();
             deepStrictEqual(config.workspace, '/home/workspace');
-            deepStrictEqual(config.language, 'typescript');
+            deepStrictEqual(config.language, 'cpp');
             deepStrictEqual(config.preferences?.templateStyle, 'documented');
             deepStrictEqual(config.preferences?.verbosity, 'verbose');
             deepStrictEqual(config.preferences?.useColors, true);
@@ -257,8 +256,7 @@ describe('Environment Variable Configuration', () => {
 
     it('should mention supported languages', () => {
       const doc = getEnvVarDocumentation();
-      deepStrictEqual(doc.includes('typescript'), true);
-      deepStrictEqual(doc.includes('python'), true);
+      deepStrictEqual(doc.includes(SUPPORTED_LANGUAGES.join(', ')), true);
     });
 
     it('should mention template styles', () => {

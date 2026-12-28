@@ -13,7 +13,7 @@ The CLI automatically detects whether it's running in an interactive terminal or
 When required arguments are missing, the CLI will prompt for them interactively:
 
 - **Text Input**: For notes, descriptions, and custom values
-- **Selection**: For choosing from predefined options (difficulty, language, problems)
+- **Selection**: For choosing from predefined options (difficulty, problems)
 - **Confirmation**: For yes/no decisions
 
 ## Supported Commands
@@ -23,17 +23,16 @@ When required arguments are missing, the CLI will prompt for them interactively:
 When starting a new challenge without specifying all options:
 
 ```sh
-# Without arguments - prompts for difficulty and language
+# Without arguments - prompts for difficulty
 algo-trainer challenge
 
-# Partial arguments - only prompts for missing values
+# With a difficulty - no prompt
 algo-trainer challenge easy
 ```
 
 **Prompts:**
 
 - Difficulty level (easy, medium, hard) - if not provided
-- Programming language - if not in config or command line
 
 ### Complete Command
 
@@ -75,17 +74,6 @@ Select difficulty level:
 Enter number or name [medium]: 1
 Selected difficulty: easy
 
-Select programming language:
-  1. typescript
-  2. javascript
-  3. python
-  4. java
-  5. cpp (default)
-  6. rust
-  7. go
-Enter number or name [cpp]: 3
-Selected language: python
-
 ✅ Started challenge: Two Sum
 ```
 
@@ -116,7 +104,6 @@ import {
   isInteractive,
   promptConfirm,
   promptDifficulty,
-  promptLanguage,
   promptSelect,
   promptText,
 } from './cli/prompts.ts';
@@ -127,10 +114,10 @@ if (isInteractive()) {
 }
 
 // Select from options
-const language = await promptSelect(
-  'Choose language:',
-  ['typescript', 'python', 'java'],
-  { defaultValue: 'typescript' },
+const style = await promptSelect(
+  'Choose template style:',
+  ['minimal', 'documented', 'comprehensive'],
+  { defaultValue: 'documented' },
 );
 
 // Yes/no confirmation
@@ -138,7 +125,6 @@ const confirmed = await promptConfirm('Continue?', false);
 
 // Specialized prompts
 const difficulty = await promptDifficulty('medium');
-const lang = await promptLanguage('typescript');
 ```
 
 ### Integration Pattern

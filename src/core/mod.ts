@@ -32,7 +32,7 @@
  * const result = await generateProblemFiles({
  *   problem,
  *   workspaceRoot: '/path/to/workspace',
- *   language: 'typescript',
+ *   language: 'cpp',
  *   templateStyle: 'documented',
  * });
  * ```

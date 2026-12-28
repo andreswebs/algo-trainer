@@ -24,14 +24,20 @@ import { ENV_VARS } from '../src/cli/env.ts';
 import { ExitCode } from '../src/cli/exit-codes.ts';
 // Import utilities
 import { configManager } from '../src/config/manager.ts';
-import { getWorkspaceStructure, isWorkspaceInitialized, problemExists } from '../src/core/mod.ts';
+import {
+  getProblemMetadata,
+  getWorkspaceStructure,
+  isWorkspaceInitialized,
+  problemExists,
+} from '../src/core/mod.ts';
 import { getFileExtension } from '../src/core/workspace/files.ts';
-import type { SupportedLanguage } from '../src/types/global.ts';
+import type { SupportedLanguage, UserPreferences } from '../src/types/global.ts';
 
 describe('CLI Integration Tests - CLI-051', () => {
   let tempDir: string;
   let originalWorkspace: string;
   let originalLanguage: SupportedLanguage;
+  let originalPreferences: UserPreferences;
   let originalAtEnv: Record<string, string | undefined>;
 
   beforeEach(async () => {
@@ -42,10 +48,11 @@ describe('CLI Integration Tests - CLI-051', () => {
       delete process.env[key];
     }
     tempDir = await mkdtemp(join(tmpdir(), 'algo-trainer-'));
-    // Save original workspace + language so we don't permanently mutate user config.
+    // Save the original settings so we don't permanently mutate user config.
     const config = await configManager.load();
     originalWorkspace = config.workspace;
     originalLanguage = config.language;
+    originalPreferences = config.preferences;
     // Pin workspace + language so tests don't depend on the user's persisted config.
     await configManager.updateConfig({ workspace: tempDir, language: 'cpp' });
   });
@@ -55,6 +62,7 @@ describe('CLI Integration Tests - CLI-051', () => {
     await configManager.updateConfig({
       workspace: originalWorkspace,
       language: originalLanguage,
+      preferences: originalPreferences,
     });
     // Clean up temp directory
     try {
@@ -150,23 +158,23 @@ describe('CLI Integration Tests - CLI-051', () => {
       deepStrictEqual(solutionStat.isFile(), true);
     });
 
-    it('should generate files with different languages', async () => {
+    it('should generate files for an explicit language', async () => {
       const result = await challengeCommand({
         _: ['challenge', 'two-sum'],
-        language: 'python',
+        language: 'cpp',
       });
 
       deepStrictEqual(result.success, true);
 
-      // Verify Python files were created
-      const exists = await problemExists(tempDir, 'two-sum', 'python');
+      // Verify C++ files were created
+      const exists = await problemExists(tempDir, 'two-sum', 'cpp');
       deepStrictEqual(exists, true);
 
       const structure = getWorkspaceStructure(tempDir);
       const problemDir = join(structure.problems, 'two-sum');
-      const pythonFile = join(problemDir, 'solution.py');
+      const solutionFile = join(problemDir, 'solution.cpp');
 
-      const stats = await stat(pythonFile);
+      const stats = await stat(solutionFile);
       deepStrictEqual(stats.isFile(), true);
     });
 
@@ -275,7 +283,7 @@ describe('CLI Integration Tests - CLI-051', () => {
     it('should persist config changes to disk', async () => {
       // Update configuration
       const result = await configCommand({
-        _: ['config', 'set', 'language', 'python'],
+        _: ['config', 'set', 'preferences.templateStyle', 'minimal'],
       });
 
       deepStrictEqual(result.success, true);
@@ -284,7 +292,7 @@ describe('CLI Integration Tests - CLI-051', () => {
       await configManager.load();
       const config = configManager.getConfig();
 
-      deepStrictEqual(config.language, 'python');
+      deepStrictEqual(config.preferences.templateStyle, 'minimal');
     });
 
     it('should list all configuration values', async () => {
@@ -308,19 +316,19 @@ describe('CLI Integration Tests - CLI-051', () => {
     it('should reset configuration to defaults', async () => {
       // Change a value
       await configCommand({
-        _: ['config', 'set', 'language', 'java'],
+        _: ['config', 'set', 'preferences.templateStyle', 'minimal'],
       });
 
       // Reset
       const result = await configCommand({
-        _: ['config', 'reset', 'language'],
+        _: ['config', 'reset', 'preferences.templateStyle'],
       });
 
       deepStrictEqual(result.success, true);
 
       // Verify it was reset
       const config = configManager.getConfig();
-      deepStrictEqual(config.language, 'cpp'); // Default
+      deepStrictEqual(config.preferences.templateStyle, 'documented'); // Default
     });
   });
 
@@ -475,27 +483,27 @@ describe('CLI Integration Tests - CLI-051', () => {
       // 0. Initialize workspace
       await initCommand({ _: ['init', tempDir] });
 
-      // 1. Set language
+      // 1. Set the template style
       const setResult = await configCommand({
-        _: ['config', 'set', 'language', 'python'],
+        _: ['config', 'set', 'preferences.templateStyle', 'minimal'],
       });
       deepStrictEqual(setResult.success, true);
 
       // 2. Verify the change
       const getResult = await configCommand({
-        _: ['config', 'get', 'language'],
+        _: ['config', 'get', 'preferences.templateStyle'],
       });
       deepStrictEqual(getResult.success, true);
 
-      // 3. Use the language in a challenge
+      // 3. Use the template style in a challenge
       const challengeResult = await challengeCommand({
         _: ['challenge', 'two-sum'],
       });
       deepStrictEqual(challengeResult.success, true);
 
-      // Verify Python files were created
-      const exists = await problemExists(tempDir, 'two-sum', 'python');
-      deepStrictEqual(exists, true);
+      // Verify the files were created in that style
+      const metadata = await getProblemMetadata(tempDir, 'two-sum', 'cpp');
+      deepStrictEqual(metadata?.templateStyle, 'minimal');
     });
 
     it('should support multiple problems workflow', async () => {
@@ -598,11 +606,11 @@ describe('CLI Integration Tests - CLI-051', () => {
     });
 
     it('should handle multiple simultaneous problem generations', async () => {
-      // Start multiple challenges with different languages - use valid slugs
+      // Start multiple challenges - use valid slugs
       const results = await Promise.all([
-        challengeCommand({ _: ['challenge', 'two-sum'], language: 'typescript' }),
-        challengeCommand({ _: ['challenge', 'add-two-numbers'], language: 'python' }),
-        challengeCommand({ _: ['challenge', 'valid-parentheses'], language: 'java' }),
+        challengeCommand({ _: ['challenge', 'two-sum'], language: 'cpp' }),
+        challengeCommand({ _: ['challenge', 'add-two-numbers'], language: 'cpp' }),
+        challengeCommand({ _: ['challenge', 'valid-parentheses'], language: 'cpp' }),
       ]);
 
       // At least the first two should succeed (they are valid problems)
@@ -611,13 +619,13 @@ describe('CLI Integration Tests - CLI-051', () => {
       deepStrictEqual(results[2].success, true);
 
       // Verify all problems exist
-      const tsExists = await problemExists(tempDir, 'two-sum', 'typescript');
-      const pyExists = await problemExists(tempDir, 'add-two-numbers', 'python');
-      const javaExists = await problemExists(tempDir, 'valid-parentheses', 'java');
+      const twoSumExists = await problemExists(tempDir, 'two-sum', 'cpp');
+      const addTwoNumbersExists = await problemExists(tempDir, 'add-two-numbers', 'cpp');
+      const validParenthesesExists = await problemExists(tempDir, 'valid-parentheses', 'cpp');
 
-      deepStrictEqual(tsExists, true);
-      deepStrictEqual(pyExists, true);
-      deepStrictEqual(javaExists, true);
+      deepStrictEqual(twoSumExists, true);
+      deepStrictEqual(addTwoNumbersExists, true);
+      deepStrictEqual(validParenthesesExists, true);
     });
   });
 

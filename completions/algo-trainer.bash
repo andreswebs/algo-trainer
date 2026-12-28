@@ -38,7 +38,7 @@ _algo-trainer_completion() {
     local config_keys="language workspace aiEnabled companies preferences.theme preferences.verbosity preferences.autoSave preferences.templateStyle preferences.useEmoji preferences.useColors"
 
     # Supported languages
-    local languages="typescript javascript python java cpp rust go"
+    local languages="cpp"
 
     # Difficulty levels
     local difficulties="easy medium hard"

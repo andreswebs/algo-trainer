@@ -12,10 +12,15 @@ import { readFile, realpath } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Args } from '@std/cli/parse-args';
 import { configManager } from '../../config/manager.ts';
-import { getProblemMetadata } from '../../core/mod.ts';
-import type { RunResult } from '../../core/runner.ts';
+import type { RunResult } from '../../core/languages/types.ts';
+import { readFolderLanguage, unsupportedFolderError } from '../../core/mod.ts';
 import { diffStrings, runSolution } from '../../core/runner.ts';
-import type { CommandResult, SupportedLanguage } from '../../types/global.ts';
+import {
+  type CommandResult,
+  isSupportedLanguage,
+  SUPPORTED_LANGUAGES,
+  type SupportedLanguage,
+} from '../../types/global.ts';
 import { pathExists } from '../../utils/fs.ts';
 import { logger, outputData } from '../../utils/output.ts';
 import { ExitCode } from '../exit-codes.ts';
@@ -108,32 +113,22 @@ export function resolveFilePath(
 /**
  * Determine language for a problem directory.
  *
- * Priority: explicit flag → .problem.json `language` field →
- * getProblemMetadata (handles older formats) → defaultLang.
+ * Priority: explicit flag → .problem.json `language` field → defaultLang.
+ *
+ * @throws {WorkspaceError} If the folder was created in an unsupported language
  */
 export async function resolveLanguage(
   problemDir: string,
-  explicitLang: string | undefined,
-  workspaceRoot: string,
+  explicitLang: SupportedLanguage | undefined,
   defaultLang: SupportedLanguage,
 ): Promise<SupportedLanguage> {
-  if (explicitLang) return explicitLang as SupportedLanguage;
+  if (explicitLang) return explicitLang;
 
-  const metadataPath = join(problemDir, '.problem.json');
-  if (!(await pathExists(metadataPath))) return defaultLang;
-
-  try {
-    const raw = JSON.parse(await readFile(metadataPath, 'utf8'));
-    if (typeof raw?.language === 'string') return raw.language as SupportedLanguage;
-    if (typeof raw?.slug === 'string') {
-      const meta = await getProblemMetadata(workspaceRoot, raw.slug, defaultLang);
-      if (meta?.language) return meta.language;
-    }
-  } catch {
-    // ignore — fall through to default
+  const folder = await readFolderLanguage(problemDir);
+  if (folder.status === 'unsupported') {
+    throw await unsupportedFolderError(problemDir, folder.value);
   }
-
-  return defaultLang;
+  return folder.status === 'supported' ? folder.language : defaultLang;
 }
 
 /**
@@ -220,20 +215,27 @@ export async function runCommand(args: Args): Promise<CommandResult> {
 
   try {
     const opts = extractRunOptions(args);
+    const explicitLang = opts.language;
+    if (explicitLang !== undefined && !isSupportedLanguage(explicitLang)) {
+      logger.error(`Invalid language: ${explicitLang}`);
+      logger.info(`Valid languages: ${SUPPORTED_LANGUAGES.join(', ')}`);
+      return { success: false, exitCode: ExitCode.USAGE_ERROR };
+    }
+
     const structure = await requireWorkspace();
 
     let problemDir: string;
+    let language: SupportedLanguage;
     try {
       const resolved = await resolveProblemDir(opts.slug, structure.problems);
       problemDir = resolved.dir;
+      const defaultLang = configManager.getConfig().language;
+      language = await resolveLanguage(problemDir, explicitLang, defaultLang);
     } catch (err) {
       logger.error(err instanceof Error ? err.message : String(err));
       return { success: false, exitCode: ExitCode.WORKSPACE_ERROR };
     }
 
-    const config = configManager.getConfig();
-    const defaultLang = (config.language ?? 'cpp') as SupportedLanguage;
-    const language = await resolveLanguage(problemDir, opts.language, structure.root, defaultLang);
     const cwd = process.cwd();
     const inputFile = resolveFilePath(opts.inputPath, join(problemDir, 'input.txt'), cwd);
 

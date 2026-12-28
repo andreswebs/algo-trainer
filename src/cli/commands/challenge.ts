@@ -12,21 +12,25 @@ import { configManager } from '../../config/manager.ts';
 import { TeachingEngine } from '../../core/ai/mod.ts';
 import {
   generateProblemFiles,
+  getWorkspaceStructure,
   initWorkspace,
   isWorkspaceInitialized,
   problemExists,
+  readFolderLanguage,
 } from '../../core/mod.ts';
-import type {
-  CommandResult,
-  Difficulty,
-  Problem,
-  ProblemQuery,
-  SupportedLanguage,
+import {
+  type CommandResult,
+  type Difficulty,
+  isSupportedLanguage,
+  type Problem,
+  type ProblemQuery,
+  SUPPORTED_LANGUAGES,
+  type SupportedLanguage,
 } from '../../types/global.ts';
 import { ProblemError, WorkspaceError } from '../../utils/errors.ts';
 import { logger } from '../../utils/output.ts';
 import { ExitCode } from '../exit-codes.ts';
-import { promptDifficulty, promptLanguage } from '../prompts.ts';
+import { promptDifficulty } from '../prompts.ts';
 import { showCommandHelp } from './help.ts';
 import {
   confirmAction,
@@ -116,16 +120,6 @@ export function extractChallengeOptions(args: Args): ChallengeOptions {
   };
 }
 
-export const VALID_LANGUAGES: SupportedLanguage[] = [
-  'typescript',
-  'javascript',
-  'python',
-  'java',
-  'cpp',
-  'rust',
-  'go',
-];
-
 export async function resolveProblemSelection(
   options: ChallengeOptions,
   manager: {
@@ -179,28 +173,15 @@ export async function resolveProblemSelection(
   return problem;
 }
 
-export async function resolveLanguage(
+export function resolveLanguage(
   options: ChallengeOptions,
-  configLanguage: string | undefined,
-): Promise<SupportedLanguage | null> {
-  const effectiveLanguage = options.language || configLanguage;
+  configLanguage: SupportedLanguage,
+): SupportedLanguage | null {
+  const language = options.language || configLanguage;
 
-  let language: SupportedLanguage;
-  if (!effectiveLanguage) {
-    const prompted = await promptLanguage('cpp');
-    if (prompted) {
-      language = prompted;
-      logger.info(`Selected language: ${language}`);
-    } else {
-      language = 'cpp';
-    }
-  } else {
-    language = effectiveLanguage as SupportedLanguage;
-  }
-
-  if (!VALID_LANGUAGES.includes(language)) {
-    logger.error(`Invalid language: ${effectiveLanguage}`);
-    logger.info(`Valid languages: ${VALID_LANGUAGES.join(', ')}`);
+  if (!isSupportedLanguage(language)) {
+    logger.error(`Invalid language: ${language}`);
+    logger.info(`Valid languages: ${SUPPORTED_LANGUAGES.join(', ')}`);
     return null;
   }
 
@@ -228,9 +209,15 @@ async function prepareWorkspaceForChallenge(
   config: ReturnType<typeof configManager.getConfig>,
   force: boolean,
 ): Promise<PrepareOutcome> {
-  const exists = await problemExists(workspaceRoot, problem.slug, language);
+  const problemDir = join(getWorkspaceStructure(workspaceRoot).problems, problem.slug);
+  const folder = await readFolderLanguage(problemDir);
+  const exists =
+    folder.status === 'unsupported' || (await problemExists(workspaceRoot, problem.slug, language));
   if (exists && !force) {
     logger.warn(`Problem '${problem.slug}' already exists in workspace`);
+    if (folder.status === 'unsupported') {
+      logger.info(`It was created in ${folder.value}, which is not supported`);
+    }
     logger.info('Use --force to overwrite existing files');
 
     const confirmed = await confirmAction('Do you want to overwrite existing files?', false);
@@ -350,7 +337,7 @@ export async function challengeCommand(args: Args): Promise<CommandResult> {
       return { success: false, exitCode: ExitCode.PROBLEM_ERROR };
     }
 
-    const language = await resolveLanguage(options, config.language);
+    const language = resolveLanguage(options, config.language);
     if (!language) {
       return { success: false, exitCode: ExitCode.USAGE_ERROR };
     }

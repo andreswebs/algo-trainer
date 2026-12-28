@@ -27,15 +27,20 @@
  *
  * // Get paths for a specific problem
  * const problemPaths = getProblemPaths(
- *   { rootDir: '/home/user/workspace', language: 'typescript' },
+ *   { rootDir: '/home/user/workspace', language: 'cpp' },
  *   'two-sum'
  * );
  * ```
  */
 
 import { join, resolve } from 'node:path';
-import type { SupportedLanguage } from '../../types/global.ts';
+import {
+  isSupportedLanguage,
+  SUPPORTED_LANGUAGES,
+  type SupportedLanguage,
+} from '../../types/global.ts';
 import { createErrorContext, ValidationError } from '../../utils/errors.ts';
+import { LANGUAGES } from '../languages/mod.ts';
 import type { ProblemWorkspacePaths, WorkspacePathConfig, WorkspacePaths } from './types.ts';
 import { WORKSPACE_RULES } from './types.ts';
 
@@ -152,22 +157,12 @@ function validateSlug(slug: string): void {
  * @throws {ValidationError} If the language is not supported
  */
 function validateLanguage(language: SupportedLanguage): void {
-  const validLanguages: readonly SupportedLanguage[] = [
-    'typescript',
-    'javascript',
-    'python',
-    'java',
-    'cpp',
-    'rust',
-    'go',
-  ] as const;
-
-  if (!validLanguages.includes(language)) {
+  if (!isSupportedLanguage(language)) {
     throw new ValidationError(
-      `Unsupported language: ${language}. Must be one of: ${validLanguages.join(', ')}`,
+      `Unsupported language: ${language}. Must be one of: ${SUPPORTED_LANGUAGES.join(', ')}`,
       createErrorContext('validateLanguage', {
         language,
-        validLanguages: Array.from(validLanguages),
+        validLanguages: [...SUPPORTED_LANGUAGES],
       }),
     );
   }
@@ -245,100 +240,18 @@ export function getWorkspacePaths(rootDir: string): WorkspacePaths {
  *
  * @example
  * ```ts
- * getFileExtension('typescript'); // '.ts'
- * getFileExtension('python');     // '.py'
- * getFileExtension('java');       // '.java'
+ * getFileExtension('cpp'); // '.cpp'
  * ```
  */
 export function getFileExtension(language: SupportedLanguage): string {
-  // Validate input
   validateLanguage(language);
-
-  switch (language) {
-    case 'typescript':
-      return '.ts';
-    case 'javascript':
-      return '.js';
-    case 'python':
-      return '.py';
-    case 'java':
-      return '.java';
-    case 'cpp':
-      return '.cpp';
-    case 'rust':
-      return '.rs';
-    case 'go':
-      return '.go';
-    default:
-      // This should be unreachable if typed correctly and validation is called
-      // Using ValidationError for consistency with validation function
-      throw new ValidationError(
-        `Unsupported language: ${language}`,
-        createErrorContext('getFileExtension', { language }),
-      );
-  }
-}
-
-/**
- * Get the test file name for a given language
- *
- * Different languages have different conventions for test files.
- * This function returns the conventional test file name for each language.
- *
- * @param language - The programming language
- * @returns The test file name including extension
- * @throws {ValidationError} If the language is not supported
- *
- * @example
- * ```ts
- * getTestFileName('typescript'); // 'solution_test.ts'
- * getTestFileName('python');     // 'test_solution.py'
- * getTestFileName('go');         // 'solution_test.go'
- * getTestFileName('java');       // 'SolutionTest.java'
- * ```
- */
-export function getTestFileName(language: SupportedLanguage): string {
-  // Validate input
-  validateLanguage(language);
-
-  const ext = getFileExtension(language);
-
-  switch (language) {
-    case 'python':
-      // Python usually prefers test_*.py or *_test.py
-      return `test_solution${ext}`;
-    case 'go':
-      // Go requires _test.go suffix
-      return `solution_test${ext}`;
-    case 'java':
-      // Java usually creates a separate Test class
-      return `SolutionTest${ext}`;
-    case 'rust':
-      // Rust tests are often in the same file, but if separate:
-      return `tests${ext}`;
-    case 'typescript':
-      // TypeScript uses default convention
-      return `${WORKSPACE_RULES.files.testBase}${ext}`;
-    case 'javascript':
-      // JavaScript uses default convention
-      return `${WORKSPACE_RULES.files.testBase}${ext}`;
-    case 'cpp':
-      // C++ uses default convention
-      return `${WORKSPACE_RULES.files.testBase}${ext}`;
-    default:
-      // This should be unreachable if typed correctly and validation is called
-      throw new ValidationError(
-        `Unsupported language: ${language}`,
-        createErrorContext('getTestFileName', { language }),
-      );
-  }
+  return LANGUAGES[language].extension;
 }
 
 /**
  * Get the solution file name for a given language
  *
  * Returns the conventional solution file name for the specified language.
- * Some languages (like Java) have specific naming requirements.
  *
  * @param language - The programming language
  * @returns The solution file name including extension
@@ -346,30 +259,18 @@ export function getTestFileName(language: SupportedLanguage): string {
  *
  * @example
  * ```ts
- * getSolutionFileName('typescript'); // 'solution.ts'
- * getSolutionFileName('python');     // 'solution.py'
- * getSolutionFileName('java');       // 'Solution.java'
+ * getSolutionFileName('cpp'); // 'solution.cpp'
  * ```
  */
 export function getSolutionFileName(language: SupportedLanguage): string {
-  // Validate input
   validateLanguage(language);
-
-  const ext = getFileExtension(language);
-
-  switch (language) {
-    case 'java':
-      // Java file name must match class name
-      return `Solution${ext}`;
-    default:
-      return `${WORKSPACE_RULES.files.solutionBase}${ext}`;
-  }
+  return LANGUAGES[language].solutionFile;
 }
 
 /**
  * Resolve paths for a specific problem in the workspace
  *
- * Returns all file paths for a problem, including solution, test,
+ * Returns all file paths for a problem, including solution,
  * README, and metadata files. All paths are absolute.
  *
  * @param config - Workspace configuration with root directory and language
@@ -379,10 +280,9 @@ export function getSolutionFileName(language: SupportedLanguage): string {
  *
  * @example
  * ```ts
- * const config = { rootDir: '/workspace', language: 'typescript' };
+ * const config = { rootDir: '/workspace', language: 'cpp' };
  * const paths = getProblemPaths(config, 'two-sum');
- * console.log(paths.solutionFile); // /workspace/problems/two-sum/solution.ts
- * console.log(paths.testFile);     // /workspace/problems/two-sum/solution_test.ts
+ * console.log(paths.solutionFile); // /workspace/problems/two-sum/solution.cpp
  * ```
  */
 export function getProblemPaths(config: WorkspacePathConfig, slug: string): ProblemWorkspacePaths {
@@ -416,7 +316,7 @@ export function getProblemPaths(config: WorkspacePathConfig, slug: string): Prob
  *
  * @example
  * ```ts
- * const config = { rootDir: '/workspace', language: 'typescript' };
+ * const config = { rootDir: '/workspace', language: 'cpp' };
  * const paths = getArchivedProblemPaths(config, 'two-sum');
  * console.log(paths.dir); // /workspace/completed/two-sum
  * ```
@@ -460,7 +360,6 @@ function resolveProblemPaths(
   return {
     dir: problemDir,
     solutionFile: join(problemDir, getSolutionFileName(language)),
-    testFile: join(problemDir, getTestFileName(language)),
     readmeFile: join(problemDir, WORKSPACE_RULES.files.readme),
     metadataFile: join(problemDir, WORKSPACE_RULES.files.metadata),
   };

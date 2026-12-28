@@ -5,12 +5,15 @@
  */
 
 import { test } from 'bun:test';
-import { deepStrictEqual, ok } from 'node:assert/strict';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { deepStrictEqual, ok, rejects } from 'node:assert/strict';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ENV_VARS } from '../src/cli/env.ts';
+import { ExitCode, getExitCodeForError } from '../src/cli/exit-codes.ts';
 import { ConfigManager } from '../src/config/manager.ts';
+import { SUPPORTED_LANGUAGES } from '../src/types/global.ts';
+import { ConfigError } from '../src/utils/errors.ts';
 
 interface TestEnv {
   tempDir: string;
@@ -64,6 +67,30 @@ test('ConfigManager - should create default config when none exists', async () =
   }
 });
 
+test('ConfigManager - should explain how to fix an unsupported language without touching the file', async () => {
+  const { tempDir, cleanup } = await setupTestEnv();
+  try {
+    const configPath = join(tempDir, 'custom.json');
+    const content = '{ "language":"python",\n  "workspace": "/w" }\n';
+    await writeFile(configPath, content);
+    process.env[ENV_VARS.CONFIG_PATH] = configPath;
+
+    await rejects(new ConfigManager().load(), (error: unknown) => {
+      ok(error instanceof ConfigError);
+      ok(error.message.includes('python'), error.message);
+      ok(error.message.includes(configPath), error.message);
+      ok(error.message.includes(SUPPORTED_LANGUAGES.join(', ')), error.message);
+      ok(!/config (set|reset)/.test(error.message), error.message);
+      deepStrictEqual(getExitCodeForError(error), ExitCode.CONFIG_ERROR);
+      return true;
+    });
+
+    deepStrictEqual(await readFile(configPath, 'utf8'), content);
+  } finally {
+    await cleanup();
+  }
+});
+
 test('ConfigManager - should not persist env overrides on update', async () => {
   const { tempDir, cleanup } = await setupTestEnv();
   try {
@@ -71,7 +98,7 @@ test('ConfigManager - should not persist env overrides on update', async () => {
     await manager.load();
 
     process.env[ENV_VARS.WORKSPACE] = '/env/workspace';
-    process.env[ENV_VARS.LANGUAGE] = 'rust';
+    process.env[ENV_VARS.LANGUAGE] = 'cpp';
     process.env[ENV_VARS.TEMPLATE_STYLE] = 'minimal';
     await manager.load();
 
@@ -87,7 +114,7 @@ test('ConfigManager - should not persist env overrides on update', async () => {
 
     const effective = manager.getConfig();
     deepStrictEqual(effective.workspace, '/env/workspace');
-    deepStrictEqual(effective.language, 'rust');
+    deepStrictEqual(effective.language, 'cpp');
     deepStrictEqual(effective.preferences.templateStyle, 'minimal');
     deepStrictEqual(effective.aiEnabled, false);
   } finally {
@@ -98,15 +125,15 @@ test('ConfigManager - should not persist env overrides on update', async () => {
 test('ConfigManager - should keep env override effective after setting same key', async () => {
   const { tempDir, cleanup } = await setupTestEnv();
   try {
-    process.env[ENV_VARS.LANGUAGE] = 'cpp';
+    process.env[ENV_VARS.TEMPLATE_STYLE] = 'comprehensive';
     const manager = new ConfigManager();
     await manager.load();
 
-    await manager.setLanguage('python');
+    await manager.updatePreferences({ templateStyle: 'minimal' });
 
     const saved = JSON.parse(await readFile(`${tempDir}/config/algo-trainer/config.json`, 'utf8'));
-    deepStrictEqual(saved.language, 'python');
-    deepStrictEqual(manager.getConfig().language, 'cpp');
+    deepStrictEqual(saved.preferences.templateStyle, 'minimal');
+    deepStrictEqual(manager.getConfig().preferences.templateStyle, 'comprehensive');
   } finally {
     await cleanup();
   }
@@ -118,10 +145,12 @@ test('ConfigManager - should update configuration', async () => {
     const manager = new ConfigManager();
 
     await manager.load();
-    await manager.setLanguage('python');
+    await manager.setLanguage('cpp');
+    await manager.updateConfig({ aiEnabled: false });
 
     const config = manager.getConfig();
-    deepStrictEqual(config.language, 'python');
+    deepStrictEqual(config.language, 'cpp');
+    deepStrictEqual(config.aiEnabled, false);
   } finally {
     await cleanup();
   }

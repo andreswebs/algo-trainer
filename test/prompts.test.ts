@@ -12,7 +12,6 @@ import {
   isInteractive,
   promptConfirm,
   promptDifficulty,
-  promptLanguage,
   promptSelect,
   promptText,
 } from '../src/cli/prompts.ts';
@@ -125,36 +124,6 @@ describe('promptDifficulty', () => {
       deepStrictEqual(easyResult, 'easy');
       deepStrictEqual(mediumResult, 'medium');
       deepStrictEqual(hardResult, 'hard');
-    }
-  });
-});
-
-describe('promptLanguage', () => {
-  it('should return default language in non-interactive mode', async () => {
-    const result = await promptLanguage('typescript');
-
-    if (!isInteractive()) {
-      deepStrictEqual(result, 'typescript');
-    }
-  });
-
-  it('should return null when no default in non-interactive mode', async () => {
-    const result = await promptLanguage();
-
-    if (!isInteractive()) {
-      deepStrictEqual(result, null);
-    }
-  });
-
-  it('should accept valid language values', async () => {
-    const tsResult = await promptLanguage('typescript');
-    const pyResult = await promptLanguage('python');
-    const javaResult = await promptLanguage('java');
-
-    if (!isInteractive()) {
-      deepStrictEqual(tsResult, 'typescript');
-      deepStrictEqual(pyResult, 'python');
-      deepStrictEqual(javaResult, 'java');
     }
   });
 });

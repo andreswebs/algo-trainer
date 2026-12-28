@@ -33,6 +33,9 @@
   "tags": ["string", "hash-table", "sliding-window"],
   "companies": ["Amazon", "Google", "Facebook", "Microsoft", "Bloomberg"],
   "leetcodeUrl": "https://leetcode.com/problems/longest-substring-without-repeating-characters/",
+  "signatures": {
+    "cpp": "int longestSubstringWithoutRepeatingCharacters(string s)"
+  },
   "createdAt": "2024-01-15T10:30:00.000Z",
   "updatedAt": "2024-06-20T14:45:00.000Z",
   "metadata": {

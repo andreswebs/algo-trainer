@@ -13,7 +13,7 @@
  * @module test/cli/e2e_test
  */
 
-import { afterEach, beforeEach, describe, it } from 'bun:test';
+import { afterEach, beforeEach, describe, it, spyOn } from 'bun:test';
 import { deepStrictEqual, ok } from 'node:assert/strict';
 import { mkdtemp, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -27,7 +27,9 @@ import { ENV_VARS } from '../../src/cli/env.ts';
 import { ExitCode } from '../../src/cli/exit-codes.ts';
 import type { Args } from '../../src/cli/types.ts';
 import { configManager } from '../../src/config/manager.ts';
-import { problemExists } from '../../src/core/mod.ts';
+import { DEFAULT_CONFIG } from '../../src/config/types.ts';
+import { getProblemMetadata, problemExists } from '../../src/core/mod.ts';
+import type { SupportedLanguage } from '../../src/types/global.ts';
 
 // Store original console methods
 const originalConsoleError = console.error;
@@ -73,6 +75,7 @@ describe('E2E Workflow Tests - CLI-052', () => {
 
   afterEach(async () => {
     restoreConsole();
+    await configManager.updatePreferences(DEFAULT_CONFIG.preferences);
     // Clean up temporary workspace
     try {
       await rm(tempWorkspace, { recursive: true, force: true });
@@ -109,10 +112,10 @@ describe('E2E Workflow Tests - CLI-052', () => {
         workspace: tempWorkspace,
       };
 
-      // Update config to use temp workspace and typescript language
+      // Update config to use temp workspace and language
       restoreConsole(); // Don't capture config operations
       await configManager.load();
-      await configManager.updateConfig({ workspace: tempWorkspace, language: 'typescript' });
+      await configManager.updateConfig({ workspace: tempWorkspace, language: 'cpp' });
       setupConsoleCapture(); // Resume capture for command output
 
       const challengeResult = await challengeCommand(challengeArgs);
@@ -124,7 +127,7 @@ describe('E2E Workflow Tests - CLI-052', () => {
       ok(output2.toLowerCase().includes('two sum'));
 
       // Verify problem files were created
-      const exists = await problemExists(tempWorkspace, 'two-sum', 'typescript');
+      const exists = await problemExists(tempWorkspace, 'two-sum', 'cpp');
       deepStrictEqual(exists, true, 'Problem files should be created');
 
       // Reset captured output for next command
@@ -195,22 +198,23 @@ describe('E2E Workflow Tests - CLI-052', () => {
   });
 
   describe('Workflow 2: Configuration (config set -> verify in challenge)', () => {
-    it('should respect language configuration in challenge generation', async () => {
+    it('should respect template style configuration in challenge generation', async () => {
       // Initialize workspace
       await initCommand({ _: ['init', tempWorkspace] });
 
-      // Set language to Python directly via config update
+      // Set the template style directly via config update
       restoreConsole();
       await configManager.load();
-      await configManager.updateConfig({ workspace: tempWorkspace, language: 'python' });
+      await configManager.updateConfig({ workspace: tempWorkspace, language: 'cpp' });
+      await configManager.updatePreferences({ templateStyle: 'minimal' });
 
       // Verify configuration was updated
       const config = configManager.getConfig();
-      deepStrictEqual(config.language, 'python', 'Language should be set to python in config');
+      deepStrictEqual(config.preferences.templateStyle, 'minimal');
 
       setupConsoleCapture();
 
-      // Start a challenge - should use Python language from config
+      // Start a challenge - should use the template style from config
       const challengeArgs: Args = {
         _: ['challenge', 'two-sum'],
         workspace: tempWorkspace,
@@ -220,48 +224,53 @@ describe('E2E Workflow Tests - CLI-052', () => {
       deepStrictEqual(challengeResult.success, true);
       deepStrictEqual(challengeResult.exitCode, ExitCode.SUCCESS);
 
-      // Verify Python files were created
-      const pythonExists = await problemExists(tempWorkspace, 'two-sum', 'python');
+      const metadata = await getProblemMetadata(tempWorkspace, 'two-sum', 'cpp');
       setupConsoleCapture();
 
-      deepStrictEqual(pythonExists, true, 'Python problem files should be created');
+      deepStrictEqual(metadata?.templateStyle, 'minimal');
 
-      // Verify specific Python file exists - solution.py is the standard filename
-      const pythonFilePath = join(tempWorkspace, 'problems', 'two-sum', 'solution.py');
-      const fileExists = await stat(pythonFilePath)
+      const solutionPath = join(tempWorkspace, 'problems', 'two-sum', 'solution.cpp');
+      const fileExists = await stat(solutionPath)
         .then(() => true)
         .catch(() => false);
-      deepStrictEqual(fileExists, true, 'Python source file should exist');
+      deepStrictEqual(fileExists, true, 'C++ source file should exist');
     });
 
     it('should allow CLI argument to override config language', async () => {
       // Initialize workspace
       await initCommand({ _: ['init', tempWorkspace] });
       await configManager.load();
-      await configManager.updateConfig({ workspace: tempWorkspace, language: 'typescript' });
+      await configManager.updateConfig({ workspace: tempWorkspace });
+      // Not a supported language, so the challenge only succeeds if the argument wins
+      const getConfig = spyOn(configManager, 'getConfig').mockReturnValue({
+        ...configManager.getConfig(),
+        language: 'cobol' as SupportedLanguage,
+      });
 
       setupConsoleCapture();
 
-      // Start challenge with language override
       const challengeArgs: Args = {
         _: ['challenge', 'two-sum'],
         workspace: tempWorkspace,
-        language: 'javascript',
+        language: 'cpp',
       };
-      const result = await challengeCommand(challengeArgs);
+      try {
+        const result = await challengeCommand(challengeArgs);
 
-      deepStrictEqual(result.success, true);
-      deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
+        deepStrictEqual(result.success, true);
+        deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
+      } finally {
+        getConfig.mockRestore();
+      }
 
-      // Verify JavaScript files were created (overriding TypeScript config)
-      const jsExists = await problemExists(tempWorkspace, 'two-sum', 'javascript');
-      deepStrictEqual(jsExists, true, 'JavaScript files should be created');
+      const exists = await problemExists(tempWorkspace, 'two-sum', 'cpp');
+      deepStrictEqual(exists, true, 'C++ files should be created');
     });
 
     it('should list and get configuration values', async () => {
       // Load config
       await configManager.load();
-      await configManager.updateConfig({ workspace: tempWorkspace, language: 'typescript' });
+      await configManager.updateConfig({ workspace: tempWorkspace, language: 'cpp' });
 
       setupConsoleCapture();
 
@@ -286,7 +295,7 @@ describe('E2E Workflow Tests - CLI-052', () => {
       deepStrictEqual(getResult.exitCode, ExitCode.SUCCESS);
 
       const getOutput = getCapturedOutput();
-      ok(getOutput.includes('typescript'));
+      ok(getOutput.includes('cpp'));
     });
   });
 
@@ -432,7 +441,7 @@ describe('E2E Workflow Tests - CLI-052', () => {
       ok(output1.toLowerCase().includes('two sum'));
 
       // Verify problem files were created
-      const exists = await problemExists(tempWorkspace, 'two-sum', 'typescript');
+      const exists = await problemExists(tempWorkspace, 'two-sum', 'cpp');
       deepStrictEqual(exists, true, 'Problem files should exist');
 
       // Try with force flag to overwrite
@@ -536,13 +545,13 @@ describe('E2E Workflow Tests - CLI-052', () => {
       deepStrictEqual(initResult.success, true);
 
       await configManager.load();
-      await configManager.updateConfig({ workspace: tempWorkspace, language: 'typescript' });
+      await configManager.updateConfig({ workspace: tempWorkspace, language: 'cpp' });
 
       // 2. Configure preferences
       setupConsoleCapture();
-      await configCommand({ _: ['config', 'set', 'language', 'javascript'] });
+      await configCommand({ _: ['config', 'set', 'preferences.templateStyle', 'minimal'] });
       const config = configManager.getConfig();
-      deepStrictEqual(config.language, 'javascript');
+      deepStrictEqual(config.preferences.templateStyle, 'minimal');
 
       // 3. Start first challenge
       setupConsoleCapture();

@@ -24,6 +24,9 @@
   "tags": ["array", "two-pointers", "dynamic-programming", "stack", "monotonic-stack"],
   "companies": ["Amazon", "Google", "Facebook", "Microsoft", "Goldman Sachs"],
   "leetcodeUrl": "https://leetcode.com/problems/trapping-rain-water/",
+  "signatures": {
+    "cpp": "int trappingRainWater(vector<int>& height)"
+  },
   "createdAt": "2024-01-15T10:30:00.000Z",
   "updatedAt": "2024-06-20T14:45:00.000Z",
   "metadata": {

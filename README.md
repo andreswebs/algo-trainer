@@ -62,13 +62,13 @@ Config files follow XDG Base Directory specification:
 - Cache: `~/.cache/algo-trainer/`
 - Data: `~/.local/share/algo-trainer/`
 
-Set your preferred language:
+Set the language of the generated solutions:
 
 ```sh
-algo-trainer config set language python
+algo-trainer config set language cpp
 ```
 
-Available languages: python, typescript, javascript, go, rust, java, cpp.
+The only available language is `cpp` (C++), which is also the default.
 
 ## Development
 

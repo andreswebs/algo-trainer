@@ -8,7 +8,13 @@
  */
 
 import { type EnvConfig, getEnvConfigPath, loadEnvConfig } from '../cli/env.ts';
-import type { Config, SupportedLanguage, UserPreferences } from '../types/global.ts';
+import {
+  type Config,
+  isSupportedLanguage,
+  SUPPORTED_LANGUAGES,
+  type SupportedLanguage,
+  type UserPreferences,
+} from '../types/global.ts';
 import { ConfigError, createErrorContext } from '../utils/errors.ts';
 import { createDirectory, pathExists, readJsonFile, writeJsonFile } from '../utils/fs.ts';
 import { logger } from '../utils/output.ts';
@@ -47,6 +53,15 @@ export class ConfigManager {
       // Check if config file exists and merge
       if (await pathExists(this.configPath)) {
         const configData = await readJsonFile<Config>(this.configPath);
+
+        // `config set` and `config reset` load the file first, so only an edit can fix this.
+        const language: unknown = configData?.language;
+        if (language !== undefined && !isSupportedLanguage(language)) {
+          throw new ConfigError(
+            `Unsupported language "${language}" in ${this.configPath}. Edit "language" in that file. Supported values: ${SUPPORTED_LANGUAGES.join(', ')}`,
+            createErrorContext('loadConfig', { path: this.configPath }),
+          );
+        }
 
         // Validate loaded config
         const validation = validateConfig(configData);

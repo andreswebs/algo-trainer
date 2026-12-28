@@ -199,10 +199,10 @@ describe('Logger class', () => {
     });
 
     it('should format key-value pairs with default width', () => {
-      logger.keyValue('language', 'typescript');
+      logger.keyValue('language', 'cpp');
       const output = capture.getOutput();
       ok(output.includes('language:'));
-      ok(output.includes('typescript'));
+      ok(output.includes('cpp'));
     });
 
     it('should format key-value pairs with custom width', () => {

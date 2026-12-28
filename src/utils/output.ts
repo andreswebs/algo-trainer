@@ -256,8 +256,8 @@ export class Logger {
 
   /**
    * Output formatted key-value pair
-   * @example logger.keyValue('language', 'typescript', 18)
-   * Output:   language:         typescript
+   * @example logger.keyValue('language', 'cpp', 18)
+   * Output:   language:         cpp
    */
   keyValue(key: string, value: unknown, keyWidth = 20): void {
     const valueStr = typeof value === 'string' ? value : JSON.stringify(value);

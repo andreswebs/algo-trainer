@@ -31,6 +31,9 @@
   "tags": ["linked-list", "recursion"],
   "companies": ["Amazon", "Microsoft", "Apple", "Facebook"],
   "leetcodeUrl": "https://leetcode.com/problems/merge-two-sorted-lists/",
+  "signatures": {
+    "cpp": "ListNode* mergeTwoSortedLists(ListNode* list1, ListNode* list2)"
+  },
   "createdAt": "2024-01-15T10:30:00.000Z",
   "updatedAt": "2024-06-20T14:45:00.000Z",
   "metadata": {

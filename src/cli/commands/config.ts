@@ -9,11 +9,12 @@
 import type { Args } from '@std/cli/parse-args';
 import { configManager } from '../../config/manager.ts';
 import { DEFAULT_CONFIG } from '../../config/types.ts';
-import type {
-  CommandResult,
-  Config,
-  SupportedLanguage,
-  UserPreferences,
+import {
+  type CommandResult,
+  type Config,
+  isSupportedLanguage,
+  SUPPORTED_LANGUAGES,
+  type UserPreferences,
 } from '../../types/global.ts';
 import { ValidationError } from '../../utils/errors.ts';
 import { logger, outputData } from '../../utils/output.ts';
@@ -44,8 +45,8 @@ function showHelp(): void {
         description: 'Get the language setting',
       },
       {
-        command: 'algo-trainer config set language python',
-        description: 'Set default language to Python',
+        command: 'algo-trainer config set language cpp',
+        description: 'Set default language to C++',
       },
       {
         command: 'algo-trainer config set preferences.theme dark',
@@ -148,19 +149,10 @@ function parseConfigValue(key: string, value: string): unknown {
 
   // Enums with validation
   if (key === 'language') {
-    const validLanguages: SupportedLanguage[] = [
-      'typescript',
-      'javascript',
-      'python',
-      'java',
-      'cpp',
-      'rust',
-      'go',
-    ];
-    if (!validLanguages.includes(value as SupportedLanguage)) {
+    if (!isSupportedLanguage(value)) {
       throw new ValidationError(
-        `Invalid language: ${value}. Valid options: ${validLanguages.join(', ')}`,
-        { key, value, validOptions: validLanguages },
+        `Invalid language: ${value}. Valid options: ${SUPPORTED_LANGUAGES.join(', ')}`,
+        { key, value, validOptions: SUPPORTED_LANGUAGES },
       );
     }
     return value;
