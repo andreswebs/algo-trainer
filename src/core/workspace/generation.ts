@@ -49,13 +49,11 @@ import type {
 } from '../../types/global.ts';
 import { createErrorContext, WorkspaceError } from '../../utils/errors.ts';
 import { createDirectory, pathExists, writeTextFile } from '../../utils/fs.ts';
+import { LANGUAGES } from '../languages/mod.ts';
 import {
-  EXTRA_OUTPUT_FILES,
-  getLanguageScaffolding,
   readSharedAsset,
   renderAllTemplates,
   renderExtraTemplate,
-  SHARED_ASSET_OUTPUT_FILES,
   type TemplateContext,
 } from '../problem/templates.ts';
 import { getProblemPaths } from './files.ts';
@@ -179,7 +177,6 @@ async function buildArtifacts(
     includeExample,
   };
   const context: TemplateContext = { problem, config: templateConfig };
-  const scaffolding = getLanguageScaffolding(language);
   const { solution, readme } = await renderAllTemplates(context);
 
   const artifacts: Artifact[] = [
@@ -187,22 +184,14 @@ async function buildArtifacts(
     { path: paths.readmeFile, name: 'README', content: readme },
   ];
 
-  for (const extraKind of scaffolding.extras) {
-    const content = await renderExtraTemplate(context, extraKind);
-    artifacts.push({
-      path: join(paths.dir, EXTRA_OUTPUT_FILES[extraKind]),
-      name: EXTRA_OUTPUT_FILES[extraKind],
-      content,
-    });
+  const { extraFiles, sharedFiles } = LANGUAGES[language];
+  for (const { source, output } of extraFiles) {
+    const content = await renderExtraTemplate(context, source);
+    artifacts.push({ path: join(paths.dir, output), name: output, content });
   }
-
-  for (const assetKind of scaffolding.sharedAssets) {
-    const content = await readSharedAsset(language, assetKind);
-    artifacts.push({
-      path: join(paths.dir, SHARED_ASSET_OUTPUT_FILES[assetKind]),
-      name: SHARED_ASSET_OUTPUT_FILES[assetKind],
-      content,
-    });
+  for (const { source, output } of sharedFiles) {
+    const content = await readSharedAsset(language, source);
+    artifacts.push({ path: join(paths.dir, output), name: output, content });
   }
 
   const now = new Date().toISOString();

@@ -15,7 +15,6 @@ import {
   formatHints,
   formatLCValue,
   formatTags,
-  getLanguageScaffolding,
   renderAllTemplates,
   renderTemplate,
   replacePlaceholders,
@@ -467,10 +466,4 @@ test('resolveSignature - treats whitespace-only signature as missing', () => {
     signatures: { cpp: '   ' },
   };
   ok(resolveSignature(problem, 'cpp').includes('auto twoSum'));
-});
-
-test('getLanguageScaffolding - cpp uses harness scaffolding', () => {
-  const cpp = getLanguageScaffolding('cpp');
-  deepStrictEqual(cpp.extras, ['cmakelists', 'input', 'expected']);
-  deepStrictEqual(cpp.sharedAssets, ['harness']);
 });

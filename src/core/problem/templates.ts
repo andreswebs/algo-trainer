@@ -18,52 +18,9 @@ import type {
 } from '../../types/global.ts';
 import { createErrorContext, TemplateError } from '../../utils/errors.ts';
 import { pathExists } from '../../utils/fs.ts';
-import { LANGUAGES } from '../languages/mod.ts';
-import type {
-  ExtraTemplateKind,
-  LanguageScaffolding,
-  SharedAssetKind,
-  TemplateKind,
-} from '../languages/types.ts';
+import type { TemplateKind } from '../languages/types.ts';
 
 export type { TemplateKind };
-
-/**
- * Resolve the scaffolding spec for a language.
- */
-export function getLanguageScaffolding(language: SupportedLanguage): LanguageScaffolding {
-  return LANGUAGES[language].scaffolding;
-}
-
-/**
- * File names for `_shared/` template files.
- */
-export const SHARED_TEMPLATE_FILES: Record<ExtraTemplateKind, string> = {
-  cmakelists: 'cmakelists.tpl',
-  input: 'input.tpl',
-  expected: 'expected.tpl',
-};
-
-/**
- * File names for `_shared/` raw assets (copied verbatim).
- */
-export const SHARED_ASSET_FILES: Record<SharedAssetKind, string> = {
-  harness: 'leetcode.hpp',
-};
-
-/**
- * Output file names produced by extras and shared assets within a problem
- * directory.
- */
-export const EXTRA_OUTPUT_FILES: Record<ExtraTemplateKind, string> = {
-  cmakelists: 'CMakeLists.txt',
-  input: 'input.txt',
-  expected: 'expected.txt',
-};
-
-export const SHARED_ASSET_OUTPUT_FILES: Record<SharedAssetKind, string> = {
-  harness: 'leetcode.hpp',
-};
 
 /**
  * Template context containing all data needed for rendering
@@ -585,10 +542,9 @@ export async function renderTemplate(
  */
 export async function renderExtraTemplate(
   context: TemplateContext,
-  kind: ExtraTemplateKind,
+  fileName: string,
 ): Promise<string> {
   try {
-    const fileName = SHARED_TEMPLATE_FILES[kind];
     const templatePath = resolveSharedTemplatePath(context.config.language, fileName);
 
     if (!(await pathExists(templatePath))) {
@@ -596,7 +552,7 @@ export async function renderExtraTemplate(
         `Shared template file not found: ${fileName}`,
         createErrorContext('renderExtraTemplate', {
           language: context.config.language,
-          kind,
+          fileName,
           expectedPath: templatePath,
         }),
       );
@@ -618,7 +574,7 @@ export async function renderExtraTemplate(
       `Failed to render extra template: ${error instanceof Error ? error.message : String(error)}`,
       createErrorContext('renderExtraTemplate', {
         language: context.config.language,
-        kind,
+        fileName,
         error: error instanceof Error ? error.message : String(error),
       }),
     );
@@ -632,9 +588,8 @@ export async function renderExtraTemplate(
  */
 export async function readSharedAsset(
   language: SupportedLanguage,
-  kind: SharedAssetKind,
+  fileName: string,
 ): Promise<string> {
-  const fileName = SHARED_ASSET_FILES[kind];
   const assetPath = resolveSharedTemplatePath(language, fileName);
 
   if (!(await pathExists(assetPath))) {
@@ -642,7 +597,7 @@ export async function readSharedAsset(
       `Shared asset not found: ${fileName}`,
       createErrorContext('readSharedAsset', {
         language,
-        kind,
+        fileName,
         expectedPath: assetPath,
       }),
     );

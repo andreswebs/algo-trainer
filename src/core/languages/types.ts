@@ -10,32 +10,11 @@
 export type TemplateKind = 'solution' | 'readme';
 
 /**
- * Extra (non-style) template files that some languages emit alongside the
- * standard solution and readme.
- *
- * Files of this kind are rendered from `<lang>/_shared/<file>.tpl`.
- *
- * - `cmakelists` → `CMakeLists.txt`
- * - `input`      → `input.txt`
- * - `expected`   → `expected.txt` (golden output for `at run`)
+ * A file in the language's `_shared/` template directory and its name in the problem directory.
  */
-export type ExtraTemplateKind = 'cmakelists' | 'input' | 'expected';
-
-/**
- * Files copied verbatim from `<lang>/_shared/` (no placeholder substitution).
- *
- * - `harness` → `leetcode.hpp` for cpp
- */
-export type SharedAssetKind = 'harness';
-
-/**
- * Files a language adds to the solution and readme when scaffolding a problem.
- */
-export interface LanguageScaffolding {
-  /** Extra placeholder-rendered files from `_shared/` */
-  extras: ExtraTemplateKind[];
-  /** Files copied verbatim from `_shared/` */
-  sharedAssets: SharedAssetKind[];
+export interface ScaffoldFile {
+  source: string;
+  output: string;
 }
 
 /**
@@ -80,8 +59,10 @@ export interface LanguageDefinition {
   extension: string;
   /** Solution file name, including the extension */
   solutionFile: string;
-  /** Files added to the solution and readme */
-  scaffolding: LanguageScaffolding;
+  /** Files rendered with placeholder substitution, next to the solution and readme */
+  extraFiles: readonly ScaffoldFile[];
+  /** Files copied unchanged */
+  sharedFiles: readonly ScaffoldFile[];
   /** Builds and runs a scaffolded solution */
   run: (options: RunOptions) => Promise<RunResult>;
 }

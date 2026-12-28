@@ -124,9 +124,11 @@ async function runCpp(options: RunOptions): Promise<RunResult> {
 export const cpp: LanguageDefinition = {
   extension: '.cpp',
   solutionFile: 'solution.cpp',
-  scaffolding: {
-    extras: ['cmakelists', 'input', 'expected'],
-    sharedAssets: ['harness'],
-  },
+  extraFiles: [
+    { source: 'cmakelists.tpl', output: 'CMakeLists.txt' },
+    { source: 'input.tpl', output: 'input.txt' },
+    { source: 'expected.tpl', output: 'expected.txt' },
+  ],
+  sharedFiles: [{ source: 'leetcode.hpp', output: 'leetcode.hpp' }],
   run: runCpp,
 };
