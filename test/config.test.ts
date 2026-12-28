@@ -5,12 +5,15 @@
  */
 
 import { test } from 'bun:test';
-import { deepStrictEqual, ok } from 'node:assert/strict';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { deepStrictEqual, ok, rejects } from 'node:assert/strict';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ENV_VARS } from '../src/cli/env.ts';
+import { ExitCode, getExitCodeForError } from '../src/cli/exit-codes.ts';
 import { ConfigManager } from '../src/config/manager.ts';
+import { SUPPORTED_LANGUAGES } from '../src/types/global.ts';
+import { ConfigError } from '../src/utils/errors.ts';
 
 interface TestEnv {
   tempDir: string;
@@ -59,6 +62,30 @@ test('ConfigManager - should create default config when none exists', async () =
     deepStrictEqual(config.language, 'cpp');
     deepStrictEqual(config.aiEnabled, true);
     ok(config.version != null);
+  } finally {
+    await cleanup();
+  }
+});
+
+test('ConfigManager - should explain how to fix an unsupported language without touching the file', async () => {
+  const { tempDir, cleanup } = await setupTestEnv();
+  try {
+    const configPath = join(tempDir, 'custom.json');
+    const content = '{ "language":"python",\n  "workspace": "/w" }\n';
+    await writeFile(configPath, content);
+    process.env[ENV_VARS.CONFIG_PATH] = configPath;
+
+    await rejects(new ConfigManager().load(), (error: unknown) => {
+      ok(error instanceof ConfigError);
+      ok(error.message.includes('python'), error.message);
+      ok(error.message.includes(configPath), error.message);
+      ok(error.message.includes(SUPPORTED_LANGUAGES.join(', ')), error.message);
+      ok(!/config (set|reset)/.test(error.message), error.message);
+      deepStrictEqual(getExitCodeForError(error), ExitCode.CONFIG_ERROR);
+      return true;
+    });
+
+    deepStrictEqual(await readFile(configPath, 'utf8'), content);
   } finally {
     await cleanup();
   }
