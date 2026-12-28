@@ -28,7 +28,7 @@ import {
 import { ProblemError, WorkspaceError } from '../../utils/errors.ts';
 import { logger } from '../../utils/output.ts';
 import { ExitCode } from '../exit-codes.ts';
-import { promptDifficulty, promptLanguage } from '../prompts.ts';
+import { promptDifficulty } from '../prompts.ts';
 import { showCommandHelp } from './help.ts';
 import {
   confirmAction,
@@ -171,27 +171,14 @@ export async function resolveProblemSelection(
   return problem;
 }
 
-export async function resolveLanguage(
+export function resolveLanguage(
   options: ChallengeOptions,
-  configLanguage: string | undefined,
-): Promise<SupportedLanguage | null> {
-  const effectiveLanguage = options.language || configLanguage;
-
-  let language: string;
-  if (!effectiveLanguage) {
-    const prompted = await promptLanguage('cpp');
-    if (prompted) {
-      language = prompted;
-      logger.info(`Selected language: ${language}`);
-    } else {
-      language = 'cpp';
-    }
-  } else {
-    language = effectiveLanguage;
-  }
+  configLanguage: SupportedLanguage,
+): SupportedLanguage | null {
+  const language = options.language || configLanguage;
 
   if (!isSupportedLanguage(language)) {
-    logger.error(`Invalid language: ${effectiveLanguage}`);
+    logger.error(`Invalid language: ${language}`);
     logger.info(`Valid languages: ${SUPPORTED_LANGUAGES.join(', ')}`);
     return null;
   }
@@ -342,7 +329,7 @@ export async function challengeCommand(args: Args): Promise<CommandResult> {
       return { success: false, exitCode: ExitCode.PROBLEM_ERROR };
     }
 
-    const language = await resolveLanguage(options, config.language);
+    const language = resolveLanguage(options, config.language);
     if (!language) {
       return { success: false, exitCode: ExitCode.USAGE_ERROR };
     }

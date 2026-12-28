@@ -9,7 +9,7 @@
  */
 
 import { createInterface, type Interface } from 'node:readline';
-import { type Difficulty, SUPPORTED_LANGUAGES, type SupportedLanguage } from '../types/global.ts';
+import type { Difficulty } from '../types/global.ts';
 
 // One interface per process: closing and recreating it per prompt drops buffered piped lines.
 let rl: Interface | undefined;
@@ -290,31 +290,6 @@ export async function promptDifficulty(defaultValue?: Difficulty): Promise<Diffi
   return await promptSelect<Difficulty>(
     'Select difficulty level:',
     difficulties,
-    defaultValue !== undefined ? { defaultValue } : {},
-  );
-}
-
-/**
- * Prompts user to select a programming language.
- *
- * Specialized prompt for selecting programming language.
- * Displays available language options.
- *
- * @param defaultValue - Default language if user just presses Enter
- * @returns Promise resolving to selected language, or null if non-interactive
- *
- * @example
- * ```ts
- * const language = await promptLanguage('typescript');
- * console.log(`Selected language: ${language}`);
- * ```
- */
-export async function promptLanguage(
-  defaultValue?: SupportedLanguage,
-): Promise<SupportedLanguage | null> {
-  return await promptSelect<SupportedLanguage>(
-    'Select programming language:',
-    [...SUPPORTED_LANGUAGES],
     defaultValue !== undefined ? { defaultValue } : {},
   );
 }

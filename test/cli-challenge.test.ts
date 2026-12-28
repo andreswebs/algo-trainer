@@ -335,30 +335,20 @@ describe('resolveLanguage', () => {
     random: false,
   };
 
-  it('should return language specified in options', async () => {
+  it('should return language specified in options', () => {
     const options = { ...baseOptions, language: 'python' };
-    const lang = await resolveLanguage(options, undefined);
+    const lang = resolveLanguage(options, 'cpp');
     deepStrictEqual(lang, 'python');
   });
 
-  it('should return config language when no option is given', async () => {
-    const lang = await resolveLanguage(baseOptions, 'go');
+  it('should return config language when no option is given', () => {
+    const lang = resolveLanguage(baseOptions, 'go');
     deepStrictEqual(lang, 'go');
   });
 
-  it('should default to cpp in non-interactive mode', async () => {
-    const lang = await resolveLanguage(baseOptions, undefined);
-    deepStrictEqual(lang, 'cpp');
-  });
-
-  it('should return null for invalid language in options', async () => {
+  it('should return null for invalid language in options', () => {
     const options = { ...baseOptions, language: 'cobol' };
-    const lang = await resolveLanguage(options, undefined);
-    deepStrictEqual(lang, null);
-  });
-
-  it('should return null for invalid config language', async () => {
-    const lang = await resolveLanguage(baseOptions, 'brainfuck');
+    const lang = resolveLanguage(options, 'cpp');
     deepStrictEqual(lang, null);
   });
 });
