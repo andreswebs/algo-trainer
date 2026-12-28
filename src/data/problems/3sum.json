@@ -3,7 +3,7 @@
   "slug": "3sum",
   "title": "3Sum",
   "difficulty": "medium",
-  "description": "Given an integer array `nums`, return all the triplets `[nums[i], nums[j], nums[k]]` such that `i != j`, `i != k`, and `j != k`, and `nums[i] + nums[j] + nums[k] == 0`.\n\nNotice that the solution set must not contain duplicate triplets.",
+  "description": "Given an integer array `nums`, return all the triplets `[nums[i], nums[j], nums[k]]` such that `i != j`, `i != k`, and `j != k`, and `nums[i] + nums[j] + nums[k] == 0`.\n\nNotice that the solution set must not contain duplicate triplets.\n\nReturn the numbers in each triplet, and the triplets themselves, in ascending order: `run` compares your output exactly.",
   "examples": [
     {
       "input": { "nums": [-1, 0, 1, 2, -1, -4] },

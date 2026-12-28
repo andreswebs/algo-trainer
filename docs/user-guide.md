@@ -289,8 +289,8 @@ Completed problems are moved to `completed/` with metadata:
 ls completed/
 
 # Review a past solution
-calgo-trainer completed/two-sum/solution.cpp
-calgo-trainer completed/two-sum/.metadata.json
+cat completed/two-sum/solution.cpp
+cat completed/two-sum/.metadata.json
 ```
 
 **Metadata includes:**

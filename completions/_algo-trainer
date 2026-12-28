@@ -37,6 +37,8 @@ _algo-trainer() {
         'init:Initialize a new workspace'
         'list:List and filter available problems'
         'progress:View progress stats and completion'
+        'run:Build and run the scaffolded solution'
+        'teach:Manage AI teaching scripts'
       )
       _describe -t commands 'algo-trainer commands' commands
       ;;
@@ -64,6 +66,12 @@ _algo-trainer() {
           ;;
         progress)
           _algo-trainer_progress
+          ;;
+        run)
+          _algo-trainer_run
+          ;;
+        teach)
+          _algo-trainer_teach
           ;;
       esac
       ;;
@@ -93,6 +101,7 @@ _algo-trainer_complete() {
   _arguments \
     '1:problem slug:' \
     '(-n --notes)'{-n,--notes}'[Add completion notes]:notes:' \
+    '(-l --language)'{-l,--language}'[Language of the solution to complete]:language:(cpp)' \
     '--no-archive[Keep files in current (do not move)]' \
     '(-h --help)'{-h,--help}'[Show help message]'
 }
@@ -192,6 +201,27 @@ _algo-trainer_progress() {
     '(-d --detailed)'{-d,--detailed}'[Show detailed breakdown]' \
     '(-c --category)'{-c,--category}'[Group by category]' \
     '--json[Output in JSON format]' \
+    '(-h --help)'{-h,--help}'[Show help message]'
+}
+
+# Run command completions
+_algo-trainer_run() {
+  _arguments \
+    '1:problem slug:' \
+    '(-l --language)'{-l,--language}'[Override the detected language]:language:(cpp)' \
+    '(-i --input)'{-i,--input}'[Input file]:input file:_files' \
+    '(-e --expected)'{-e,--expected}'[Expected output file]:expected file:_files' \
+    '--no-build[Skip the build steps]' \
+    '--no-diff[Print the output without comparing it]' \
+    '(-h --help)'{-h,--help}'[Show help message]'
+}
+
+# Teach command completions
+_algo-trainer_teach() {
+  _arguments \
+    '1:subcommand:(generate validate info)' \
+    '2:problem slug or script path:_files' \
+    '--output[Output path for generated script]:output file:_files' \
     '(-h --help)'{-h,--help}'[Show help message]'
 }
 

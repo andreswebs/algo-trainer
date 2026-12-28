@@ -70,6 +70,34 @@ test('renderTemplate - renders C++ minimal solution template', async () => {
   deepStrictEqual(rendered.includes('{{FUNCTION_NAME}}'), false);
 });
 
+for (const { name, override, method } of [
+  {
+    name: 'the method that the signature declares',
+    override: { signatures: { cpp: 'vector<int> findPair(vector<int>& nums, int target)' } },
+    method: 'findPair',
+  },
+  { name: 'the placeholder method without a signature', override: {}, method: 'twoSum' },
+]) {
+  test(`renderTemplate - C++ solution runs ${name}`, async () => {
+    const rendered = await renderTemplate(
+      {
+        problem: { ...testProblem, ...override },
+        config: {
+          language: 'cpp',
+          style: 'minimal',
+          includeImports: true,
+          includeTypes: true,
+          includeExample: false,
+        },
+      },
+      'solution',
+    );
+
+    ok(rendered.includes(` ${method}(`), rendered);
+    ok(rendered.includes(`run(&Solution::${method},`), rendered);
+  });
+}
+
 test('renderTemplate - renders C++ minimal readme template', async () => {
   const context: TemplateContext = {
     problem: testProblem,

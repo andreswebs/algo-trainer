@@ -42,9 +42,8 @@ export interface Example {
  * Example for two-sum / cpp:
  *   `vector<int> twoSum(vector<int>& nums, int target)`
  *
- * The method name embedded in the signature must match
- * `slugToFunctionName(problem.slug)` so the harness's
- * `run(&Solution::<name>, ...)` dispatch resolves correctly.
+ * Use the method name that LeetCode uses, so that a solution can be pasted into
+ * its editor. Templates call the method by the name directly before the first `(`.
  */
 export type ProblemSignatures = Partial<Record<SupportedLanguage, string>>;
 

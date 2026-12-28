@@ -31,7 +31,7 @@
   "companies": ["Amazon", "Microsoft", "Facebook", "Apple", "Bloomberg"],
   "leetcodeUrl": "https://leetcode.com/problems/binary-tree-level-order-traversal/",
   "signatures": {
-    "cpp": "vector<vector<int>> binaryTreeLevelOrderTraversal(TreeNode* root)"
+    "cpp": "vector<vector<int>> levelOrder(TreeNode* root)"
   },
   "createdAt": "2024-01-15T10:30:00.000Z",
   "updatedAt": "2024-06-20T14:45:00.000Z",

@@ -33,7 +33,7 @@
   "companies": ["Amazon", "Google", "Apple", "Microsoft", "Goldman Sachs"],
   "leetcodeUrl": "https://leetcode.com/problems/median-of-two-sorted-arrays/",
   "signatures": {
-    "cpp": "double medianOfTwoSortedArrays(vector<int>& nums1, vector<int>& nums2)"
+    "cpp": "double findMedianSortedArrays(vector<int>& nums1, vector<int>& nums2)"
   },
   "createdAt": "2024-01-15T10:30:00.000Z",
   "updatedAt": "2024-06-20T14:45:00.000Z",

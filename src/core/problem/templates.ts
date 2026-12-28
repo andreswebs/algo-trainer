@@ -372,6 +372,7 @@ export function resolveSignature(problem: Problem, language: SupportedLanguage):
  */
 function buildPlaceholderValues(context: TemplateContext): PlaceholderValues {
   const { problem, config } = context;
+  const signature = resolveSignature(problem, config.language);
 
   return {
     PROBLEM_TITLE: problem.title,
@@ -390,8 +391,8 @@ function buildPlaceholderValues(context: TemplateContext): PlaceholderValues {
     TEMPLATE_STYLE: config.style,
     LEETCODE_URL: problem.leetcodeUrl || 'N/A',
     DATE: new Date().toISOString().split('T')[0], // YYYY-MM-DD format
-    FUNCTION_NAME: slugToFunctionName(problem.slug),
-    SIGNATURE: resolveSignature(problem, config.language),
+    FUNCTION_NAME: signature.match(/(\w+)\s*\(/)?.[1] ?? slugToFunctionName(problem.slug),
+    SIGNATURE: signature,
   };
 }
 

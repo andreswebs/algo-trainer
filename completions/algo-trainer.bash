@@ -26,7 +26,7 @@ _algo-trainer_completion() {
     fi
 
     # All available commands
-    local commands="challenge complete config hint init list progress"
+    local commands="challenge complete config hint init list progress run teach"
 
     # Global flags available for all commands
     local global_flags="--help --version --verbose --quiet --no-color --no-emoji --config -h -v -c"
@@ -108,11 +108,15 @@ _algo-trainer_completion() {
 
         complete)
             # complete command flags
-            local complete_flags="--notes --no-archive -n"
+            local complete_flags="--notes --language --no-archive -n -l"
 
             case "$prev" in
                 --notes|-n)
                     # Notes are free-form text
+                    return 0
+                    ;;
+                --language|-l)
+                    COMPREPLY=($(compgen -W "$languages" -- "$cur"))
                     return 0
                     ;;
             esac
@@ -246,6 +250,38 @@ _algo-trainer_completion() {
 
             if [[ $cur == -* ]]; then
                 COMPREPLY=($(compgen -W "$progress_flags $global_flags" -- "$cur"))
+            fi
+            ;;
+
+        run)
+            # run command flags
+            local run_flags="--language --input --expected --no-build --no-diff -l -i -e"
+
+            case "$prev" in
+                --language|-l)
+                    COMPREPLY=($(compgen -W "$languages" -- "$cur"))
+                    return 0
+                    ;;
+                --input|-i|--expected|-e)
+                    COMPREPLY=($(compgen -f -- "$cur"))
+                    return 0
+                    ;;
+            esac
+
+            if [[ $cur == -* ]]; then
+                COMPREPLY=($(compgen -W "$run_flags $global_flags" -- "$cur"))
+            fi
+            ;;
+
+        teach)
+            if [[ $prev == "--output" ]]; then
+                COMPREPLY=($(compgen -f -- "$cur"))
+            elif [[ $cur == -* ]]; then
+                COMPREPLY=($(compgen -W "--output $global_flags" -- "$cur"))
+            elif [[ $cword -eq 2 ]]; then
+                COMPREPLY=($(compgen -W "generate validate info" -- "$cur"))
+            elif [[ ${words[2]} == "validate" ]]; then
+                COMPREPLY=($(compgen -f -- "$cur"))
             fi
             ;;
 
