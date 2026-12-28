@@ -42,10 +42,12 @@ actual_version="$("${BIN}" --version)"
 
 "${BIN}" init "${WORKSPACE}" </dev/null >>"${LOG}" 2>&1 || fail "init failed"
 
-(cd "${WORKSPACE}" && "${BIN}" challenge two-sum --language typescript </dev/null) >>"${LOG}" 2>&1 ||
+(cd "${WORKSPACE}" && "${BIN}" challenge two-sum --language cpp </dev/null) >>"${LOG}" 2>&1 ||
   fail "challenge two-sum failed"
 
-solution="${WORKSPACE}/problems/two-sum/solution.ts"
-[[ -s "${solution}" ]] || fail "expected a non-empty ${solution}"
+for name in solution.cpp CMakeLists.txt leetcode.hpp; do
+  file="${WORKSPACE}/problems/two-sum/${name}"
+  [[ -s "${file}" ]] || fail "expected a non-empty ${file}"
+done
 
 echo "smoke: ok"
