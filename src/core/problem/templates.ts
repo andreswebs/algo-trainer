@@ -18,56 +18,15 @@ import type {
 } from '../../types/global.ts';
 import { createErrorContext, TemplateError } from '../../utils/errors.ts';
 import { pathExists } from '../../utils/fs.ts';
+import { LANGUAGES } from '../languages/mod.ts';
+import type {
+  ExtraTemplateKind,
+  LanguageScaffolding,
+  SharedAssetKind,
+  TemplateKind,
+} from '../languages/types.ts';
 
-/**
- * Template file kind
- */
-export type TemplateKind = 'solution' | 'test' | 'readme';
-
-/**
- * Extra (non-style) template files that some languages emit alongside the
- * standard solution/test/readme set.
- *
- * Files of this kind are rendered from `<lang>/_shared/<file>.tpl`.
- *
- * - `cmakelists` → `CMakeLists.txt`
- * - `input`      → `input.txt`
- * - `expected`   → `expected.txt` (golden output for `at run`)
- */
-export type ExtraTemplateKind = 'cmakelists' | 'input' | 'expected';
-
-/**
- * Files copied verbatim from `<lang>/_shared/` (no placeholder substitution).
- *
- * - `harness` → `leetcode.hpp` for cpp
- */
-export type SharedAssetKind = 'harness';
-
-/**
- * Per-language scaffolding spec. Drives which template kinds a language emits
- * when scaffolding a problem. Defaults to the original behaviour
- * (solution/test/readme) for languages without an explicit override.
- */
-export interface LanguageScaffolding {
-  /** Style-specific templates rendered with placeholder substitution */
-  templates: TemplateKind[];
-  /** Extra placeholder-rendered files from `_shared/` */
-  extras: ExtraTemplateKind[];
-  /** Files copied verbatim from `_shared/` */
-  sharedAssets: SharedAssetKind[];
-}
-
-const DEFAULT_SCAFFOLDING: LanguageScaffolding = {
-  templates: ['solution', 'test', 'readme'],
-  extras: [],
-  sharedAssets: [],
-};
-
-const CPP_SCAFFOLDING: LanguageScaffolding = {
-  templates: ['solution', 'readme'],
-  extras: ['cmakelists', 'input', 'expected'],
-  sharedAssets: ['harness'],
-};
+export type { TemplateKind };
 
 /**
  * Resolve the scaffolding spec for a language.
@@ -77,12 +36,7 @@ const CPP_SCAFFOLDING: LanguageScaffolding = {
  * + input.txt + vendored leetcode.hpp).
  */
 export function getLanguageScaffolding(language: SupportedLanguage): LanguageScaffolding {
-  switch (language) {
-    case 'cpp':
-      return CPP_SCAFFOLDING;
-    default:
-      return DEFAULT_SCAFFOLDING;
-  }
+  return LANGUAGES[language].scaffolding;
 }
 
 /**
@@ -156,36 +110,13 @@ interface PlaceholderValues {
 }
 
 /**
- * Render a value as a string literal: single-quoted for TypeScript and JavaScript, double-quoted
- * otherwise. JSON escapes are valid in Java too.
+ * Render a value as a string literal in the language's quote style. JSON escapes are valid in
+ * Java too.
  */
 function stringLiteral(value: string, language: SupportedLanguage): string {
   const json = JSON.stringify(value);
-  if (language !== 'typescript' && language !== 'javascript') return json;
+  if (LANGUAGES[language].stringQuote === 'double') return json;
   return `'${json.slice(1, -1).replaceAll('\\"', '"').replaceAll("'", "\\'")}'`;
-}
-
-/**
- * Get the line comment marker for a given language
- */
-function lineCommentMarker(language: SupportedLanguage): string {
-  return language === 'python' ? '#' : '//';
-}
-
-/**
- * Get the file extension for a given language
- */
-function getFileExtension(language: SupportedLanguage): string {
-  const extensions: Record<SupportedLanguage, string> = {
-    typescript: '.ts',
-    javascript: '.js',
-    python: '.py',
-    java: '.java',
-    cpp: '.cpp',
-    go: '.go',
-    rust: '.rs',
-  };
-  return extensions[language];
 }
 
 /**
@@ -586,7 +517,7 @@ function buildPlaceholderValues(context: TemplateContext): PlaceholderValues {
     PROBLEM_DIFFICULTY: problem.difficulty,
     PROBLEM_DESCRIPTION: problem.description,
     EXAMPLES: formatExamples(problem),
-    EXAMPLES_AS_COMMENTS: formatExamplesAsComments(problem, lineCommentMarker(config.language)),
+    EXAMPLES_AS_COMMENTS: formatExamplesAsComments(problem, LANGUAGES[config.language].lineComment),
     EXAMPLES_LC_INPUT: formatExamplesAsLCInput(problem),
     EXAMPLES_LC_OUTPUT: formatExamplesAsLCOutput(problem),
     CONSTRAINTS: formatConstraints(problem.constraints),
@@ -600,7 +531,7 @@ function buildPlaceholderValues(context: TemplateContext): PlaceholderValues {
     FUNCTION_NAME: slugToFunctionName(problem.slug),
     CLASS_NAME: slugToClassName(problem.slug),
     SIGNATURE: resolveSignature(problem, config.language),
-    FILE_EXTENSION: getFileExtension(config.language),
+    FILE_EXTENSION: LANGUAGES[config.language].extension,
   };
 }
 

@@ -1,0 +1,136 @@
+/**
+ * C++ practice language.
+ *
+ * Problems use the leetcode-driver-style harness: a per-problem CMake project
+ * with `input.txt`, `expected.txt` and a vendored `leetcode.hpp`.
+ *
+ * @module core/languages/cpp
+ */
+
+import { basename, join } from 'node:path';
+import { createErrorContext, WorkspaceError } from '../../utils/errors.ts';
+import { pathExists } from '../../utils/fs.ts';
+import { execCapture, execCaptureSeparate } from '../../utils/process.ts';
+import type { LanguageDefinition, RunOptions, RunResult } from './types.ts';
+
+/**
+ * Run a C++ solution scaffolded with the leetcode-driver harness.
+ *
+ * Steps (in order):
+ *   1. Sanity-check `CMakeLists.txt`, `solution.cpp`, and the input file exist.
+ *   2. (unless rebuild=false) `cmake -S . -B build` then `cmake --build build`.
+ *   3. Locate the produced binary at `bin/<dir-name>` (CMake target == slug).
+ *   4. Execute the binary with the input file as argv[1].
+ */
+async function runCpp(options: RunOptions): Promise<RunResult> {
+  const { problemDir, inputFile, rebuild } = options;
+
+  const cmakeListsPath = join(problemDir, 'CMakeLists.txt');
+  const solutionPath = join(problemDir, 'solution.cpp');
+  const buildDir = join(problemDir, 'build');
+
+  if (!(await pathExists(cmakeListsPath))) {
+    throw new WorkspaceError(
+      `Missing CMakeLists.txt in ${problemDir}`,
+      createErrorContext('runCpp', { problemDir }),
+    );
+  }
+  if (!(await pathExists(solutionPath))) {
+    throw new WorkspaceError(
+      `Missing solution.cpp in ${problemDir}`,
+      createErrorContext('runCpp', { problemDir }),
+    );
+  }
+  if (!(await pathExists(inputFile))) {
+    throw new WorkspaceError(
+      `Input file not found: ${inputFile}`,
+      createErrorContext('runCpp', { inputFile }),
+    );
+  }
+
+  // The CMake target name (and therefore the produced binary basename) matches
+  // the directory name, which is the problem slug.
+  const slug = basename(problemDir);
+  const binaryPath = join(problemDir, 'bin', slug);
+
+  let buildOutput = '';
+
+  if (rebuild) {
+    const configure = await execCapture('cmake', ['-S', problemDir, '-B', buildDir], problemDir);
+    buildOutput += configure.combined;
+    if (configure.code !== 0) {
+      return {
+        buildSucceeded: false,
+        buildOutput,
+        buildSkipped: false,
+        exitCode: configure.code,
+        stdout: '',
+        stderr: '',
+        durationMs: 0,
+        binaryPath,
+      };
+    }
+
+    const build = await execCapture('cmake', ['--build', buildDir], problemDir);
+    buildOutput += build.combined;
+    if (build.code !== 0) {
+      return {
+        buildSucceeded: false,
+        buildOutput,
+        buildSkipped: false,
+        exitCode: build.code,
+        stdout: '',
+        stderr: '',
+        durationMs: 0,
+        binaryPath,
+      };
+    }
+  } else if (!(await pathExists(binaryPath))) {
+    throw new WorkspaceError(
+      `Binary not found at ${binaryPath} (did you skip --rebuild without an existing build?)`,
+      createErrorContext('runCpp', { binaryPath }),
+    );
+  }
+
+  if (!(await pathExists(binaryPath))) {
+    return {
+      buildSucceeded: false,
+      buildOutput,
+      buildSkipped: !rebuild,
+      exitCode: -1,
+      stdout: '',
+      stderr: `cmake completed but no binary at ${binaryPath}`,
+      durationMs: 0,
+      binaryPath,
+    };
+  }
+
+  const start = performance.now();
+  const run = await execCaptureSeparate(binaryPath, [inputFile], problemDir);
+  const durationMs = Math.round(performance.now() - start);
+
+  return {
+    buildSucceeded: true,
+    buildOutput,
+    buildSkipped: !rebuild,
+    exitCode: run.code,
+    stdout: run.stdout,
+    stderr: run.stderr,
+    durationMs,
+    binaryPath,
+  };
+}
+
+export const cpp: LanguageDefinition = {
+  extension: '.cpp',
+  solutionFile: 'solution.cpp',
+  testFile: 'solution_test.cpp',
+  scaffolding: {
+    templates: ['solution', 'readme'],
+    extras: ['cmakelists', 'input', 'expected'],
+    sharedAssets: ['harness'],
+  },
+  lineComment: '//',
+  stringQuote: 'double',
+  run: runCpp,
+};

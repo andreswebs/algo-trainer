@@ -40,6 +40,7 @@ import {
   type SupportedLanguage,
 } from '../../types/global.ts';
 import { createErrorContext, ValidationError } from '../../utils/errors.ts';
+import { LANGUAGES } from '../languages/mod.ts';
 import type { ProblemWorkspacePaths, WorkspacePathConfig, WorkspacePaths } from './types.ts';
 import { WORKSPACE_RULES } from './types.ts';
 
@@ -245,32 +246,8 @@ export function getWorkspacePaths(rootDir: string): WorkspacePaths {
  * ```
  */
 export function getFileExtension(language: SupportedLanguage): string {
-  // Validate input
   validateLanguage(language);
-
-  switch (language) {
-    case 'typescript':
-      return '.ts';
-    case 'javascript':
-      return '.js';
-    case 'python':
-      return '.py';
-    case 'java':
-      return '.java';
-    case 'cpp':
-      return '.cpp';
-    case 'rust':
-      return '.rs';
-    case 'go':
-      return '.go';
-    default:
-      // This should be unreachable if typed correctly and validation is called
-      // Using ValidationError for consistency with validation function
-      throw new ValidationError(
-        `Unsupported language: ${language}`,
-        createErrorContext('getFileExtension', { language }),
-      );
-  }
+  return LANGUAGES[language].extension;
 }
 
 /**
@@ -292,40 +269,8 @@ export function getFileExtension(language: SupportedLanguage): string {
  * ```
  */
 export function getTestFileName(language: SupportedLanguage): string {
-  // Validate input
   validateLanguage(language);
-
-  const ext = getFileExtension(language);
-
-  switch (language) {
-    case 'python':
-      // Python usually prefers test_*.py or *_test.py
-      return `test_solution${ext}`;
-    case 'go':
-      // Go requires _test.go suffix
-      return `solution_test${ext}`;
-    case 'java':
-      // Java usually creates a separate Test class
-      return `SolutionTest${ext}`;
-    case 'rust':
-      // Rust tests are often in the same file, but if separate:
-      return `tests${ext}`;
-    case 'typescript':
-      // TypeScript uses default convention
-      return `${WORKSPACE_RULES.files.testBase}${ext}`;
-    case 'javascript':
-      // JavaScript uses default convention
-      return `${WORKSPACE_RULES.files.testBase}${ext}`;
-    case 'cpp':
-      // C++ uses default convention
-      return `${WORKSPACE_RULES.files.testBase}${ext}`;
-    default:
-      // This should be unreachable if typed correctly and validation is called
-      throw new ValidationError(
-        `Unsupported language: ${language}`,
-        createErrorContext('getTestFileName', { language }),
-      );
-  }
+  return LANGUAGES[language].testFile;
 }
 
 /**
@@ -346,18 +291,8 @@ export function getTestFileName(language: SupportedLanguage): string {
  * ```
  */
 export function getSolutionFileName(language: SupportedLanguage): string {
-  // Validate input
   validateLanguage(language);
-
-  const ext = getFileExtension(language);
-
-  switch (language) {
-    case 'java':
-      // Java file name must match class name
-      return `Solution${ext}`;
-    default:
-      return `${WORKSPACE_RULES.files.solutionBase}${ext}`;
-  }
+  return LANGUAGES[language].solutionFile;
 }
 
 /**
