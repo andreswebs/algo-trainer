@@ -30,10 +30,6 @@ export type { TemplateKind };
 
 /**
  * Resolve the scaffolding spec for a language.
- *
- * For most languages this is the default solution/test/readme set. C++ uses
- * the leetcode-driver-style harness (no separate test file; per-problem CMake
- * + input.txt + vendored leetcode.hpp).
  */
 export function getLanguageScaffolding(language: SupportedLanguage): LanguageScaffolding {
   return LANGUAGES[language].scaffolding;
@@ -86,13 +82,11 @@ export interface TemplateContext {
  */
 interface PlaceholderValues {
   PROBLEM_TITLE: string;
-  PROBLEM_TITLE_LITERAL: string;
   PROBLEM_SLUG: string;
   PROBLEM_ID: string;
   PROBLEM_DIFFICULTY: string;
   PROBLEM_DESCRIPTION: string;
   EXAMPLES: string;
-  EXAMPLES_AS_COMMENTS: string;
   EXAMPLES_LC_INPUT: string;
   EXAMPLES_LC_OUTPUT: string;
   CONSTRAINTS: string;
@@ -104,19 +98,7 @@ interface PlaceholderValues {
   LEETCODE_URL: string;
   DATE: string;
   FUNCTION_NAME: string;
-  CLASS_NAME: string;
   SIGNATURE: string;
-  FILE_EXTENSION: string;
-}
-
-/**
- * Render a value as a string literal in the language's quote style. JSON escapes are valid in
- * Java too.
- */
-function stringLiteral(value: string, language: SupportedLanguage): string {
-  const json = JSON.stringify(value);
-  if (LANGUAGES[language].stringQuote === 'double') return json;
-  return `'${json.slice(1, -1).replaceAll('\\"', '"').replaceAll("'", "\\'")}'`;
 }
 
 /**
@@ -141,7 +123,7 @@ export function resolveSharedTemplatePath(language: SupportedLanguage, fileName:
  *
  * @param language - The programming language
  * @param style - The template style (minimal, documented, comprehensive)
- * @param kind - The template kind (solution, test, readme)
+ * @param kind - The template kind (solution, readme)
  * @returns The absolute path to the template file
  *
  * @throws {TemplateError} If the template file does not exist
@@ -173,67 +155,6 @@ export async function resolveTemplatePath(
   }
 
   return templatePath;
-}
-
-/**
- * Convert a problem slug to a valid class name (PascalCase)
- *
- * Converts kebab-case slugs to PascalCase class names.
- *
- * @param slug - The problem slug
- * @returns A PascalCase class name
- *
- * @example
- * ```ts
- * slugToClassName('two-sum') // 'TwoSum'
- * slugToClassName('3sum-closest') // 'ThreeSumClosest'
- * ```
- */
-export function slugToClassName(slug: string): string {
-  return slug
-    .split('-')
-    .map((word) => {
-      const digitWords = [
-        'zero',
-        'one',
-        'two',
-        'three',
-        'four',
-        'five',
-        'six',
-        'seven',
-        'eight',
-        'nine',
-      ];
-
-      // Find where digits end
-      const digitMatch = word.match(/^\d+/);
-
-      if (digitMatch) {
-        const digits = digitMatch[0];
-        const remainder = word.slice(digits.length);
-
-        // Convert each digit to a word and capitalize all
-        const convertedDigits = digits
-          .split('')
-          .map((d) => {
-            const digitWord = digitWords[Number.parseInt(d, 10)];
-            return digitWord.charAt(0).toUpperCase() + digitWord.slice(1);
-          })
-          .join('');
-
-        // Capitalize the first letter of the remainder if it exists
-        const capitalizedRemainder = remainder
-          ? remainder.charAt(0).toUpperCase() + remainder.slice(1)
-          : '';
-
-        return convertedDigits + capitalizedRemainder;
-      }
-
-      // No digits, capitalize first letter
-      return word.charAt(0).toUpperCase() + word.slice(1);
-    })
-    .join('');
 }
 
 /**
@@ -351,20 +272,6 @@ export function formatExamples(problem: Problem): string {
       return lines.join('\n');
     })
     .join('\n\n');
-}
-
-/**
- * Format examples as line comments, for templates that place them in code
- *
- * @param problem - The problem containing examples
- * @param commentMarker - The language's line comment marker, such as `//` or `#`
- * @returns The `formatExamples` output with every line commented
- */
-export function formatExamplesAsComments(problem: Problem, commentMarker: string): string {
-  return formatExamples(problem)
-    .split('\n')
-    .map((line) => (line ? `${commentMarker} ${line}` : commentMarker))
-    .join('\n');
 }
 
 /**
@@ -511,13 +418,11 @@ function buildPlaceholderValues(context: TemplateContext): PlaceholderValues {
 
   return {
     PROBLEM_TITLE: problem.title,
-    PROBLEM_TITLE_LITERAL: stringLiteral(problem.title, config.language),
     PROBLEM_SLUG: problem.slug,
     PROBLEM_ID: problem.id,
     PROBLEM_DIFFICULTY: problem.difficulty,
     PROBLEM_DESCRIPTION: problem.description,
     EXAMPLES: formatExamples(problem),
-    EXAMPLES_AS_COMMENTS: formatExamplesAsComments(problem, LANGUAGES[config.language].lineComment),
     EXAMPLES_LC_INPUT: formatExamplesAsLCInput(problem),
     EXAMPLES_LC_OUTPUT: formatExamplesAsLCOutput(problem),
     CONSTRAINTS: formatConstraints(problem.constraints),
@@ -529,9 +434,7 @@ function buildPlaceholderValues(context: TemplateContext): PlaceholderValues {
     LEETCODE_URL: problem.leetcodeUrl || 'N/A',
     DATE: new Date().toISOString().split('T')[0], // YYYY-MM-DD format
     FUNCTION_NAME: slugToFunctionName(problem.slug),
-    CLASS_NAME: slugToClassName(problem.slug),
     SIGNATURE: resolveSignature(problem, config.language),
-    FILE_EXTENSION: LANGUAGES[config.language].extension,
   };
 }
 
@@ -608,7 +511,7 @@ export function replacePlaceholders(
  * with values from the problem and config.
  *
  * @param context - Template context containing problem and config
- * @param kind - The kind of template to render (solution, test, readme)
+ * @param kind - The kind of template to render (solution, readme)
  * @returns Rendered template content
  *
  * @throws {TemplateError} If template file is not found or rendering fails
@@ -749,39 +652,16 @@ export async function readSharedAsset(
 }
 
 /**
- * Render all scaffolding template files for a problem.
- *
- * Renders only the kinds listed by the language's scaffolding spec. For most
- * languages this is `solution`, `test`, and `readme`; for cpp it is `solution`
- * and `readme` only (the test slot is replaced by the input.txt + leetcode.hpp
- * harness).
+ * Render the solution and readme of a problem.
  *
  * @throws {TemplateError} If any template fails to render
  */
-export async function renderAllTemplates(context: TemplateContext): Promise<{
-  solution: string;
-  test?: string;
-  readme: string;
-}> {
-  const scaffolding = getLanguageScaffolding(context.config.language);
-
-  const renderIfPresent = async (kind: TemplateKind): Promise<string | undefined> => {
-    if (!scaffolding.templates.includes(kind)) return undefined;
-    return await renderTemplate(context, kind);
-  };
-
-  const [solution, test, readme] = await Promise.all([
+export async function renderAllTemplates(
+  context: TemplateContext,
+): Promise<{ solution: string; readme: string }> {
+  const [solution, readme] = await Promise.all([
     renderTemplate(context, 'solution'),
-    renderIfPresent('test'),
     renderTemplate(context, 'readme'),
   ]);
-
-  const result: { solution: string; test?: string; readme: string } = {
-    solution,
-    readme,
-  };
-  if (test !== undefined) {
-    result.test = test;
-  }
-  return result;
+  return { solution, readme };
 }

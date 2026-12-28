@@ -1,12 +1,12 @@
 /**
  * Workspace file generation for problems (PMS-015)
  *
- * Provides functionality to generate solution, test, and README files
+ * Provides functionality to generate solution and README files
  * for problems in the workspace, using the template rendering system.
  *
  * ## Features
  *
- * - Generate all three file types (solution, test, README) for a problem
+ * - Generate the solution, README and language files for a problem
  * - Language-specific file naming and paths
  * - Configurable overwrite policies
  * - Metadata file generation for tracking problem progress
@@ -134,7 +134,7 @@ export interface GenerationResult {
 }
 
 /**
- * Generate all files (solution, test, README, metadata) for a problem
+ * Generate all files (solution, README, language files, metadata) for a problem
  *
  * Creates a directory for the problem and generates all necessary files
  * using the template rendering system. Handles overwrite policies and
@@ -180,16 +180,12 @@ async function buildArtifacts(
   };
   const context: TemplateContext = { problem, config: templateConfig };
   const scaffolding = getLanguageScaffolding(language);
-  const { solution, test, readme } = await renderAllTemplates(context);
+  const { solution, readme } = await renderAllTemplates(context);
 
   const artifacts: Artifact[] = [
     { path: paths.solutionFile, name: 'solution', content: solution },
     { path: paths.readmeFile, name: 'README', content: readme },
   ];
-
-  if (test !== undefined) {
-    artifacts.push({ path: paths.testFile, name: 'test', content: test });
-  }
 
   for (const extraKind of scaffolding.extras) {
     const content = await renderExtraTemplate(context, extraKind);

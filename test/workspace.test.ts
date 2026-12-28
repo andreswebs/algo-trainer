@@ -13,7 +13,6 @@ import {
   getFileExtension,
   getProblemPaths,
   getSolutionFileName,
-  getTestFileName,
   getWorkspacePaths,
   isPathInWorkspace,
   WORKSPACE_RULES,
@@ -133,32 +132,6 @@ test('getFileExtension - throws ValidationError for unsupported language', () =>
 });
 
 // =============================================================================
-// getTestFileName tests
-// =============================================================================
-
-test('getTestFileName - returns correct names for each language', () => {
-  const testCases: Array<[string, string]> = [['cpp', 'solution_test.cpp']];
-
-  for (const [language, expectedName] of testCases) {
-    // Type assertion is intentional to test runtime behavior with valid strings
-    const fileName = getTestFileName(language as SupportedLanguage);
-    deepStrictEqual(
-      fileName,
-      expectedName,
-      `Language ${language} should have test file ${expectedName}`,
-    );
-  }
-});
-
-test('getTestFileName - throws ValidationError for unsupported language', () => {
-  assertThrowsWith(
-    () => getTestFileName('ruby' as SupportedLanguage),
-    ValidationError,
-    'Unsupported language',
-  );
-});
-
-// =============================================================================
 // getSolutionFileName tests
 // =============================================================================
 
@@ -201,7 +174,6 @@ test('getProblemPaths - returns correct structure', () => {
   ok(paths != null);
   deepStrictEqual(paths.dir, '/home/user/workspace/problems/two-sum');
   deepStrictEqual(paths.solutionFile, '/home/user/workspace/problems/two-sum/solution.cpp');
-  deepStrictEqual(paths.testFile, '/home/user/workspace/problems/two-sum/solution_test.cpp');
   deepStrictEqual(paths.readmeFile, '/home/user/workspace/problems/two-sum/README.md');
   deepStrictEqual(paths.metadataFile, '/home/user/workspace/problems/two-sum/.problem.json');
 });
@@ -217,7 +189,6 @@ test('getProblemPaths - works with a different workspace and slug', () => {
   const paths = getProblemPaths(config, slug);
 
   deepStrictEqual(paths.solutionFile, '/workspace/problems/add-two-numbers/solution.cpp');
-  deepStrictEqual(paths.testFile, '/workspace/problems/add-two-numbers/solution_test.cpp');
 });
 
 test('getProblemPaths - throws ValidationError for invalid config', () => {
@@ -333,7 +304,6 @@ test('getArchivedProblemPaths - returns correct structure', () => {
   ok(paths != null);
   deepStrictEqual(paths.dir, '/home/user/workspace/completed/two-sum');
   deepStrictEqual(paths.solutionFile, '/home/user/workspace/completed/two-sum/solution.cpp');
-  deepStrictEqual(paths.testFile, '/home/user/workspace/completed/two-sum/solution_test.cpp');
   deepStrictEqual(paths.readmeFile, '/home/user/workspace/completed/two-sum/README.md');
   deepStrictEqual(paths.metadataFile, '/home/user/workspace/completed/two-sum/.problem.json');
 });
@@ -447,8 +417,6 @@ test('WORKSPACE_RULES - has correct directory names', () => {
 test('WORKSPACE_RULES - has correct file names', () => {
   deepStrictEqual(WORKSPACE_RULES.files.readme, 'README.md');
   deepStrictEqual(WORKSPACE_RULES.files.metadata, '.problem.json');
-  deepStrictEqual(WORKSPACE_RULES.files.solutionBase, 'solution');
-  deepStrictEqual(WORKSPACE_RULES.files.testBase, 'solution_test');
 });
 
 // =============================================================================

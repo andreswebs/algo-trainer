@@ -7,11 +7,11 @@
 /**
  * Template file kind
  */
-export type TemplateKind = 'solution' | 'test' | 'readme';
+export type TemplateKind = 'solution' | 'readme';
 
 /**
  * Extra (non-style) template files that some languages emit alongside the
- * standard solution/test/readme set.
+ * standard solution and readme.
  *
  * Files of this kind are rendered from `<lang>/_shared/<file>.tpl`.
  *
@@ -29,13 +29,9 @@ export type ExtraTemplateKind = 'cmakelists' | 'input' | 'expected';
 export type SharedAssetKind = 'harness';
 
 /**
- * Per-language scaffolding spec. Drives which template kinds a language emits
- * when scaffolding a problem. Defaults to the original behaviour
- * (solution/test/readme) for languages without an explicit override.
+ * Files a language adds to the solution and readme when scaffolding a problem.
  */
 export interface LanguageScaffolding {
-  /** Style-specific templates rendered with placeholder substitution */
-  templates: TemplateKind[];
   /** Extra placeholder-rendered files from `_shared/` */
   extras: ExtraTemplateKind[];
   /** Files copied verbatim from `_shared/` */
@@ -84,14 +80,8 @@ export interface LanguageDefinition {
   extension: string;
   /** Solution file name, including the extension */
   solutionFile: string;
-  /** Test file name, including the extension */
-  testFile: string;
-  /** Files written when scaffolding a problem */
+  /** Files added to the solution and readme */
   scaffolding: LanguageScaffolding;
-  /** Marker that starts a line comment */
-  lineComment: string;
-  /** Quote style of a string literal */
-  stringQuote: 'single' | 'double';
   /** Builds and runs a scaffolded solution */
   run: (options: RunOptions) => Promise<RunResult>;
 }

@@ -10,7 +10,6 @@ import {
   formatCompanies,
   formatConstraints,
   formatExamples,
-  formatExamplesAsComments,
   formatExamplesAsLCInput,
   formatExamplesAsLCOutput,
   formatHints,
@@ -22,7 +21,6 @@ import {
   replacePlaceholders,
   resolveSignature,
   resolveTemplatePath,
-  slugToClassName,
   slugToFunctionName,
   type TemplateContext,
   type TemplateKind,
@@ -89,31 +87,6 @@ test('slugToFunctionName - handles numbers in slug', () => {
   deepStrictEqual(slugToFunctionName('number-1-problem'), 'numberOneProblem');
 });
 
-test('slugToClassName - converts kebab-case to PascalCase', () => {
-  deepStrictEqual(slugToClassName('two-sum'), 'TwoSum');
-  deepStrictEqual(slugToClassName('longest-substring'), 'LongestSubstring');
-  deepStrictEqual(slugToClassName('reverse-linked-list'), 'ReverseLinkedList');
-});
-
-test('slugToClassName - handles single word', () => {
-  deepStrictEqual(slugToClassName('reverse'), 'Reverse');
-  deepStrictEqual(slugToClassName('palindrome'), 'Palindrome');
-});
-
-test('slugToClassName - handles numbers in slug', () => {
-  deepStrictEqual(slugToClassName('3sum'), 'ThreeSum');
-  deepStrictEqual(slugToClassName('4sum-ii'), 'FourSumIi');
-  deepStrictEqual(slugToClassName('number-1-problem'), 'NumberOneProblem');
-});
-
-test('slugToClassName - handles complex edge cases', () => {
-  // Edge cases for class name generation
-  deepStrictEqual(slugToClassName('a'), 'A');
-  deepStrictEqual(slugToClassName('a-b-c-d-e'), 'ABCDE');
-  deepStrictEqual(slugToClassName('123-test'), 'OneTwoThreeTest');
-  deepStrictEqual(slugToClassName('test-123'), 'TestOneTwoThree');
-});
-
 test('formatExamples - formats single example correctly', () => {
   const problem: Problem = {
     ...mockProblem,
@@ -167,22 +140,6 @@ test('formatExamples - handles empty examples array', () => {
 
   const formatted = formatExamples(problem);
   deepStrictEqual(formatted, 'No examples provided.');
-});
-
-test('formatExamplesAsComments - prefixes every example line with the comment marker', () => {
-  deepStrictEqual(
-    formatExamplesAsComments(mockProblem, '//'),
-    [
-      '// Example 1:',
-      '// Input: nums = [2,7,11,15], target = 9',
-      '// Output: [0,1]',
-      '// Explanation: Because nums[0] + nums[1] == 9, we return [0, 1].',
-      '//',
-      '// Example 2:',
-      '// Input: nums = [3,2,4], target = 6',
-      '// Output: [1,2]',
-    ].join('\n'),
-  );
 });
 
 test('formatConstraints - formats constraints as bulleted list', () => {
@@ -514,7 +471,6 @@ test('resolveSignature - treats whitespace-only signature as missing', () => {
 
 test('getLanguageScaffolding - cpp uses harness scaffolding', () => {
   const cpp = getLanguageScaffolding('cpp');
-  deepStrictEqual(cpp.templates, ['solution', 'readme']);
   deepStrictEqual(cpp.extras, ['cmakelists', 'input', 'expected']);
   deepStrictEqual(cpp.sharedAssets, ['harness']);
 });

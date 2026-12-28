@@ -249,26 +249,6 @@ export function getFileExtension(language: SupportedLanguage): string {
 }
 
 /**
- * Get the test file name for a given language
- *
- * Different languages have different conventions for test files.
- * This function returns the conventional test file name for each language.
- *
- * @param language - The programming language
- * @returns The test file name including extension
- * @throws {ValidationError} If the language is not supported
- *
- * @example
- * ```ts
- * getTestFileName('cpp'); // 'solution_test.cpp'
- * ```
- */
-export function getTestFileName(language: SupportedLanguage): string {
-  validateLanguage(language);
-  return LANGUAGES[language].testFile;
-}
-
-/**
  * Get the solution file name for a given language
  *
  * Returns the conventional solution file name for the specified language.
@@ -290,7 +270,7 @@ export function getSolutionFileName(language: SupportedLanguage): string {
 /**
  * Resolve paths for a specific problem in the workspace
  *
- * Returns all file paths for a problem, including solution, test,
+ * Returns all file paths for a problem, including solution,
  * README, and metadata files. All paths are absolute.
  *
  * @param config - Workspace configuration with root directory and language
@@ -303,7 +283,6 @@ export function getSolutionFileName(language: SupportedLanguage): string {
  * const config = { rootDir: '/workspace', language: 'cpp' };
  * const paths = getProblemPaths(config, 'two-sum');
  * console.log(paths.solutionFile); // /workspace/problems/two-sum/solution.cpp
- * console.log(paths.testFile);     // /workspace/problems/two-sum/solution_test.cpp
  * ```
  */
 export function getProblemPaths(config: WorkspacePathConfig, slug: string): ProblemWorkspacePaths {
@@ -381,7 +360,6 @@ function resolveProblemPaths(
   return {
     dir: problemDir,
     solutionFile: join(problemDir, getSolutionFileName(language)),
-    testFile: join(problemDir, getTestFileName(language)),
     readmeFile: join(problemDir, WORKSPACE_RULES.files.readme),
     metadataFile: join(problemDir, WORKSPACE_RULES.files.metadata),
   };

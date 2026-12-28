@@ -124,13 +124,9 @@ async function runCpp(options: RunOptions): Promise<RunResult> {
 export const cpp: LanguageDefinition = {
   extension: '.cpp',
   solutionFile: 'solution.cpp',
-  testFile: 'solution_test.cpp',
   scaffolding: {
-    templates: ['solution', 'readme'],
     extras: ['cmakelists', 'input', 'expected'],
     sharedAssets: ['harness'],
   },
-  lineComment: '//',
-  stringQuote: 'double',
   run: runCpp,
 };

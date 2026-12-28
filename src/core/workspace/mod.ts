@@ -10,7 +10,7 @@
  * It provides:
  * - Workspace initialization and validation
  * - Type-safe path resolution for workspace directories and problem files
- * - Problem file generation (solution, test, README)
+ * - Problem file generation (solution, README)
  * - Archive/complete operations
  * - File watching capabilities
  * - Language-specific file naming conventions
@@ -82,7 +82,7 @@
  * - **validateWorkspace** - Validate workspace structure
  *
  * ### File Generation
- * - **generateProblemFiles** - Generate solution/test/README files
+ * - **generateProblemFiles** - Generate solution, README and language files
  * - **problemExists** - Check if problem already exists
  * - **getProblemMetadata** - Get problem metadata
  *

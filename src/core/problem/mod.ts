@@ -32,7 +32,7 @@
  *
  * ## Template Rendering
  *
- * Templates are used to generate problem files (solution, test, README).
+ * Templates are used to generate problem files (solution, README).
  * The template system is typically consumed through workspace generation APIs.
  *
  * @example Template Usage

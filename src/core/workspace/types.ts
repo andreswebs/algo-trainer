@@ -75,7 +75,6 @@ export interface WorkspacePaths {
  * const problemPaths: ProblemWorkspacePaths = {
  *   dir: '/home/user/workspace/problems/two-sum',
  *   solutionFile: '/home/user/workspace/problems/two-sum/solution.cpp',
- *   testFile: '/home/user/workspace/problems/two-sum/solution_test.cpp',
  *   readmeFile: '/home/user/workspace/problems/two-sum/README.md',
  *   metadataFile: '/home/user/workspace/problems/two-sum/.problem.json',
  * };
@@ -93,12 +92,6 @@ export interface ProblemWorkspacePaths {
    * Path: `<dir>/solution.<ext>`
    */
   readonly solutionFile: string;
-
-  /**
-   * Path to the test file (absolute path)
-   * Path: `<dir>/solution_test.<ext>` (or language specific)
-   */
-  readonly testFile: string;
 
   /**
    * Path to the problem README (absolute path)
@@ -149,7 +142,5 @@ export const WORKSPACE_RULES = {
   files: {
     readme: 'README.md',
     metadata: '.problem.json',
-    solutionBase: 'solution',
-    testBase: 'solution_test', // Default, may vary by language
   },
 } as const;

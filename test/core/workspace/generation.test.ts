@@ -6,7 +6,7 @@
 
 import { test } from 'bun:test';
 import { deepStrictEqual, ok } from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { getFileExtension, getProblemPaths } from '../../../src/core/workspace/files.ts';
@@ -513,7 +513,6 @@ test('generateProblemFiles - uses platform-specific path separators', async () =
     // All paths should be under the workspace root
     deepStrictEqual(paths.dir.startsWith(workspaceRoot), true);
     deepStrictEqual(paths.solutionFile.startsWith(workspaceRoot), true);
-    deepStrictEqual(paths.testFile.startsWith(workspaceRoot), true);
     deepStrictEqual(paths.readmeFile.startsWith(workspaceRoot), true);
 
     // Paths should not contain mixed separators
@@ -549,7 +548,7 @@ test('generateProblemFiles - file extensions match language', async () => {
   }
 });
 
-test('generateProblemFiles - cpp scaffolds harness, CMakeLists, input.txt and skips test file', async () => {
+test('generateProblemFiles - cpp scaffolds exactly the solution, readme, metadata and harness files', async () => {
   const workspaceRoot = await createTempWorkspace();
 
   try {
@@ -570,23 +569,21 @@ test('generateProblemFiles - cpp scaffolds harness, CMakeLists, input.txt and sk
 
     const paths = getProblemPaths({ rootDir: workspaceRoot, language: 'cpp' }, 'two-sum');
 
-    // Standard files for cpp scaffolding
-    deepStrictEqual(await pathExists(paths.solutionFile), true);
-    deepStrictEqual(await pathExists(paths.readmeFile), true);
-    deepStrictEqual(await pathExists(paths.metadataFile), true);
-
-    // The standalone test file is intentionally NOT scaffolded for cpp
-    deepStrictEqual(await pathExists(paths.testFile), false);
+    deepStrictEqual((await readdir(paths.dir)).sort(), [
+      '.problem.json',
+      'CMakeLists.txt',
+      'README.md',
+      'expected.txt',
+      'input.txt',
+      'leetcode.hpp',
+      'solution.cpp',
+    ]);
 
     // Per-problem build + run kit
     const cmakelistsPath = join(paths.dir, 'CMakeLists.txt');
     const inputPath = join(paths.dir, 'input.txt');
     const expectedPath = join(paths.dir, 'expected.txt');
     const harnessPath = join(paths.dir, 'leetcode.hpp');
-    deepStrictEqual(await pathExists(cmakelistsPath), true);
-    deepStrictEqual(await pathExists(inputPath), true);
-    deepStrictEqual(await pathExists(expectedPath), true);
-    deepStrictEqual(await pathExists(harnessPath), true);
 
     // Solution uses the curated signature, the LC_LOCAL guards, and the
     // harness dispatch.
