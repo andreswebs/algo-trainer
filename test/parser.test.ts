@@ -228,3 +228,24 @@ test('parseProblemFromFile - accepts matching filename-slug', async () => {
     await rm(tempDir, { recursive: true, force: true });
   }
 });
+
+test('parseProblemFromJson - keeps harness, outputOrder and a list of signatures', () => {
+  const fields = {
+    signatures: { cpp: ['Stack()', 'int top()'] },
+    harness: 'graph',
+    outputOrder: 'any',
+  };
+  const problem = parseProblemFromJson(
+    JSON.stringify({
+      id: '1',
+      slug: 'test',
+      title: 'Test',
+      difficulty: 'easy',
+      description: 'Desc',
+      examples: [{ input: { a: 1 }, output: 1 }],
+      ...fields,
+    }),
+  );
+  const { signatures, harness, outputOrder } = problem;
+  deepStrictEqual({ signatures, harness, outputOrder }, fields);
+});

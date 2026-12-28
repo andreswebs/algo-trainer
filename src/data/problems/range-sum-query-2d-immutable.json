@@ -1,0 +1,49 @@
+{
+  "id": "304",
+  "slug": "range-sum-query-2d-immutable",
+  "title": "Range Sum Query 2D - Immutable",
+  "difficulty": "medium",
+  "description": "Design a class that answers questions about the sum of a rectangle in a matrix that never changes.\n\nImplement `NumMatrix`:\n\n- `NumMatrix(matrix)` creates the object with the integer matrix `matrix`.\n- `sumRegion(row1, col1, row2, col2)` returns the sum of the elements in the rectangle with the upper left corner `(row1, col1)` and the lower right corner `(row2, col2)`, both **inclusive**.\n\n`sumRegion` must take O(1) time.",
+  "examples": [
+    {
+      "input": {
+        "operations": ["NumMatrix", "sumRegion", "sumRegion", "sumRegion"],
+        "arguments": [
+          [[[3, 0, 1, 4, 2], [5, 6, 3, 2, 1], [1, 2, 0, 1, 5], [4, 1, 0, 1, 7], [1, 0, 3, 0, 5]]],
+          [2, 1, 4, 3],
+          [1, 1, 2, 2],
+          [1, 2, 2, 4]
+        ]
+      },
+      "output": [null, 8, 11, 12]
+    }
+  ],
+  "constraints": [
+    "m == matrix.length",
+    "n == matrix[i].length",
+    "1 <= m, n <= 200",
+    "-10^4 <= matrix[i][j] <= 10^4",
+    "0 <= row1 <= row2 < m",
+    "0 <= col1 <= col2 < n",
+    "At most 10^4 calls will be made to sumRegion."
+  ],
+  "hints": [
+    "Think of the one-dimensional version with prefix sums. What is a prefix in two dimensions?",
+    "Let `prefix[i][j]` be the sum of the rectangle from the top left corner that covers the first `i` rows and `j` columns.",
+    "Take the large rectangle, subtract the parts above and to the left, and add back the corner that you subtracted twice."
+  ],
+  "tags": ["array", "matrix", "prefix-sum", "design"],
+  "leetcodeUrl": "https://leetcode.com/problems/range-sum-query-2d-immutable/",
+  "signatures": {
+    "cpp": [
+      "NumMatrix(vector<vector<int>>& matrix)",
+      "int sumRegion(int row1, int col1, int row2, int col2)"
+    ]
+  },
+  "createdAt": "2026-12-28T00:00:00.000Z",
+  "updatedAt": "2026-12-28T00:00:00.000Z",
+  "metadata": {
+    "source": "leetcode",
+    "sourceId": "304"
+  }
+}

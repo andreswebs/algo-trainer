@@ -7,7 +7,13 @@
  * @module core/problem/types
  */
 
-import type { Difficulty, Example, ProblemSignatures } from '../../types/global.ts';
+import type {
+  Difficulty,
+  Example,
+  HarnessKind,
+  OutputOrder,
+  ProblemSignatures,
+} from '../../types/global.ts';
 
 // ============================================================================
 // Problem Parsing Types (PMS-003)
@@ -41,6 +47,8 @@ export interface RawProblemJson {
   companies?: string[];
   leetcodeUrl?: string;
   signatures?: ProblemSignatures;
+  harness?: HarnessKind;
+  outputOrder?: OutputOrder;
   createdAt?: string;
   updatedAt?: string;
   metadata?: RawProblemMetadata;

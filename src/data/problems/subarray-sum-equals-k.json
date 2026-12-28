@@ -1,0 +1,42 @@
+{
+  "id": "560",
+  "slug": "subarray-sum-equals-k",
+  "title": "Subarray Sum Equals K",
+  "difficulty": "medium",
+  "description": "Given an integer array `nums` and an integer `k`, return how many contiguous, non-empty subarrays have a sum of exactly `k`.\n\nThe numbers can be negative.",
+  "examples": [
+    {
+      "input": {
+        "nums": [1, 1, 1],
+        "k": 2
+      },
+      "output": 2,
+      "explanation": "The first two and the last two elements."
+    },
+    {
+      "input": {
+        "nums": [1, 2, 3],
+        "k": 3
+      },
+      "output": 2,
+      "explanation": "[1,2] and [3]."
+    }
+  ],
+  "constraints": ["1 <= nums.length <= 2 * 10^4", "-1000 <= nums[i] <= 1000", "-10^7 <= k <= 10^7"],
+  "hints": [
+    "The sum of a subarray is the difference of two prefix sums.",
+    "For each position, you need to know how many earlier prefix sums equal the current sum minus `k`.",
+    "Count the prefix sums in a hash map while you walk the array. Start with the sum 0 counted once, for subarrays that begin at index 0."
+  ],
+  "tags": ["array", "hash-table", "prefix-sum"],
+  "leetcodeUrl": "https://leetcode.com/problems/subarray-sum-equals-k/",
+  "signatures": {
+    "cpp": "int subarraySum(vector<int>& nums, int k)"
+  },
+  "createdAt": "2026-12-28T00:00:00.000Z",
+  "updatedAt": "2026-12-28T00:00:00.000Z",
+  "metadata": {
+    "source": "leetcode",
+    "sourceId": "560"
+  }
+}

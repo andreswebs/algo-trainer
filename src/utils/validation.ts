@@ -7,7 +7,12 @@
  * @module utils/validation
  */
 
-import { type Difficulty, SUPPORTED_LANGUAGES } from '../types/global.ts';
+import {
+  type Difficulty,
+  HARNESS_KINDS,
+  OUTPUT_ORDERS,
+  SUPPORTED_LANGUAGES,
+} from '../types/global.ts';
 import { ValidationError } from './errors.ts';
 
 /**
@@ -412,7 +417,8 @@ function validateProblemMetadata(value: unknown): ValidationResult {
 /**
  * Validate per-language signatures map.
  *
- * Each key must be a SupportedLanguage; each value must be a non-empty string.
+ * Each key must be a SupportedLanguage; each value must be a non-empty string, or a non-empty
+ * list of them.
  */
 function validateProblemSignatures(value: unknown): ValidationResult {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -428,10 +434,14 @@ function validateProblemSignatures(value: unknown): ValidationResult {
       errors.push(`signatures: unknown language '${lang}'`);
       continue;
     }
-    const sigResult = validateString(sig, `signatures.${lang}`, {
-      allowEmpty: false,
-    });
-    if (!sigResult.valid) errors.push(...sigResult.errors);
+    const field = `signatures.${lang}`;
+    if (Array.isArray(sig) && sig.length === 0) {
+      errors.push(`${field} must have at least 1 item`);
+    }
+    for (const declaration of Array.isArray(sig) ? sig : [sig]) {
+      const sigResult = validateString(declaration, field, { allowEmpty: false });
+      if (!sigResult.valid) errors.push(...sigResult.errors);
+    }
   }
 
   return createValidationResult(errors.length === 0, errors);
@@ -512,6 +522,16 @@ function validateProblemArrayFields(problem: Record<string, unknown>): string[] 
 function validateProblemOptional(problem: Record<string, unknown>): string[] {
   const errors: string[] = [];
 
+  for (const [field, allowed] of [
+    ['harness', HARNESS_KINDS],
+    ['outputOrder', OUTPUT_ORDERS],
+  ] as const) {
+    const value = problem[field];
+    if (value !== undefined && !(allowed as readonly unknown[]).includes(value)) {
+      errors.push(`${field} must be one of: ${allowed.join(', ')}`);
+    }
+  }
+
   if ('leetcodeUrl' in problem && problem.leetcodeUrl !== undefined) {
     const result = validateUrl(problem.leetcodeUrl, 'leetcodeUrl');
     if (!result.valid) errors.push(...result.errors);
@@ -535,7 +555,8 @@ function validateProblemOptional(problem: Record<string, unknown>): string[] {
  *
  * Validates all required and optional fields according to PMS-001 specification:
  * - Required: id, slug, title, difficulty, description, examples
- * - Optional: constraints, hints, tags, companies, leetcodeUrl, metadata
+ * - Optional: constraints, hints, tags, companies, leetcodeUrl, signatures, harness, outputOrder,
+ *   metadata
  */
 export function validateProblem(value: unknown): ValidationResult {
   if (!value || typeof value !== 'object') {

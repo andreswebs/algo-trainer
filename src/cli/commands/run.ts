@@ -9,15 +9,16 @@
  */
 
 import { readFile, realpath } from 'node:fs/promises';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import type { Args } from '@std/cli/parse-args';
 import { configManager } from '../../config/manager.ts';
 import type { RunResult } from '../../core/languages/types.ts';
 import { readFolderLanguage, unsupportedFolderError } from '../../core/mod.ts';
-import { diffStrings, runSolution } from '../../core/runner.ts';
+import { diffStrings, outputMatches, runSolution } from '../../core/runner.ts';
 import {
   type CommandResult,
   isSupportedLanguage,
+  type OutputOrder,
   SUPPORTED_LANGUAGES,
   type SupportedLanguage,
 } from '../../types/global.ts';
@@ -25,7 +26,7 @@ import { pathExists } from '../../utils/fs.ts';
 import { logger, outputData } from '../../utils/output.ts';
 import { ExitCode, getExitCodeForError } from '../exit-codes.ts';
 import { showCommandHelp } from './help.ts';
-import { requireWorkspace } from './shared.ts';
+import { requireProblemManager, requireWorkspace } from './shared.ts';
 
 function showHelp(): void {
   showCommandHelp({
@@ -182,10 +183,16 @@ function reportRunFailure(result: RunResult): CommandResult {
   return { success: false, exitCode: ExitCode.GENERAL_ERROR };
 }
 
+async function readOutputOrder(problemDir: string): Promise<OutputOrder> {
+  const manager = await requireProblemManager();
+  return manager.getBySlug(basename(problemDir))?.outputOrder ?? 'exact';
+}
+
 async function checkDiff(
   stdout: string,
   expectedFile: string,
   durationMs: number,
+  problemDir: string,
 ): Promise<CommandResult> {
   if (!(await pathExists(expectedFile))) {
     logger.info(
@@ -201,7 +208,14 @@ async function checkDiff(
     return { success: true, exitCode: ExitCode.SUCCESS };
   }
 
+  const order = await readOutputOrder(problemDir);
+  if (outputMatches(expected, stdout, order)) {
+    logger.info(`PASS — output matches expected.txt in a different order (${durationMs}ms)`);
+    return { success: true, exitCode: ExitCode.SUCCESS };
+  }
+
   logger.error('FAIL — output does not match expected.txt');
+  if (order !== 'exact') logger.info('This problem accepts the results in any order.');
   logger.log('--- diff (- expected, + actual) ---');
   logger.log(diffStrings(expected, stdout));
   return { success: false, exitCode: ExitCode.GENERAL_ERROR };
@@ -271,7 +285,7 @@ export async function runCommand(args: Args): Promise<CommandResult> {
     }
 
     const expectedFile = resolveFilePath(opts.expectedPath, join(problemDir, 'expected.txt'), cwd);
-    return await checkDiff(result.stdout, expectedFile, result.durationMs);
+    return await checkDiff(result.stdout, expectedFile, result.durationMs, problemDir);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     logger.error(`Run failed: ${message}`);

@@ -177,12 +177,22 @@ export async function newCommand(args: Args): Promise<CommandResult> {
 }
 ```
 
+### New Problem
+
+Add `src/data/problems/<slug>.json` and run `bun run generate-problems`. Beyond the basic fields:
+
+- `signatures`: the method as LeetCode declares it. For a problem that asks for a whole class, a list with the constructor first; its examples have `operations` (names, constructor first) and `arguments` (one list per operation), and an output with `null` for each call that returns nothing.
+- `harness`: needed when a problem takes a list with a cycle, takes a graph, or edits an array in place and returns its length. See `HARNESS_KINDS` in `src/types/global.ts`.
+- `outputOrder`: set it to `any` or `any-nested` when LeetCode accepts any order. See `OUTPUT_ORDERS` in `src/types/global.ts`.
+
+`src/data/templates/cpp/_shared/leetcode.hpp` is a copy of the header in the separate `leetcode-cpp-harness` project. Change it there first.
+
 ### New Practice Language
 
 "Language" here means a language that users solve problems in. The project itself stays in TypeScript.
 
 1. Add the name to `SUPPORTED_LANGUAGES` in `src/types/global.ts`. The type checker then requires a definition.
-2. Add a `LanguageDefinition` in `src/core/languages/` and register it in `src/core/languages/mod.ts`. It needs a runner that builds the solution, feeds it `input.txt` and returns its output, which `run` compares with `expected.txt`.
+2. Add a `LanguageDefinition` in `src/core/languages/` and register it in `src/core/languages/mod.ts`. It needs `solutionPlaceholders` for its solution templates, and a runner that builds the solution, feeds it `input.txt` and returns its output, which `run` compares with `expected.txt`.
 3. Add `solution.tpl` and `readme.tpl` in `src/data/templates/<language>/` for each style (`minimal`, `documented`, `comprehensive`), and the files listed in `extraFiles` and `sharedFiles` in `src/data/templates/<language>/_shared/`. `extraFiles` must produce `input.txt` and `expected.txt`.
 4. Add a signature for the language, with the method name that LeetCode uses, to each file in `src/data/problems/` and run `bun run generate-problems`.
 5. Add the name to the language lists in the three files under `completions/`.

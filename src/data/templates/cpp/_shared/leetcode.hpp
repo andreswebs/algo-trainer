@@ -14,6 +14,11 @@
 #include <cstddef>
 #include <exception>
 #include <fstream>
+#include <functional>
+#include <memory>
+#include <optional>
+#include <unordered_map>
+#include <unordered_set>
 
 // Not used below. LeetCode provides these without an include, so solutions rely on them.
 #include <array>
@@ -23,21 +28,26 @@
 #include <cmath>
 #include <cstring>
 #include <deque>
-#include <functional>
 #include <iomanip>
 #include <list>
 #include <map>
 #include <numeric>
-#include <optional>
 #include <random>
 #include <set>
 #include <sstream>
 #include <stack>
-#include <unordered_map>
-#include <unordered_set>
 
 using namespace std;
 
+// Nodes built from the input are never freed, and LeetCode does not check solutions for leaks.
+// Without this, LeakSanitizer makes every list or tree problem fail on Linux.
+extern "C" __attribute__((weak, used)) const char *__asan_default_options()
+{
+    return "detect_leaks=0";
+}
+
+// As on LeetCode, a node does not own the nodes it points to. An owning destructor would break
+// correct solutions that delete one node or keep a dummy head on the stack.
 struct TreeNode
 {
     int val;
@@ -47,24 +57,6 @@ struct TreeNode
     TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
     TreeNode(int x, TreeNode *left, TreeNode *right)
         : val(x), left(left), right(right) {}
-    // Iterative teardown: a recursive `delete left; delete right;` overflows
-    // the stack on degenerate trees (e.g. a 5*10^4 right-leaning chain). We
-    // detach children before pushing them onto the worklist so the dtor of
-    // each popped node finds null children and does no further recursion.
-    ~TreeNode()
-    {
-        vector<TreeNode *> work;
-        if (left) { work.push_back(left); left = nullptr; }
-        if (right) { work.push_back(right); right = nullptr; }
-        while (!work.empty())
-        {
-            TreeNode *n = work.back();
-            work.pop_back();
-            if (n->left) { work.push_back(n->left); n->left = nullptr; }
-            if (n->right) { work.push_back(n->right); n->right = nullptr; }
-            delete n;
-        }
-    }
 };
 struct ListNode
 {
@@ -73,22 +65,44 @@ struct ListNode
     ListNode() : val(0), next(nullptr) {}
     ListNode(int x) : val(x), next(nullptr) {}
     ListNode(int x, ListNode *next) : val(x), next(next) {}
-    // Iterative teardown: a recursive `delete next` overflows the stack on
-    // long chains. Detach each successor before deleting so the dtor body of
-    // each freed node sees a null `next` and exits without recursing.
-    ~ListNode()
-    {
-        ListNode *cur = next;
-        next = nullptr;
-        while (cur)
-        {
-            ListNode *nxt = cur->next;
-            cur->next = nullptr;
-            delete cur;
-            cur = nxt;
-        }
-    }
 };
+
+// Harness types live in a namespace so that solutions can declare their own `Node` and the like.
+namespace lc
+{
+// A list whose last node links back to the node at a given index, or to nothing for -1.
+// Input: `[3,2,0,-4] 1`.
+struct CyclicList
+{
+    ListNode *head = nullptr;
+    operator ListNode *() const { return head; }
+};
+
+// LeetCode calls this type `Node`: write `using Node = lc::GraphNode;` before the solution.
+// Input and output: `[[2],[1]]`, where the first list holds the neighbors of node 1.
+struct GraphNode
+{
+    int val;
+    vector<GraphNode *> neighbors;
+    GraphNode() : val(0) {}
+    GraphNode(int x) : val(x) {}
+    GraphNode(int x, vector<GraphNode *> neighbors) : val(x), neighbors(std::move(neighbors)) {}
+};
+
+inline vector<GraphNode *> reachable(GraphNode *start)
+{
+    vector<GraphNode *> nodes;
+    if (!start)
+        return nodes;
+    unordered_set<GraphNode *> seen{start};
+    nodes.push_back(start);
+    for (size_t i = 0; i < nodes.size(); i++)
+        for (GraphNode *neighbor : vector<GraphNode *>(nodes[i]->neighbors))
+            if (neighbor && seen.insert(neighbor).second)
+                nodes.push_back(neighbor);
+    return nodes;
+}
+} // namespace lc
 
 template <typename T>
 concept has_to_string = requires(T t) {
@@ -159,15 +173,37 @@ void print_impl(ostream &os, const T &val, bool write_newline)
     else if constexpr (same_as<T, ListNode *>)
     {
         auto cur = val;
+        unordered_set<const ListNode *> seen;
         os << '[';
         while (cur)
         {
             if (cur != val)
                 os << ',';
+            if (!seen.insert(cur).second)
+            {
+                os << "...";
+                break;
+            }
             os << cur->val;
             cur = cur->next;
         }
         os << ']';
+    }
+    else if constexpr (same_as<T, lc::CyclicList>)
+        print_impl(os, val.head, false);
+    else if constexpr (same_as<T, lc::GraphNode *>)
+    {
+        auto nodes = lc::reachable(val);
+        ranges::stable_sort(nodes, {}, &lc::GraphNode::val);
+        vector<vector<int>> neighbors;
+        for (auto node : nodes)
+        {
+            neighbors.emplace_back();
+            for (auto neighbor : node->neighbors)
+                if (neighbor)
+                    neighbors.back().push_back(neighbor->val);
+        }
+        print_impl(os, neighbors, false);
     }
     else if constexpr (ranges::range<T>)
     {
@@ -385,6 +421,39 @@ T parse(istream &is)
         dummy->next = nullptr;
         delete dummy;
     }
+    else if constexpr (same_as<T, lc::CyclicList>)
+    {
+        ans.head = parse<ListNode *>(is);
+        int position = parse<int>(is);
+        ListNode *target = nullptr;
+        ListNode *last = nullptr;
+        int index = 0;
+        for (auto cur = ans.head; cur; cur = cur->next, index++)
+        {
+            if (index == position)
+                target = cur;
+            last = cur;
+        }
+        if (position != -1 && !target)
+            throw runtime_error("Cycle position out of range: " + to_string(position));
+        if (last)
+            last->next = target;
+    }
+    else if constexpr (same_as<T, lc::GraphNode *>)
+    {
+        auto neighbors = parse<vector<vector<int>>>(is);
+        vector<lc::GraphNode *> nodes;
+        for (size_t i = 0; i < neighbors.size(); i++)
+            nodes.push_back(new lc::GraphNode(static_cast<int>(i) + 1));
+        for (size_t i = 0; i < neighbors.size(); i++)
+            for (int val : neighbors[i])
+            {
+                if (val < 1 || val > static_cast<int>(nodes.size()))
+                    throw runtime_error("Neighbor out of range: " + to_string(val));
+                nodes[i]->neighbors.push_back(nodes[val - 1]);
+            }
+        ans = nodes.empty() ? nullptr : nodes[0];
+    }
     else if constexpr (ranges::range<T>)
     {
         if (!(is >> ch) || ch != '[')
@@ -430,8 +499,12 @@ T parse(istream &is)
     return ans;
 }
 
-template <typename Solution, typename R, typename... Ts>
-void run(R (Solution::*fn)(Ts...), int argc = 0, char **argv = nullptr)
+namespace lc
+{
+// Parses and executes test cases until the input ends. A case is parsed completely before it runs,
+// so that an input error is not confused with an exception thrown by the solution.
+template <typename Parse, typename Execute>
+void for_each_case(int argc, char **argv, Parse parse_case, Execute execute)
 {
     ifstream file_stream;
     if (argc > 1)
@@ -445,6 +518,176 @@ void run(R (Solution::*fn)(Ts...), int argc = 0, char **argv = nullptr)
     }
     istream &is = file_stream.is_open() ? file_stream : cin;
 
+    int test_num = 0;
+    while (is >> ws && !is.eof())
+    {
+        test_num++;
+        optional<decltype(parse_case(is))> test_case;
+        try
+        {
+            test_case.emplace(parse_case(is));
+        }
+        catch (const exception &e)
+        {
+            cerr << "Error (test " << test_num << "): " << e.what() << endl;
+            return;
+        }
+        if (test_num > 1)
+            cout << "---\n";
+        execute(*test_case);
+    }
+}
+
+template <typename... Inputs>
+tuple<Inputs...> parse_inputs(istream &is)
+{
+    // Braced initialization evaluates left to right, unlike function arguments.
+    return tuple<Inputs...>{parse<Inputs>(is)...};
+}
+
+inline void expect(istream &is, char expected)
+{
+    char ch;
+    if (!(is >> ws >> ch) || ch != expected)
+        throw runtime_error(string("Expected '") + expected + "'");
+}
+
+// Parses `[a,b]` into values of different types.
+template <typename... Args>
+tuple<decay_t<Args>...> parse_arguments(istream &is)
+{
+    tuple<decay_t<Args>...> args;
+    expect(is, '[');
+    [&]<size_t... Idx>(index_sequence<Idx...>)
+    {
+        (((Idx > 0 ? expect(is, ',') : void()),
+          get<Idx>(args) = parse<decay_t<Args>>(is)),
+         ...);
+    }(index_sequence_for<Args...>{});
+    expect(is, ']');
+    return args;
+}
+
+template <typename Solution, typename R, typename... Ts, typename... Inputs>
+void run_inputs(R (Solution::*fn)(Ts...), tuple<Inputs...> &inputs)
+{
+    Solution solution;
+    auto call = [&](auto &...args) -> R { return (solution.*fn)(args...); };
+
+    if constexpr (same_as<R, void>)
+    {
+        apply(call, inputs);
+        [&]<size_t... Idx>(index_sequence<Idx...>)
+        {
+            ((cout << (sizeof...(Inputs) > 1 ? "#" + to_string(Idx + 1) + ": " : ""),
+              print_impl(cout, get<Idx>(inputs), true)),
+             ...);
+        }(index_sequence_for<Inputs...>{});
+    }
+    else if constexpr (same_as<R, GraphNode *>)
+    {
+        // Printing alone cannot tell a copy of a graph from the graph itself.
+        unordered_set<GraphNode *> originals;
+        auto collect = [&](auto &input)
+        {
+            if constexpr (same_as<decay_t<decltype(input)>, GraphNode *>)
+                for (GraphNode *node : reachable(input))
+                    originals.insert(node);
+        };
+        apply([&](auto &...input) { (collect(input), ...); }, inputs);
+        auto result = apply(call, inputs);
+        if (ranges::any_of(reachable(result), [&](auto node) { return originals.contains(node); }))
+            cout << "\"the returned graph shares nodes with the input\"\n";
+        else
+            print_impl(cout, result, true);
+    }
+    else
+    {
+        auto result = apply(call, inputs);
+        print_impl(cout, result, true);
+    }
+}
+
+// Describes a class that LeetCode tests through a list of calls. `Signature` has the form of the
+// constructor, for example `MinStack()` or `NumArray(vector<int> &)`.
+template <typename Signature>
+class Design;
+
+template <typename Class, typename... CtorArgs>
+class Design<Class(CtorArgs...)>
+{
+public:
+    struct TestCase
+    {
+        tuple<decay_t<CtorArgs>...> ctor_args;
+        vector<function<void(Class &)>> calls;
+    };
+
+    template <typename R, typename... Args>
+    Design &method(const string &name, R (Class::*fn)(Args...))
+    {
+        methods[name] = [fn](istream &is) -> function<void(Class &)>
+        {
+            return [fn, args = parse_arguments<Args...>(is)](Class &object) mutable
+            {
+                auto call = [&](auto &...arg) -> R { return (object.*fn)(arg...); };
+                if constexpr (same_as<R, void>)
+                {
+                    apply(call, args);
+                    cout << "null";
+                }
+                else
+                {
+                    auto result = apply(call, args);
+                    print_impl(cout, result, false);
+                }
+            };
+        };
+        return *this;
+    }
+
+    TestCase parse_case(istream &is) const
+    {
+        auto names = parse<vector<string>>(is);
+        if (names.empty())
+            throw runtime_error("Expected the constructor as the first call");
+        expect(is, '[');
+        TestCase test_case{parse_arguments<CtorArgs...>(is), {}};
+        for (size_t i = 1; i < names.size(); i++)
+        {
+            auto found = methods.find(names[i]);
+            if (found == methods.end())
+                throw runtime_error("Unknown method: " + names[i]);
+            expect(is, ',');
+            test_case.calls.push_back(found->second(is));
+        }
+        expect(is, ']');
+        return test_case;
+    }
+
+    void execute(TestCase &test_case) const
+    {
+        auto object = apply([](auto &...args) { return make_unique<Class>(args...); },
+                            test_case.ctor_args);
+        cout << "[null";
+        for (auto &call : test_case.calls)
+        {
+            cout << ',';
+            call(*object);
+        }
+        cout << "]\n";
+    }
+
+private:
+    unordered_map<string, function<function<void(Class &)>(istream &)>> methods;
+};
+} // namespace lc
+
+// Calls the solution for every test case and prints what it returns, or its arguments if it
+// returns nothing.
+template <typename Solution, typename R, typename... Ts>
+void run(R (Solution::*fn)(Ts...), int argc = 0, char **argv = nullptr)
+{
     if constexpr (sizeof...(Ts) == 0)
     {
         Solution s;
@@ -454,46 +697,45 @@ void run(R (Solution::*fn)(Ts...), int argc = 0, char **argv = nullptr)
             print_impl(cout, (s.*fn)(), true);
     }
     else
-    {
-        int test_num = 0;
-        while (is >> ws && !is.eof())
+        lc::for_each_case(argc, argv, lc::parse_inputs<decay_t<Ts>...>,
+                          [&](auto &inputs) { lc::run_inputs(fn, inputs); });
+}
+
+// Like `run`, for inputs that the parameter types do not describe. Each input type must convert to
+// the parameter: `run_as<lc::CyclicList>(&Solution::hasCycle)`.
+template <typename... Inputs, typename Solution, typename R, typename... Ts>
+void run_as(R (Solution::*fn)(Ts...), int argc = 0, char **argv = nullptr)
+{
+    static_assert(sizeof...(Inputs) == sizeof...(Ts), "run_as needs one input type per parameter");
+    lc::for_each_case(argc, argv, lc::parse_inputs<Inputs...>,
+                      [&](auto &inputs) { lc::run_inputs(fn, inputs); });
+}
+
+// For methods that edit their first argument and return its new length: prints the elements up to
+// that length, because LeetCode ignores the rest.
+template <typename Solution, typename T, typename... Ts>
+void run_in_place(int (Solution::*fn)(vector<T> &, Ts...), int argc = 0, char **argv = nullptr)
+{
+    lc::for_each_case(
+        argc, argv, lc::parse_inputs<vector<T>, decay_t<Ts>...>,
+        [&](auto &inputs)
         {
-            test_num++;
-            tuple<Solution, decay_t<Ts>...> args;
-            get<0>(args) = Solution{};
-            try
-            {
-                [&]<size_t... Idx>(index_sequence<Idx...>)
-                {
-                    ([&]()
-                     { get<Idx + 1>(args) = (is >> ws, parse<decay_t<Ts>>(is)); }(),
-                     ...);
-                }(index_sequence_for<Ts...>{});
-            }
-            catch (const exception &e)
-            {
-                cerr << "Error (test " << test_num << "): " << e.what() << endl;
-                return;
-            }
-
-            if (test_num > 1)
-                cout << "---\n";
-
-            if constexpr (same_as<R, void>)
-            {
-                apply(fn, args);
-                []<size_t... Idx>(auto &&args, index_sequence<Idx...>)
-                {
-                    ((cout << (sizeof...(Ts) > 1 ? "#" + to_string(Idx + 1) + ": " : ""),
-                      print_impl(cout, get<Idx + 1>(args), true)),
-                     ...);
-                }(args, index_sequence_for<Ts...>{});
-            }
+            Solution solution;
+            int length = apply([&](auto &...args) { return (solution.*fn)(args...); }, inputs);
+            vector<T> &values = get<0>(inputs);
+            if (length < 0 || length > static_cast<int>(values.size()))
+                cout << "\"returned length out of range: " << length << "\"\n";
             else
-            {
-                auto res = apply(fn, args);
-                print_impl(cout, res, true);
-            }
-        }
-    }
+                print_impl(cout, vector<T>(values.begin(), values.begin() + length), true);
+        });
+}
+
+// For classes that LeetCode tests through a list of calls. Input:
+// `["NumArray","sumRange"] [[[1,2,3]],[0,2]]`. Output: `[null,6]`.
+template <typename Signature>
+void run_design(const lc::Design<Signature> &design, int argc = 0, char **argv = nullptr)
+{
+    lc::for_each_case(
+        argc, argv, [&](istream &is) { return design.parse_case(is); },
+        [&](auto &test_case) { design.execute(test_case); });
 }

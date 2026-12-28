@@ -1,0 +1,53 @@
+{
+  "id": "79",
+  "slug": "word-search",
+  "title": "Word Search",
+  "difficulty": "medium",
+  "description": "Given an `m x n` grid of characters `board` and a string `word`, return `true` if `word` can be found in the grid.\n\nThe word must be made of the letters of neighboring cells, horizontally or vertically. The same cell cannot be used more than once.\n\n**Follow-up:** Can you stop hopeless searches early to make it faster on larger boards?",
+  "examples": [
+    {
+      "input": {
+        "board": [["A", "B", "C", "E"], ["S", "F", "C", "S"], ["A", "D", "E", "E"]],
+        "word": "ABCCED"
+      },
+      "output": true
+    },
+    {
+      "input": {
+        "board": [["A", "B", "C", "E"], ["S", "F", "C", "S"], ["A", "D", "E", "E"]],
+        "word": "SEE"
+      },
+      "output": true
+    },
+    {
+      "input": {
+        "board": [["A", "B", "C", "E"], ["S", "F", "C", "S"], ["A", "D", "E", "E"]],
+        "word": "ABCB"
+      },
+      "output": false
+    }
+  ],
+  "constraints": [
+    "m == board.length",
+    "n == board[i].length",
+    "1 <= m, n <= 6",
+    "1 <= word.length <= 15",
+    "board and word consists of only lowercase and uppercase English letters."
+  ],
+  "hints": [
+    "Any cell with the first letter can be the start. From there, try to continue in the four directions.",
+    "Use depth-first search with the position in the word, and make sure that you do not visit a cell twice.",
+    "Mark the cell in the board itself while you search from it, and restore it afterwards. Stop as soon as a letter does not match."
+  ],
+  "tags": ["array", "string", "backtracking", "depth-first-search", "matrix"],
+  "leetcodeUrl": "https://leetcode.com/problems/word-search/",
+  "signatures": {
+    "cpp": "bool exist(vector<vector<char>>& board, string word)"
+  },
+  "createdAt": "2026-12-28T00:00:00.000Z",
+  "updatedAt": "2026-12-28T00:00:00.000Z",
+  "metadata": {
+    "source": "leetcode",
+    "sourceId": "79"
+  }
+}

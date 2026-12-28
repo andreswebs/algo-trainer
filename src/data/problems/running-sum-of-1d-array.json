@@ -1,0 +1,45 @@
+{
+  "id": "1480",
+  "slug": "running-sum-of-1d-array",
+  "title": "Running Sum of 1d Array",
+  "difficulty": "easy",
+  "description": "The running sum of an array `nums` is the array where the element at index `i` is the sum of `nums[0]` to `nums[i]`.\n\nReturn the running sum of `nums`.",
+  "examples": [
+    {
+      "input": {
+        "nums": [1, 2, 3, 4]
+      },
+      "output": [1, 3, 6, 10],
+      "explanation": "The sums are 1, 1+2, 1+2+3 and 1+2+3+4."
+    },
+    {
+      "input": {
+        "nums": [1, 1, 1, 1, 1]
+      },
+      "output": [1, 2, 3, 4, 5]
+    },
+    {
+      "input": {
+        "nums": [3, 1, 2, 10, 1]
+      },
+      "output": [3, 4, 6, 16, 17]
+    }
+  ],
+  "constraints": ["1 <= nums.length <= 1000", "-10^6 <= nums[i] <= 10^6"],
+  "hints": [
+    "How does each result relate to the one before it?",
+    "Go through the array once and keep the sum so far.",
+    "`result[i] = result[i - 1] + nums[i]`. You can also write the sums into `nums` itself."
+  ],
+  "tags": ["array", "prefix-sum"],
+  "leetcodeUrl": "https://leetcode.com/problems/running-sum-of-1d-array/",
+  "signatures": {
+    "cpp": "vector<int> runningSum(vector<int>& nums)"
+  },
+  "createdAt": "2026-12-28T00:00:00.000Z",
+  "updatedAt": "2026-12-28T00:00:00.000Z",
+  "metadata": {
+    "source": "leetcode",
+    "sourceId": "1480"
+  }
+}

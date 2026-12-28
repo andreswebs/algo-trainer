@@ -1,0 +1,52 @@
+{
+  "id": "19",
+  "slug": "remove-nth-node-from-end-of-list",
+  "title": "Remove Nth Node From End of List",
+  "difficulty": "medium",
+  "description": "Given `head`, the first node of a linked list, remove the `n`-th node counted from the **end** of the list and return the first node of the result.\n\n**Follow-up:** Can you do it in one pass?",
+  "examples": [
+    {
+      "input": {
+        "head": [1, 2, 3, 4, 5],
+        "n": 2
+      },
+      "output": [1, 2, 3, 5]
+    },
+    {
+      "input": {
+        "head": [1],
+        "n": 1
+      },
+      "output": []
+    },
+    {
+      "input": {
+        "head": [1, 2],
+        "n": 1
+      },
+      "output": [1]
+    }
+  ],
+  "constraints": [
+    "The number of nodes in the list is sz.",
+    "1 <= sz <= 30",
+    "0 <= Node.val <= 100",
+    "1 <= n <= sz"
+  ],
+  "hints": [
+    "To remove a node, you need the node before it. How do you find a position counted from the end?",
+    "Use two pointers that stay `n` nodes apart. When the first reaches the end, the second is at the right place.",
+    "A dummy node before the head covers the case where the head itself is removed."
+  ],
+  "tags": ["linked-list", "two-pointers"],
+  "leetcodeUrl": "https://leetcode.com/problems/remove-nth-node-from-end-of-list/",
+  "signatures": {
+    "cpp": "ListNode* removeNthFromEnd(ListNode* head, int n)"
+  },
+  "createdAt": "2026-12-28T00:00:00.000Z",
+  "updatedAt": "2026-12-28T00:00:00.000Z",
+  "metadata": {
+    "source": "leetcode",
+    "sourceId": "19"
+  }
+}

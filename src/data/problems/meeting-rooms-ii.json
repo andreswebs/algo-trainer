@@ -1,0 +1,44 @@
+{
+  "id": "253",
+  "slug": "meeting-rooms-ii",
+  "title": "Meeting Rooms II",
+  "difficulty": "medium",
+  "description": "Given an array `intervals` of meeting times, where `intervals[i] = [start_i, end_i]`, return the smallest number of rooms needed to hold all meetings.\n\nA room is free again at the moment its meeting ends, so `[1,5]` and `[5,8]` can use the same room.",
+  "examples": [
+    {
+      "input": {
+        "intervals": [[0, 30], [5, 10], [15, 20]]
+      },
+      "output": 2,
+      "explanation": "[0,30] overlaps both other meetings, which can share the second room."
+    },
+    {
+      "input": {
+        "intervals": [[7, 10], [2, 4]]
+      },
+      "output": 1,
+      "explanation": "The meetings do not overlap."
+    }
+  ],
+  "constraints": [
+    "1 <= intervals.length <= 10^4",
+    "intervals[i].length == 2",
+    "0 <= start_i < end_i <= 10^6"
+  ],
+  "hints": [
+    "The answer is the largest number of meetings that take place at the same time.",
+    "Go through the meetings by start time. When a meeting begins, which room would you check first?",
+    "Keep the end times of the occupied rooms in a min-heap. If the earliest end is at or before the new start, reuse that room. The largest heap size is the answer."
+  ],
+  "tags": ["array", "two-pointers", "greedy", "sorting", "heap", "prefix-sum", "intervals"],
+  "leetcodeUrl": "https://leetcode.com/problems/meeting-rooms-ii/",
+  "signatures": {
+    "cpp": "int minMeetingRooms(vector<vector<int>>& intervals)"
+  },
+  "createdAt": "2026-12-28T00:00:00.000Z",
+  "updatedAt": "2026-12-28T00:00:00.000Z",
+  "metadata": {
+    "source": "leetcode",
+    "sourceId": "253"
+  }
+}

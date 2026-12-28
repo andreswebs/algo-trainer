@@ -10,7 +10,7 @@
 import { afterEach, beforeEach, describe, it } from 'bun:test';
 import { deepStrictEqual, match, ok } from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ExitCode } from '../src/cli/exit-codes.ts';
@@ -282,6 +282,43 @@ describe('CLI process', () => {
 
     it('rejects an invalid AT_LANGUAGE', () => {
       fail(['list'], ExitCode.USAGE_ERROR, /Invalid AT_LANGUAGE/, { AT_LANGUAGE: 'cobol' });
+    });
+  });
+
+  it('list counts all matching problems, not only those shown', () => {
+    const { total } = JSON.parse(succeed(['list', '--json']).stdout);
+    const limited = succeed(['list', '--limit', '2']).stderr;
+    ok(limited.includes(`Total: ${total} problems`), limited);
+    ok(limited.includes('Showing the first 2.'), limited);
+    const all = succeed(['list', '--limit', String(total)]).stderr;
+    ok(all.includes(`Total: ${total} problems`), all);
+    ok(!all.includes('Showing the first'), all);
+  });
+
+  describe('run', () => {
+    async function runWithOutput(output: string): Promise<Result> {
+      const dir = join(cwd, 'problems', 'two-sum');
+      const binary = join(dir, 'bin', 'two-sum');
+      await mkdir(join(dir, 'bin'), { recursive: true });
+      await writeFile(binary, `#!/bin/sh\nprintf '${output}'\n`);
+      await chmod(binary, 0o755);
+      return cli(['run', 'two-sum', '--no-build']);
+    }
+
+    it('accepts another order only when the problem allows it', async () => {
+      succeed(['init']);
+      succeed(['challenge', 'two-sum']);
+      const { status, stderr } = await runWithOutput('[1,0]\\n---\\n[1,2]\\n---\\n[1,0]\\n');
+      deepStrictEqual(status, ExitCode.SUCCESS, stderr);
+      match(stderr, /in a different order/);
+    });
+
+    it('rejects other results and says that the order does not matter', async () => {
+      succeed(['init']);
+      succeed(['challenge', 'two-sum']);
+      const { status, stderr } = await runWithOutput('[1,3]\\n---\\n[1,2]\\n---\\n[1,0]\\n');
+      deepStrictEqual(status, ExitCode.GENERAL_ERROR);
+      match(stderr, /accepts the results in any order/);
     });
   });
 });

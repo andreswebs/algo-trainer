@@ -1,0 +1,54 @@
+{
+  "id": "133",
+  "slug": "clone-graph",
+  "title": "Clone Graph",
+  "difficulty": "medium",
+  "description": "Given a reference to a node of a connected, undirected graph, return a **deep copy** of the graph. Each `Node` has an integer `val` and a list `neighbors`.\n\nIn the examples, the graph is an adjacency list: the first list holds the neighbors of the node with the value 1, and so on. You always receive the node with the value 1, and must return its copy. The copy must not share any node with the original.",
+  "examples": [
+    {
+      "input": {
+        "adjList": [[2, 4], [1, 3], [2, 4], [1, 3]]
+      },
+      "output": [[2, 4], [1, 3], [2, 4], [1, 3]],
+      "explanation": "Node 1 is linked to 2 and 4, node 2 to 1 and 3, node 3 to 2 and 4, and node 4 to 1 and 3."
+    },
+    {
+      "input": {
+        "adjList": [[]]
+      },
+      "output": [[]],
+      "explanation": "A single node without neighbors."
+    },
+    {
+      "input": {
+        "adjList": []
+      },
+      "output": [],
+      "explanation": "An empty graph."
+    }
+  ],
+  "constraints": [
+    "The number of nodes in the graph is in the range [0, 100].",
+    "1 <= Node.val <= 100",
+    "Node.val is unique for each node.",
+    "There are no repeated edges and no self-loops in the graph.",
+    "The Graph is connected and all nodes can be visited starting from the given node."
+  ],
+  "hints": [
+    "A graph can have cycles. How do you know that a node has been copied already?",
+    "Keep a hash map from each original node to its copy, and walk the graph with depth-first or breadth-first search.",
+    "Put the copy into the map **before** you go on to its neighbors. Otherwise a cycle leads to endless recursion."
+  ],
+  "tags": ["hash-table", "depth-first-search", "breadth-first-search", "graph"],
+  "leetcodeUrl": "https://leetcode.com/problems/clone-graph/",
+  "signatures": {
+    "cpp": "Node* cloneGraph(Node* node)"
+  },
+  "harness": "graph",
+  "createdAt": "2026-12-28T00:00:00.000Z",
+  "updatedAt": "2026-12-28T00:00:00.000Z",
+  "metadata": {
+    "source": "leetcode",
+    "sourceId": "133"
+  }
+}

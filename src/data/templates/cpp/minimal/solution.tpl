@@ -3,21 +3,18 @@
 using namespace std;
 
 #ifdef LC_LOCAL
-#include "leetcode.hpp"
+{{HARNESS_INCLUDE}}
 #else
 #define dbg(...)
 #endif
 
-class Solution {
+class {{CLASS_NAME}} {
 public:
-    {{SIGNATURE}} {
-        // TODO
-        throw std::runtime_error("Not implemented");
-    }
+    {{METHODS}}
 };
 
 #ifdef LC_LOCAL
 int main(int argc, char **argv) {
-    run(&Solution::{{FUNCTION_NAME}}, argc, argv);
+    {{RUN_CALL}}
 }
 #endif

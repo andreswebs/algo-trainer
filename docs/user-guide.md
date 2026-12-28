@@ -139,6 +139,10 @@ cd problems/two-sum/
 algo-trainer run
 ```
 
+Some problems accept their results in any order. For those, `run` also passes when only the order differs.
+
+If you created a problem folder with an earlier version, it keeps its old `leetcode.hpp`. To replace it, move your `solution.cpp` elsewhere, run `algo-trainer challenge [problem-slug] --force`, and paste your solution back.
+
 ### 4. Get Hints (Optional)
 
 If you're stuck, get progressive hints:
@@ -205,6 +209,10 @@ algo-trainer list -t "dynamic-programming"
 algo-trainer list -t greedy
 algo-trainer list -t sorting
 ```
+
+These tags cover the common coding patterns: `two-pointers`, `fast-slow-pointers`, `sliding-window`, `prefix-sum`, `intervals`, `hash-table`, `stack`, `monotonic-stack`, `heap`, `linked-list`, `tree`, `trie`, `graph`, `binary-search`, `backtracking`, `dynamic-programming` and `greedy`.
+
+A few problems, such as `meeting-rooms-ii`, need a LeetCode Premium subscription to open or submit them there. You can still solve them here.
 
 **By Company:**
 

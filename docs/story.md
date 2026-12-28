@@ -1,4 +1,4 @@
-## The story
+# The story
 
 This is a work-in-progress. I started this repo to test the capabilities of Cursor with the `Claude Opus 4.5` model and investigate orchestrating agents in parallel. This is essentially an experiment for `$WORK`, but may turn out to be a useful pedagogical tool. The story is as follows.
 

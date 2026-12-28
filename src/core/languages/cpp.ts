@@ -8,7 +8,8 @@
  */
 
 import { basename, join } from 'node:path';
-import { createErrorContext, WorkspaceError } from '../../utils/errors.ts';
+import type { HarnessKind } from '../../types/global.ts';
+import { createErrorContext, TemplateError, WorkspaceError } from '../../utils/errors.ts';
 import { pathExists } from '../../utils/fs.ts';
 import { execCapture, execCaptureSeparate } from '../../utils/process.ts';
 import type { LanguageDefinition, RunOptions, RunResult } from './types.ts';
@@ -121,6 +122,60 @@ async function runCpp(options: RunOptions): Promise<RunResult> {
   };
 }
 
+function declaredName(signature: string): string {
+  const name = signature.match(/(\w+)\s*\(/)?.[1];
+  if (!name) {
+    throw new TemplateError(
+      `No method name in signature: ${signature}`,
+      createErrorContext('declaredName', { signature }),
+    );
+  }
+  return name;
+}
+
+function runCall(signature: string | string[], harness: HarnessKind | undefined): string {
+  if (Array.isArray(signature)) {
+    const [construction, ...methods] = signature;
+    const className = declaredName(construction);
+    return [
+      `run_design(lc::Design<${construction}>{}`,
+      ...methods.map(declaredName).map((name) => `    .method("${name}", &${className}::${name})`),
+    ]
+      .join('\n')
+      .concat(',\n    argc, argv);');
+  }
+  const method = `&Solution::${declaredName(signature)}`;
+  switch (harness) {
+    case 'cyclic-list':
+      return `run_as<lc::CyclicList>(${method}, argc, argv);`;
+    case 'in-place':
+      return `run_in_place(${method}, argc, argv);`;
+    default:
+      return `run(${method}, argc, argv);`;
+  }
+}
+
+function solutionPlaceholders(
+  signature: string | string[],
+  harness: HarnessKind | undefined,
+): Record<string, string> {
+  const signatures = Array.isArray(signature) ? signature : [signature];
+  const include = '#include "leetcode.hpp"';
+  return {
+    CLASS_NAME: Array.isArray(signature) ? declaredName(signature[0]) : 'Solution',
+    HARNESS_INCLUDE: harness === 'graph' ? `${include}\nusing Node = lc::GraphNode;` : include,
+    METHODS: signatures
+      .map(
+        (declaration) => `${declaration} {
+    // TODO: Implement your solution here
+    throw std::runtime_error("Not implemented");
+}`,
+      )
+      .join('\n\n'),
+    RUN_CALL: runCall(signature, harness),
+  };
+}
+
 export const cpp: LanguageDefinition = {
   extension: '.cpp',
   solutionFile: 'solution.cpp',
@@ -130,5 +185,6 @@ export const cpp: LanguageDefinition = {
     { source: 'expected.tpl', output: 'expected.txt' },
   ],
   sharedFiles: [{ source: 'leetcode.hpp', output: 'leetcode.hpp' }],
+  solutionPlaceholders,
   run: runCpp,
 };

@@ -1,0 +1,53 @@
+{
+  "id": "200",
+  "slug": "number-of-islands",
+  "title": "Number of Islands",
+  "difficulty": "medium",
+  "description": "You are given an `m x n` grid where `'1'` is land and `'0'` is water. Return the number of islands.\n\nAn island is a group of land cells that are connected horizontally or vertically. Everything outside the grid is water.",
+  "examples": [
+    {
+      "input": {
+        "grid": [
+          ["1", "1", "1", "1", "0"],
+          ["1", "1", "0", "1", "0"],
+          ["1", "1", "0", "0", "0"],
+          ["0", "0", "0", "0", "0"]
+        ]
+      },
+      "output": 1
+    },
+    {
+      "input": {
+        "grid": [
+          ["1", "1", "0", "0", "0"],
+          ["1", "1", "0", "0", "0"],
+          ["0", "0", "1", "0", "0"],
+          ["0", "0", "0", "1", "1"]
+        ]
+      },
+      "output": 3
+    }
+  ],
+  "constraints": [
+    "m == grid.length",
+    "n == grid[i].length",
+    "1 <= m, n <= 300",
+    "grid[i][j] is '0' or '1'."
+  ],
+  "hints": [
+    "Each island is a connected component of a graph. What are its nodes and edges?",
+    "Go through the grid. At each land cell that you have not seen, count one island and visit all of it.",
+    "Use depth-first or breadth-first search for the visit, and turn visited land into water so that it is not counted again."
+  ],
+  "tags": ["array", "depth-first-search", "breadth-first-search", "union-find", "matrix", "graph"],
+  "leetcodeUrl": "https://leetcode.com/problems/number-of-islands/",
+  "signatures": {
+    "cpp": "int numIslands(vector<vector<char>>& grid)"
+  },
+  "createdAt": "2026-12-28T00:00:00.000Z",
+  "updatedAt": "2026-12-28T00:00:00.000Z",
+  "metadata": {
+    "source": "leetcode",
+    "sourceId": "200"
+  }
+}

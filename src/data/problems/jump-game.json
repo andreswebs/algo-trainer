@@ -1,0 +1,40 @@
+{
+  "id": "55",
+  "slug": "jump-game",
+  "title": "Jump Game",
+  "difficulty": "medium",
+  "description": "You start at the first index of the integer array `nums`. Each element is the **maximum** number of steps you can jump forward from there.\n\nReturn `true` if you can reach the last index, and `false` otherwise.",
+  "examples": [
+    {
+      "input": {
+        "nums": [2, 3, 1, 1, 4]
+      },
+      "output": true,
+      "explanation": "Jump 1 step to index 1, then 3 steps to the end."
+    },
+    {
+      "input": {
+        "nums": [3, 2, 1, 0, 4]
+      },
+      "output": false,
+      "explanation": "Every path stops at index 3, where the jump length is 0."
+    }
+  ],
+  "constraints": ["1 <= nums.length <= 10^4", "0 <= nums[i] <= 10^5"],
+  "hints": [
+    "You do not have to find the jumps, only whether the last index can be reached.",
+    "Go through the array and keep the farthest index that you can reach so far.",
+    "If the current index is beyond the farthest reachable one, return `false`. Otherwise update the farthest with `i + nums[i]`."
+  ],
+  "tags": ["array", "dynamic-programming", "greedy"],
+  "leetcodeUrl": "https://leetcode.com/problems/jump-game/",
+  "signatures": {
+    "cpp": "bool canJump(vector<int>& nums)"
+  },
+  "createdAt": "2026-12-28T00:00:00.000Z",
+  "updatedAt": "2026-12-28T00:00:00.000Z",
+  "metadata": {
+    "source": "leetcode",
+    "sourceId": "55"
+  }
+}

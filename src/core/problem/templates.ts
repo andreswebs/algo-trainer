@@ -18,6 +18,7 @@ import type {
 } from '../../types/global.ts';
 import { createErrorContext, TemplateError } from '../../utils/errors.ts';
 import { pathExists } from '../../utils/fs.ts';
+import { LANGUAGES } from '../languages/mod.ts';
 import type { TemplateKind } from '../languages/types.ts';
 
 export type { TemplateKind };
@@ -54,8 +55,6 @@ interface PlaceholderValues {
   TEMPLATE_STYLE: string;
   LEETCODE_URL: string;
   DATE: string;
-  FUNCTION_NAME: string;
-  SIGNATURE: string;
 }
 
 /**
@@ -356,10 +355,13 @@ export function formatExamplesAsLCOutput(problem: Problem): string {
  * present. Falls back to a TODO placeholder so the rendered template at
  * least compiles after the user fills in the declaration.
  */
-export function resolveSignature(problem: Problem, language: SupportedLanguage): string {
-  const sig = problem.signatures?.[language]?.trim();
-  if (sig) {
-    return sig;
+export function resolveSignature(problem: Problem, language: SupportedLanguage): string | string[] {
+  const declared = problem.signatures?.[language];
+  const signature = Array.isArray(declared)
+    ? declared.map((declaration) => declaration.trim())
+    : declared?.trim();
+  if (signature?.length) {
+    return signature;
   }
   return `auto ${slugToFunctionName(problem.slug)}(/* TODO: declare params */)`;
 }
@@ -370,7 +372,9 @@ export function resolveSignature(problem: Problem, language: SupportedLanguage):
  * @param context - The template context
  * @returns Object containing all placeholder values
  */
-function buildPlaceholderValues(context: TemplateContext): PlaceholderValues {
+function buildPlaceholderValues(
+  context: TemplateContext,
+): PlaceholderValues & Record<string, string> {
   const { problem, config } = context;
   const signature = resolveSignature(problem, config.language);
 
@@ -391,8 +395,7 @@ function buildPlaceholderValues(context: TemplateContext): PlaceholderValues {
     TEMPLATE_STYLE: config.style,
     LEETCODE_URL: problem.leetcodeUrl || 'N/A',
     DATE: new Date().toISOString().split('T')[0], // YYYY-MM-DD format
-    FUNCTION_NAME: signature.match(/(\w+)\s*\(/)?.[1] ?? slugToFunctionName(problem.slug),
-    SIGNATURE: signature,
+    ...LANGUAGES[config.language].solutionPlaceholders(signature, problem.harness),
   };
 }
 

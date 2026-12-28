@@ -1,0 +1,39 @@
+{
+  "id": "84",
+  "slug": "largest-rectangle-in-histogram",
+  "title": "Largest Rectangle in Histogram",
+  "difficulty": "hard",
+  "description": "The array `heights` holds the heights of the bars of a histogram. Each bar has the width 1.\n\nReturn the area of the largest rectangle that fits inside the histogram.",
+  "examples": [
+    {
+      "input": {
+        "heights": [2, 1, 5, 6, 2, 3]
+      },
+      "output": 10,
+      "explanation": "The bars with heights 5 and 6 hold a rectangle of height 5 and width 2."
+    },
+    {
+      "input": {
+        "heights": [2, 4]
+      },
+      "output": 4
+    }
+  ],
+  "constraints": ["1 <= heights.length <= 10^5", "0 <= heights[i] <= 10^4"],
+  "hints": [
+    "Take a bar as the lowest one of a rectangle. How far can the rectangle reach to each side?",
+    "It reaches to the first lower bar on each side. A stack of bars with increasing heights finds both.",
+    "When a lower bar arrives, pop the higher ones. For each, the new bar is the right limit and the bar now on top is the left limit. A bar of height 0 at the end empties the stack."
+  ],
+  "tags": ["array", "stack", "monotonic-stack"],
+  "leetcodeUrl": "https://leetcode.com/problems/largest-rectangle-in-histogram/",
+  "signatures": {
+    "cpp": "int largestRectangleArea(vector<int>& heights)"
+  },
+  "createdAt": "2026-12-28T00:00:00.000Z",
+  "updatedAt": "2026-12-28T00:00:00.000Z",
+  "metadata": {
+    "source": "leetcode",
+    "sourceId": "84"
+  }
+}

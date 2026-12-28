@@ -1,0 +1,52 @@
+{
+  "id": "35",
+  "slug": "search-insert-position",
+  "title": "Search Insert Position",
+  "difficulty": "easy",
+  "description": "Given a sorted array of distinct integers `nums` and an integer `target`, return the index of `target`. If it is not in the array, return the index where it would have to be inserted to keep the order.\n\nThe algorithm must take O(log n) time.",
+  "examples": [
+    {
+      "input": {
+        "nums": [1, 3, 5, 6],
+        "target": 5
+      },
+      "output": 2
+    },
+    {
+      "input": {
+        "nums": [1, 3, 5, 6],
+        "target": 2
+      },
+      "output": 1
+    },
+    {
+      "input": {
+        "nums": [1, 3, 5, 6],
+        "target": 7
+      },
+      "output": 4
+    }
+  ],
+  "constraints": [
+    "1 <= nums.length <= 10^4",
+    "-10^4 <= nums[i] <= 10^4",
+    "nums contains distinct values sorted in ascending order.",
+    "-10^4 <= target <= 10^4"
+  ],
+  "hints": [
+    "Both cases have the same answer: the first index whose value is not smaller than `target`.",
+    "Use binary search, and think about where the left bound ends up when `target` is missing.",
+    "If the middle value is smaller than `target`, continue right of it, otherwise left of it. When the search ends, the left bound is the answer."
+  ],
+  "tags": ["array", "binary-search"],
+  "leetcodeUrl": "https://leetcode.com/problems/search-insert-position/",
+  "signatures": {
+    "cpp": "int searchInsert(vector<int>& nums, int target)"
+  },
+  "createdAt": "2026-12-28T00:00:00.000Z",
+  "updatedAt": "2026-12-28T00:00:00.000Z",
+  "metadata": {
+    "source": "leetcode",
+    "sourceId": "35"
+  }
+}

@@ -4,6 +4,8 @@
  * @module core/languages/types
  */
 
+import type { HarnessKind } from '../../types/global.ts';
+
 /**
  * Template file kind
  */
@@ -63,6 +65,15 @@ export interface LanguageDefinition {
   extraFiles: readonly ScaffoldFile[];
   /** Files copied unchanged */
   sharedFiles: readonly ScaffoldFile[];
+  /**
+   * Values for the placeholders that only this language's solution templates use.
+   *
+   * @param signature - One method, or the constructor and methods of a class
+   */
+  solutionPlaceholders: (
+    signature: string | string[],
+    harness: HarnessKind | undefined,
+  ) => Record<string, string>;
   /** Builds and runs a scaffolded solution */
   run: (options: RunOptions) => Promise<RunResult>;
 }

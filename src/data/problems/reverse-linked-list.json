@@ -1,0 +1,47 @@
+{
+  "id": "206",
+  "slug": "reverse-linked-list",
+  "title": "Reverse Linked List",
+  "difficulty": "easy",
+  "description": "Given `head`, the first node of a singly linked list, reverse the list and return its new first node.\n\n**Follow-up:** Can you write both an iterative and a recursive version?",
+  "examples": [
+    {
+      "input": {
+        "head": [1, 2, 3, 4, 5]
+      },
+      "output": [5, 4, 3, 2, 1]
+    },
+    {
+      "input": {
+        "head": [1, 2]
+      },
+      "output": [2, 1]
+    },
+    {
+      "input": {
+        "head": []
+      },
+      "output": []
+    }
+  ],
+  "constraints": [
+    "The number of nodes in the list is the range [0, 5000].",
+    "-5000 <= Node.val <= 5000"
+  ],
+  "hints": [
+    "Every `next` pointer has to point to the node before it instead of the one after it.",
+    "Walk the list and remember the previous node, the current node and the next node.",
+    "Save `current->next`, point `current->next` at the previous node, then move both one step ahead. The last previous node is the new head."
+  ],
+  "tags": ["linked-list", "recursion"],
+  "leetcodeUrl": "https://leetcode.com/problems/reverse-linked-list/",
+  "signatures": {
+    "cpp": "ListNode* reverseList(ListNode* head)"
+  },
+  "createdAt": "2026-12-28T00:00:00.000Z",
+  "updatedAt": "2026-12-28T00:00:00.000Z",
+  "metadata": {
+    "source": "leetcode",
+    "sourceId": "206"
+  }
+}

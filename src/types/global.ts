@@ -44,8 +44,36 @@ export interface Example {
  *
  * Use the method name that LeetCode uses, so that a solution can be pasted into
  * its editor. Templates call the method by the name directly before the first `(`.
+ *
+ * For a problem that asks for a whole class, use a list: the constructor, then the methods.
+ * Example for min-stack / cpp: `["MinStack()", "void push(int val)", "int top()"]`
  */
-export type ProblemSignatures = Partial<Record<SupportedLanguage, string>>;
+export type ProblemSignatures = Partial<Record<SupportedLanguage, string | string[]>>;
+
+/**
+ * How `run` builds the arguments or reads the result, when the signature does not say it.
+ *
+ * - `cyclic-list`: the example has a list and the index that its last node links back to
+ *   (-1 for none), and the method takes only the list.
+ * - `graph`: the method takes and returns the first `Node` of a graph, and the example has the
+ *   neighbors of each node.
+ * - `in-place`: the method edits its first argument and returns the new length. The example output
+ *   is the elements up to that length.
+ */
+export const HARNESS_KINDS = ['cyclic-list', 'graph', 'in-place'] as const;
+
+export type HarnessKind = (typeof HARNESS_KINDS)[number];
+
+/**
+ * Which differences in order `run` accepts between the expected and the actual output.
+ *
+ * - `exact`: none
+ * - `any`: the order of the elements of the result
+ * - `any-nested`: also the order inside each of those elements
+ */
+export const OUTPUT_ORDERS = ['exact', 'any', 'any-nested'] as const;
+
+export type OutputOrder = (typeof OUTPUT_ORDERS)[number];
 
 /**
  * Core problem definition
@@ -75,6 +103,10 @@ export interface Problem {
   leetcodeUrl?: string;
   /** Per-language method signatures used by code-generation templates */
   signatures?: ProblemSignatures;
+  /** Special handling of the arguments or the result by `run` */
+  harness?: HarnessKind;
+  /** Order that `run` requires of the output (default: 'exact') */
+  outputOrder?: OutputOrder;
   /** When the problem was created */
   createdAt?: Date;
   /** When the problem was last updated */

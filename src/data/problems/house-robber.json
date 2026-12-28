@@ -1,0 +1,40 @@
+{
+  "id": "198",
+  "slug": "house-robber",
+  "title": "House Robber",
+  "difficulty": "medium",
+  "description": "You plan to rob houses along a street. The array `nums` holds the amount of money in each house. Houses next to each other share an alarm, which goes off if both are robbed on the same night.\n\nReturn the largest amount you can take without setting off the alarm.",
+  "examples": [
+    {
+      "input": {
+        "nums": [1, 2, 3, 1]
+      },
+      "output": 4,
+      "explanation": "Rob the houses with 1 and 3."
+    },
+    {
+      "input": {
+        "nums": [2, 7, 9, 3, 1]
+      },
+      "output": 12,
+      "explanation": "Rob the houses with 2, 9 and 1."
+    }
+  ],
+  "constraints": ["1 <= nums.length <= 100", "0 <= nums[i] <= 400"],
+  "hints": [
+    "For each house you have two choices: rob it and skip the one before, or leave it.",
+    "Let `dp[i]` be the best amount for the first `i` houses. It depends only on `dp[i - 1]` and `dp[i - 2]`.",
+    "`dp[i] = max(dp[i - 1], dp[i - 2] + nums[i - 1])`. Two variables are enough instead of the array."
+  ],
+  "tags": ["array", "dynamic-programming"],
+  "leetcodeUrl": "https://leetcode.com/problems/house-robber/",
+  "signatures": {
+    "cpp": "int rob(vector<int>& nums)"
+  },
+  "createdAt": "2026-12-28T00:00:00.000Z",
+  "updatedAt": "2026-12-28T00:00:00.000Z",
+  "metadata": {
+    "source": "leetcode",
+    "sourceId": "198"
+  }
+}

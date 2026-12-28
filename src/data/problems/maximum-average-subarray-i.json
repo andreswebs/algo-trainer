@@ -1,0 +1,41 @@
+{
+  "id": "643",
+  "slug": "maximum-average-subarray-i",
+  "title": "Maximum Average Subarray I",
+  "difficulty": "easy",
+  "description": "Given an integer array `nums` and an integer `k`, find the contiguous subarray of length `k` with the largest average, and return that average.",
+  "examples": [
+    {
+      "input": {
+        "nums": [1, 12, -5, -6, 50, 3],
+        "k": 4
+      },
+      "output": 12.75,
+      "explanation": "(12 - 5 - 6 + 50) / 4 = 12.75"
+    },
+    {
+      "input": {
+        "nums": [5],
+        "k": 1
+      },
+      "output": 5
+    }
+  ],
+  "constraints": ["n == nums.length", "1 <= k <= n <= 10^5", "-10^4 <= nums[i] <= 10^4"],
+  "hints": [
+    "All subarrays have the same length, so the one with the largest sum also has the largest average.",
+    "Use a sliding window of fixed size instead of adding up each subarray again.",
+    "Add the element that enters the window and subtract the one that leaves it. Divide only once, at the end."
+  ],
+  "tags": ["array", "sliding-window"],
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-average-subarray-i/",
+  "signatures": {
+    "cpp": "double findMaxAverage(vector<int>& nums, int k)"
+  },
+  "createdAt": "2026-12-28T00:00:00.000Z",
+  "updatedAt": "2026-12-28T00:00:00.000Z",
+  "metadata": {
+    "source": "leetcode",
+    "sourceId": "643"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "id": "78",
+  "slug": "subsets",
+  "title": "Subsets",
+  "difficulty": "medium",
+  "description": "Given an array `nums` of distinct integers, return all possible subsets, including the empty one.\n\nThe result must not contain the same subset twice. You can return the subsets in any order.",
+  "examples": [
+    {
+      "input": {
+        "nums": [1, 2, 3]
+      },
+      "output": [[], [1], [2], [1, 2], [3], [1, 3], [2, 3], [1, 2, 3]]
+    },
+    {
+      "input": {
+        "nums": [0]
+      },
+      "output": [[], [0]]
+    }
+  ],
+  "constraints": [
+    "1 <= nums.length <= 10",
+    "-10 <= nums[i] <= 10",
+    "All the numbers of nums are unique."
+  ],
+  "hints": [
+    "For each number there are two choices: it is in the subset or it is not.",
+    "Use backtracking with a start index, so that you only add numbers that come after the last one you chose.",
+    "Record the current subset at every step of the recursion, not only at the end. Counting from 0 to 2^n - 1 and reading the bits also works."
+  ],
+  "tags": ["array", "backtracking", "bit-manipulation"],
+  "leetcodeUrl": "https://leetcode.com/problems/subsets/",
+  "signatures": {
+    "cpp": "vector<vector<int>> subsets(vector<int>& nums)"
+  },
+  "outputOrder": "any-nested",
+  "createdAt": "2026-12-28T00:00:00.000Z",
+  "updatedAt": "2026-12-28T00:00:00.000Z",
+  "metadata": {
+    "source": "leetcode",
+    "sourceId": "78"
+  }
+}

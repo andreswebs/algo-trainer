@@ -1,0 +1,43 @@
+{
+  "id": "876",
+  "slug": "middle-of-the-linked-list",
+  "title": "Middle of the Linked List",
+  "difficulty": "easy",
+  "description": "Given `head`, the first node of a singly linked list, return the middle node. If there are two middle nodes, return the **second** one.\n\nThe examples show the list from the returned node onward.",
+  "examples": [
+    {
+      "input": {
+        "head": [1, 2, 3, 4, 5]
+      },
+      "output": [3, 4, 5],
+      "explanation": "The middle node has the value 3."
+    },
+    {
+      "input": {
+        "head": [1, 2, 3, 4, 5, 6]
+      },
+      "output": [4, 5, 6],
+      "explanation": "The middle nodes have the values 3 and 4, and the second one is returned."
+    }
+  ],
+  "constraints": [
+    "The number of nodes in the list is in the range [1, 100].",
+    "1 <= Node.val <= 100"
+  ],
+  "hints": [
+    "You could count the nodes first and walk again. Can you do it in one pass?",
+    "Use two pointers, one of them twice as fast as the other.",
+    "When the fast pointer reaches the end, the slow one is in the middle. Check your loop condition with a list of even length."
+  ],
+  "tags": ["linked-list", "two-pointers", "fast-slow-pointers"],
+  "leetcodeUrl": "https://leetcode.com/problems/middle-of-the-linked-list/",
+  "signatures": {
+    "cpp": "ListNode* middleNode(ListNode* head)"
+  },
+  "createdAt": "2026-12-28T00:00:00.000Z",
+  "updatedAt": "2026-12-28T00:00:00.000Z",
+  "metadata": {
+    "source": "leetcode",
+    "sourceId": "876"
+  }
+}

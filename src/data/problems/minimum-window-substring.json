@@ -1,0 +1,55 @@
+{
+  "id": "76",
+  "slug": "minimum-window-substring",
+  "title": "Minimum Window Substring",
+  "difficulty": "hard",
+  "description": "Given two strings `s` and `t`, return the shortest substring of `s` that contains every character of `t`, **including duplicates**. If there is none, return the empty string `\"\"`.\n\nThe answer is unique in every test.\n\n**Follow-up:** Can you do it in O(m + n) time, where m and n are the lengths of the strings?",
+  "examples": [
+    {
+      "input": {
+        "s": "ADOBECODEBANC",
+        "t": "ABC"
+      },
+      "output": "BANC",
+      "explanation": "\"BANC\" contains 'A', 'B' and 'C'."
+    },
+    {
+      "input": {
+        "s": "a",
+        "t": "a"
+      },
+      "output": "a",
+      "explanation": "The whole string is the shortest window."
+    },
+    {
+      "input": {
+        "s": "a",
+        "t": "aa"
+      },
+      "output": "",
+      "explanation": "`t` needs two 'a's, and `s` has only one."
+    }
+  ],
+  "constraints": [
+    "m == s.length",
+    "n == t.length",
+    "1 <= m, n <= 10^5",
+    "s and t consist of uppercase and lowercase English letters."
+  ],
+  "hints": [
+    "Count how many of each character `t` needs. When does a window of `s` have enough?",
+    "Extend a sliding window on the right until it contains everything, then shrink it from the left for as long as it still does.",
+    "Keep one number for how many required characters are still missing, so that checking the window takes constant time."
+  ],
+  "tags": ["string", "hash-table", "sliding-window"],
+  "leetcodeUrl": "https://leetcode.com/problems/minimum-window-substring/",
+  "signatures": {
+    "cpp": "string minWindow(string s, string t)"
+  },
+  "createdAt": "2026-12-28T00:00:00.000Z",
+  "updatedAt": "2026-12-28T00:00:00.000Z",
+  "metadata": {
+    "source": "leetcode",
+    "sourceId": "76"
+  }
+}

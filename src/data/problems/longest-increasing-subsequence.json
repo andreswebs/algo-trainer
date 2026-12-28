@@ -1,0 +1,45 @@
+{
+  "id": "300",
+  "slug": "longest-increasing-subsequence",
+  "title": "Longest Increasing Subsequence",
+  "difficulty": "medium",
+  "description": "Given an integer array `nums`, return the length of the longest **strictly** increasing subsequence.\n\nA subsequence keeps the order of the elements but can leave some out.\n\n**Follow-up:** Can you do it in O(n log n) time?",
+  "examples": [
+    {
+      "input": {
+        "nums": [10, 9, 2, 5, 3, 7, 101, 18]
+      },
+      "output": 4,
+      "explanation": "One of the longest is [2,3,7,101]."
+    },
+    {
+      "input": {
+        "nums": [0, 1, 0, 3, 2, 3]
+      },
+      "output": 4
+    },
+    {
+      "input": {
+        "nums": [7, 7, 7, 7, 7, 7, 7]
+      },
+      "output": 1
+    }
+  ],
+  "constraints": ["1 <= nums.length <= 2500", "-10^4 <= nums[i] <= 10^4"],
+  "hints": [
+    "If you know the longest increasing subsequence that ends at each earlier element, what is it for the current one?",
+    "Let `dp[i]` be the length for subsequences that end at index `i`. It is one more than the best `dp[j]` with `j < i` and `nums[j] < nums[i]`.",
+    "For O(n log n), keep the smallest possible last element for each length. Use binary search to find the one that the current number replaces."
+  ],
+  "tags": ["array", "binary-search", "dynamic-programming"],
+  "leetcodeUrl": "https://leetcode.com/problems/longest-increasing-subsequence/",
+  "signatures": {
+    "cpp": "int lengthOfLIS(vector<int>& nums)"
+  },
+  "createdAt": "2026-12-28T00:00:00.000Z",
+  "updatedAt": "2026-12-28T00:00:00.000Z",
+  "metadata": {
+    "source": "leetcode",
+    "sourceId": "300"
+  }
+}

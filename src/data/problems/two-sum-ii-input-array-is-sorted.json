@@ -1,0 +1,54 @@
+{
+  "id": "167",
+  "slug": "two-sum-ii-input-array-is-sorted",
+  "title": "Two Sum II - Input Array Is Sorted",
+  "difficulty": "medium",
+  "description": "You are given an array of integers `numbers`, sorted in non-decreasing order, and an integer `target`. Find the two different elements that add up to `target`.\n\nReturn their positions as `[index1, index2]`, where `index1 < index2` and positions **start at 1**. Exactly one pair is a solution.\n\nUse only constant extra space.",
+  "examples": [
+    {
+      "input": {
+        "numbers": [2, 7, 11, 15],
+        "target": 9
+      },
+      "output": [1, 2],
+      "explanation": "numbers[0] + numbers[1] == 9, so the positions are 1 and 2."
+    },
+    {
+      "input": {
+        "numbers": [2, 3, 4],
+        "target": 6
+      },
+      "output": [1, 3]
+    },
+    {
+      "input": {
+        "numbers": [-1, 0],
+        "target": -1
+      },
+      "output": [1, 2]
+    }
+  ],
+  "constraints": [
+    "2 <= numbers.length <= 3 * 10^4",
+    "-1000 <= numbers[i] <= 1000",
+    "numbers is sorted in non-decreasing order.",
+    "-1000 <= target <= 1000",
+    "The tests are generated such that there is exactly one solution."
+  ],
+  "hints": [
+    "The array is sorted. What does the sum of the smallest and the largest element tell you?",
+    "Keep one pointer at each end of the array and look at the sum of the two elements.",
+    "If the sum is too small, move the left pointer right. If it is too large, move the right pointer left. Remember to add 1 to both indices."
+  ],
+  "tags": ["array", "two-pointers", "binary-search"],
+  "leetcodeUrl": "https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/",
+  "signatures": {
+    "cpp": "vector<int> twoSum(vector<int>& numbers, int target)"
+  },
+  "createdAt": "2026-12-28T00:00:00.000Z",
+  "updatedAt": "2026-12-28T00:00:00.000Z",
+  "metadata": {
+    "source": "leetcode",
+    "sourceId": "167"
+  }
+}

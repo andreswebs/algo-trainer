@@ -6,6 +6,7 @@
 
 import {
   isSupportedLanguage,
+  type OutputOrder,
   SUPPORTED_LANGUAGES,
   type SupportedLanguage,
 } from '../types/global.ts';
@@ -29,6 +30,37 @@ export async function runSolution(
     );
   }
   return await LANGUAGES[language].run(options);
+}
+
+function parseResults(output: string): unknown[] | null {
+  try {
+    return output.split(/^---$/m).map((result) => JSON.parse(result));
+  } catch {
+    return null;
+  }
+}
+
+function sortResult(result: unknown, order: OutputOrder): unknown {
+  if (!Array.isArray(result) || order === 'exact') return result;
+  const items = order === 'any-nested' ? result.map((item) => sortResult(item, order)) : result;
+  return items.map((item) => JSON.stringify(item)).sort();
+}
+
+/**
+ * Compare the output of a solution with the expected output.
+ *
+ * Results are separated by `---` lines. Output that is not JSON has to match exactly.
+ */
+export function outputMatches(expected: string, actual: string, order: OutputOrder): boolean {
+  if (expected === actual) return true;
+  if (order === 'exact') return false;
+
+  const expectedResults = parseResults(expected);
+  const actualResults = parseResults(actual);
+  if (!expectedResults || !actualResults) return false;
+  const sorted = (results: unknown[]): string =>
+    JSON.stringify(results.map((result) => sortResult(result, order)));
+  return sorted(expectedResults) === sorted(actualResults);
 }
 
 /**

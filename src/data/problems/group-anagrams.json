@@ -1,0 +1,49 @@
+{
+  "id": "49",
+  "slug": "group-anagrams",
+  "title": "Group Anagrams",
+  "difficulty": "medium",
+  "description": "Given an array of strings `strs`, group the strings that are anagrams of each other: strings with the same letters, each used the same number of times.\n\nYou can return the groups, and the strings in each group, in any order.",
+  "examples": [
+    {
+      "input": {
+        "strs": ["eat", "tea", "tan", "ate", "nat", "bat"]
+      },
+      "output": [["bat"], ["nat", "tan"], ["ate", "eat", "tea"]]
+    },
+    {
+      "input": {
+        "strs": [""]
+      },
+      "output": [[""]]
+    },
+    {
+      "input": {
+        "strs": ["a"]
+      },
+      "output": [["a"]]
+    }
+  ],
+  "constraints": [
+    "1 <= strs.length <= 10^4",
+    "0 <= strs[i].length <= 100",
+    "strs[i] consists of lowercase English letters."
+  ],
+  "hints": [
+    "What do all anagrams of a word have in common that other words do not?",
+    "Use a hash map from a key that is equal for all anagrams to the list of strings with that key.",
+    "The sorted letters of a string work as a key. So do the 26 letter counts, which avoid the sorting."
+  ],
+  "tags": ["array", "hash-table", "string", "sorting"],
+  "leetcodeUrl": "https://leetcode.com/problems/group-anagrams/",
+  "signatures": {
+    "cpp": "vector<vector<string>> groupAnagrams(vector<string>& strs)"
+  },
+  "outputOrder": "any-nested",
+  "createdAt": "2026-12-28T00:00:00.000Z",
+  "updatedAt": "2026-12-28T00:00:00.000Z",
+  "metadata": {
+    "source": "leetcode",
+    "sourceId": "49"
+  }
+}

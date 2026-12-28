@@ -1,0 +1,42 @@
+{
+  "id": "208",
+  "slug": "implement-trie-prefix-tree",
+  "title": "Implement Trie (Prefix Tree)",
+  "difficulty": "medium",
+  "description": "A trie, or prefix tree, stores strings so that words with a common beginning share the same path. It is used for autocomplete and spell checking, for example.\n\nImplement `Trie`:\n\n- `Trie()` creates an empty trie.\n- `insert(word)` adds `word`.\n- `search(word)` returns `true` if `word` was inserted before.\n- `startsWith(prefix)` returns `true` if a word that was inserted before starts with `prefix`.",
+  "examples": [
+    {
+      "input": {
+        "operations": ["Trie", "insert", "search", "search", "startsWith", "insert", "search"],
+        "arguments": [[], ["apple"], ["apple"], ["app"], ["app"], ["app"], ["app"]]
+      },
+      "output": [null, null, true, false, true, null, true]
+    }
+  ],
+  "constraints": [
+    "1 <= word.length, prefix.length <= 2000",
+    "word and prefix consist only of lowercase English letters.",
+    "At most 3 * 10^4 calls in total will be made to insert, search, and startsWith."
+  ],
+  "hints": [
+    "Each node stands for a prefix. What does it need to know about the next letters?",
+    "Give each node links to its children, one per letter, and a flag that marks the end of a word.",
+    "`search` and `startsWith` walk the same path. Only `search` also checks the flag at the end."
+  ],
+  "tags": ["string", "hash-table", "design", "trie"],
+  "leetcodeUrl": "https://leetcode.com/problems/implement-trie-prefix-tree/",
+  "signatures": {
+    "cpp": [
+      "Trie()",
+      "void insert(string word)",
+      "bool search(string word)",
+      "bool startsWith(string prefix)"
+    ]
+  },
+  "createdAt": "2026-12-28T00:00:00.000Z",
+  "updatedAt": "2026-12-28T00:00:00.000Z",
+  "metadata": {
+    "source": "leetcode",
+    "sourceId": "208"
+  }
+}

@@ -127,7 +127,7 @@ function displayProblemsTable(
     description: string;
     tags: string[];
   }>,
-  options: { verbose: boolean },
+  options: { verbose: boolean; total: number },
 ): void {
   if (problems.length === 0) {
     logger.info('No problems found.');
@@ -170,7 +170,11 @@ function displayProblemsTable(
   }
 
   logger.newline();
-  logger.log(`Total: ${problems.length} problem${problems.length === 1 ? '' : 's'}`);
+  const { total } = options;
+  logger.log(`Total: ${total} problem${total === 1 ? '' : 's'}`);
+  if (problems.length < total) {
+    logger.log(`Showing the first ${problems.length}. Use --limit ${total} to show all.`);
+  }
 }
 
 /**
@@ -232,7 +236,7 @@ export async function listCommand(args: Args): Promise<CommandResult> {
       });
     } else {
       // Table output
-      displayProblemsTable(result.problems, { verbose: options.verbose });
+      displayProblemsTable(result.problems, { verbose: options.verbose, total: result.total });
     }
 
     return {

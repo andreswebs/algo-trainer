@@ -1,0 +1,41 @@
+{
+  "id": "104",
+  "slug": "maximum-depth-of-binary-tree",
+  "title": "Maximum Depth of Binary Tree",
+  "difficulty": "easy",
+  "description": "Given the `root` of a binary tree, return its maximum depth: the number of nodes on the longest path from the root down to a leaf.",
+  "examples": [
+    {
+      "input": {
+        "root": [3, 9, 20, null, null, 15, 7]
+      },
+      "output": 3
+    },
+    {
+      "input": {
+        "root": [1, null, 2]
+      },
+      "output": 2
+    }
+  ],
+  "constraints": [
+    "The number of nodes in the tree is in the range [0, 10^4].",
+    "-100 <= Node.val <= 100"
+  ],
+  "hints": [
+    "If you know the depth of both subtrees, what is the depth of the tree?",
+    "Use recursion. An empty tree has the depth 0.",
+    "The depth is 1 plus the larger depth of the two subtrees. Counting the levels of a breadth-first search also works."
+  ],
+  "tags": ["tree", "depth-first-search", "breadth-first-search", "binary-tree"],
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-depth-of-binary-tree/",
+  "signatures": {
+    "cpp": "int maxDepth(TreeNode* root)"
+  },
+  "createdAt": "2026-12-28T00:00:00.000Z",
+  "updatedAt": "2026-12-28T00:00:00.000Z",
+  "metadata": {
+    "source": "leetcode",
+    "sourceId": "104"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "704",
+  "slug": "binary-search",
+  "title": "Binary Search",
+  "difficulty": "easy",
+  "description": "Given an array of distinct integers `nums`, sorted in ascending order, and an integer `target`, return the index of `target`, or `-1` if it is not in the array.\n\nThe algorithm must take O(log n) time.",
+  "examples": [
+    {
+      "input": {
+        "nums": [-1, 0, 3, 5, 9, 12],
+        "target": 9
+      },
+      "output": 4,
+      "explanation": "9 is at index 4."
+    },
+    {
+      "input": {
+        "nums": [-1, 0, 3, 5, 9, 12],
+        "target": 2
+      },
+      "output": -1,
+      "explanation": "2 is not in the array."
+    }
+  ],
+  "constraints": [
+    "1 <= nums.length <= 10^4",
+    "-10^4 < nums[i], target < 10^4",
+    "All the integers in nums are unique.",
+    "nums is sorted in ascending order."
+  ],
+  "hints": [
+    "Compare `target` with the middle element. Which half can you rule out?",
+    "Keep a left and a right bound for the part of the array that can still hold `target`.",
+    "Set `left = mid + 1` or `right = mid - 1`, and stop when `left > right`. Compute the middle as `left + (right - left) / 2` to avoid an overflow."
+  ],
+  "tags": ["array", "binary-search"],
+  "leetcodeUrl": "https://leetcode.com/problems/binary-search/",
+  "signatures": {
+    "cpp": "int search(vector<int>& nums, int target)"
+  },
+  "createdAt": "2026-12-28T00:00:00.000Z",
+  "updatedAt": "2026-12-28T00:00:00.000Z",
+  "metadata": {
+    "source": "leetcode",
+    "sourceId": "704"
+  }
+}

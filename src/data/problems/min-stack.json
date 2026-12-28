@@ -1,0 +1,37 @@
+{
+  "id": "155",
+  "slug": "min-stack",
+  "title": "Min Stack",
+  "difficulty": "medium",
+  "description": "Design a stack that can also return its smallest element in constant time.\n\nImplement `MinStack`:\n\n- `MinStack()` creates an empty stack.\n- `push(value)` puts `value` on the stack.\n- `pop()` removes the top element.\n- `top()` returns the top element.\n- `getMin()` returns the smallest element in the stack.\n\nEvery operation must take O(1) time.",
+  "examples": [
+    {
+      "input": {
+        "operations": ["MinStack", "push", "push", "push", "getMin", "pop", "top", "getMin"],
+        "arguments": [[], [-2], [0], [-3], [], [], [], []]
+      },
+      "output": [null, null, null, null, -3, null, 0, -2]
+    }
+  ],
+  "constraints": [
+    "-2^31 <= value <= 2^31 - 1",
+    "Methods pop, top and getMin operations will always be called on non-empty stacks.",
+    "At most 3 * 10^4 calls will be made to push, pop, top, and getMin."
+  ],
+  "hints": [
+    "A single variable for the minimum is not enough. What happens when you pop the minimum?",
+    "The minimum depends only on the elements below and including the top, so it can be stored for each element.",
+    "Store pairs of a value and the minimum so far, or keep a second stack with the minimums."
+  ],
+  "tags": ["stack", "design"],
+  "leetcodeUrl": "https://leetcode.com/problems/min-stack/",
+  "signatures": {
+    "cpp": ["MinStack()", "void push(int value)", "void pop()", "int top()", "int getMin()"]
+  },
+  "createdAt": "2026-12-28T00:00:00.000Z",
+  "updatedAt": "2026-12-28T00:00:00.000Z",
+  "metadata": {
+    "source": "leetcode",
+    "sourceId": "155"
+  }
+}

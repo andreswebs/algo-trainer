@@ -1,0 +1,45 @@
+{
+  "id": "26",
+  "slug": "remove-duplicates-from-sorted-array",
+  "title": "Remove Duplicates from Sorted Array",
+  "difficulty": "easy",
+  "description": "Given an integer array `nums`, sorted in non-decreasing order, remove the duplicates **in place** so that each value appears only once. Keep the order of the elements.\n\nLet `k` be the number of distinct values. The first `k` elements of `nums` must hold them, and it does not matter what comes after. Return `k`.\n\nThe examples show the first `k` elements as the output.",
+  "examples": [
+    {
+      "input": {
+        "nums": [1, 1, 2]
+      },
+      "output": [1, 2],
+      "explanation": "k is 2, and the first two elements are 1 and 2."
+    },
+    {
+      "input": {
+        "nums": [0, 0, 1, 1, 1, 2, 2, 3, 3, 4]
+      },
+      "output": [0, 1, 2, 3, 4],
+      "explanation": "k is 5, and the first five elements are 0, 1, 2, 3 and 4."
+    }
+  ],
+  "constraints": [
+    "1 <= nums.length <= 3 * 10^4",
+    "-100 <= nums[i] <= 100",
+    "nums is sorted in non-decreasing order."
+  ],
+  "hints": [
+    "The array is sorted, so equal values are next to each other.",
+    "Use two pointers: one reads every element, the other marks where the next distinct value goes.",
+    "When the current element differs from the last one you wrote, write it and advance the second pointer. That pointer is also the result."
+  ],
+  "tags": ["array", "two-pointers"],
+  "leetcodeUrl": "https://leetcode.com/problems/remove-duplicates-from-sorted-array/",
+  "signatures": {
+    "cpp": "int removeDuplicates(vector<int>& nums)"
+  },
+  "harness": "in-place",
+  "createdAt": "2026-12-28T00:00:00.000Z",
+  "updatedAt": "2026-12-28T00:00:00.000Z",
+  "metadata": {
+    "source": "leetcode",
+    "sourceId": "26"
+  }
+}

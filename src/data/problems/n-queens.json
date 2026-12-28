@@ -1,0 +1,40 @@
+{
+  "id": "51",
+  "slug": "n-queens",
+  "title": "N-Queens",
+  "difficulty": "hard",
+  "description": "Place `n` queens on an `n x n` chessboard so that no two attack each other: no two may share a row, a column or a diagonal.\n\nGiven `n`, return all different solutions, in any order. Each solution is a list of `n` strings, one for each row, where `'Q'` is a queen and `'.'` is an empty square.",
+  "examples": [
+    {
+      "input": {
+        "n": 4
+      },
+      "output": [[".Q..", "...Q", "Q...", "..Q."], ["..Q.", "Q...", "...Q", ".Q.."]],
+      "explanation": "The two solutions mirror each other."
+    },
+    {
+      "input": {
+        "n": 1
+      },
+      "output": [["Q"]]
+    }
+  ],
+  "constraints": ["1 <= n <= 9"],
+  "hints": [
+    "Every row holds exactly one queen, so decide row by row which column it goes to.",
+    "Use backtracking, and remember which columns and diagonals are taken.",
+    "`row - col` is constant on one kind of diagonal and `row + col` on the other, so a set or an array for each makes the check take constant time."
+  ],
+  "tags": ["array", "backtracking"],
+  "leetcodeUrl": "https://leetcode.com/problems/n-queens/",
+  "signatures": {
+    "cpp": "vector<vector<string>> solveNQueens(int n)"
+  },
+  "outputOrder": "any",
+  "createdAt": "2026-12-28T00:00:00.000Z",
+  "updatedAt": "2026-12-28T00:00:00.000Z",
+  "metadata": {
+    "source": "leetcode",
+    "sourceId": "51"
+  }
+}

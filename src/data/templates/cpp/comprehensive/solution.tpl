@@ -23,7 +23,7 @@
  *   cmake -S . -B build && cmake --build build
  *   ./bin/{{PROBLEM_SLUG}} input.txt
  *
- * The Solution class below is paste-compatible with the LeetCode editor.
+ * The {{CLASS_NAME}} class below is paste-compatible with the LeetCode editor.
  * The harness around it (leetcode.hpp + main) is local-only and stripped
  * out by the LC_LOCAL guard when submitting.
  */
@@ -31,12 +31,12 @@
 using namespace std;
 
 #ifdef LC_LOCAL
-#include "leetcode.hpp"
+{{HARNESS_INCLUDE}}
 #else
 #define dbg(...)
 #endif
 
-class Solution {
+class {{CLASS_NAME}} {
 public:
     /*
      * ## Approach
@@ -50,14 +50,11 @@ public:
      * - Time:  O(?) — TODO: explain
      * - Space: O(?) — TODO: explain
      */
-    {{SIGNATURE}} {
-        // TODO: Implement your solution here
-        throw std::runtime_error("Not implemented");
-    }
+    {{METHODS}}
 };
 
 #ifdef LC_LOCAL
 int main(int argc, char **argv) {
-    run(&Solution::{{FUNCTION_NAME}}, argc, argv);
+    {{RUN_CALL}}
 }
 #endif

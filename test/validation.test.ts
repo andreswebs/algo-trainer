@@ -587,3 +587,33 @@ test('validateProblem - aggregates multiple errors', () => {
   deepStrictEqual(result.valid, false);
   deepStrictEqual(result.errors.length >= 5, true, 'Should have multiple errors');
 });
+
+test('validateProblem - checks signatures, harness and outputOrder', () => {
+  const problem = {
+    id: '1',
+    slug: 'test',
+    title: 'Test',
+    difficulty: 'easy',
+    description: 'Desc',
+    examples: [{ input: { a: 1 }, output: 1 }],
+  };
+
+  for (const fields of [
+    { signatures: { cpp: 'int f(int a)' } },
+    { signatures: { cpp: ['Stack()', 'int top()'] } },
+    { harness: 'graph', outputOrder: 'any-nested' },
+  ]) {
+    deepStrictEqual(validateProblem({ ...problem, ...fields }).errors, []);
+  }
+
+  for (const [fields, message] of [
+    [{ signatures: { cpp: [] } }, 'signatures.cpp must have at least 1 item'],
+    [{ signatures: { cpp: ['Stack()', ''] } }, 'signatures.cpp'],
+    [{ harness: 'tree' }, 'harness must be one of: cyclic-list, graph, in-place'],
+    [{ outputOrder: 'random' }, 'outputOrder must be one of: exact, any, any-nested'],
+  ] as const) {
+    const { errors } = validateProblem({ ...problem, ...fields });
+    deepStrictEqual(errors.length, 1, errors.join('; '));
+    deepStrictEqual(errors[0].includes(message), true, errors[0]);
+  }
+});

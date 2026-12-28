@@ -128,6 +128,14 @@ export function normalizeProblem(raw: RawProblemJson): Problem {
     problem.signatures = { ...raw.signatures };
   }
 
+  if (raw.harness !== undefined) {
+    problem.harness = raw.harness;
+  }
+
+  if (raw.outputOrder !== undefined) {
+    problem.outputOrder = raw.outputOrder;
+  }
+
   if (raw.createdAt !== undefined) {
     const createdAt = parseIsoDate(raw.createdAt);
     if (createdAt !== undefined) {

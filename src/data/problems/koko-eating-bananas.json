@@ -1,0 +1,54 @@
+{
+  "id": "875",
+  "slug": "koko-eating-bananas",
+  "title": "Koko Eating Bananas",
+  "difficulty": "medium",
+  "description": "Koko has some piles of bananas, where `piles[i]` is the size of a pile, and `h` hours to eat them all.\n\nKoko eats at a speed of `k` bananas per hour. Each hour goes to a single pile: if it has fewer than `k` bananas left, Koko finishes it and waits for the next hour.\n\nReturn the smallest integer `k` with which Koko eats everything within `h` hours.",
+  "examples": [
+    {
+      "input": {
+        "piles": [3, 6, 7, 11],
+        "h": 8
+      },
+      "output": 4,
+      "explanation": "At 4 bananas per hour, the piles take 1, 2, 2 and 3 hours."
+    },
+    {
+      "input": {
+        "piles": [30, 11, 23, 4, 20],
+        "h": 5
+      },
+      "output": 30,
+      "explanation": "There is only one hour for each pile, so the largest one sets the speed."
+    },
+    {
+      "input": {
+        "piles": [30, 11, 23, 4, 20],
+        "h": 6
+      },
+      "output": 23,
+      "explanation": "At 23 bananas per hour, only the first pile takes 2 hours."
+    }
+  ],
+  "constraints": [
+    "1 <= piles.length <= 10^4",
+    "piles.length <= h <= 10^9",
+    "1 <= piles[i] <= 10^9"
+  ],
+  "hints": [
+    "For a given speed, how do you compute the hours that are needed? What happens to them as the speed grows?",
+    "A higher speed never takes longer, so you can use binary search on the speed itself.",
+    "Search between 1 and the largest pile. A pile takes `(pile + k - 1) / k` hours. Use a 64-bit integer for the total."
+  ],
+  "tags": ["array", "binary-search"],
+  "leetcodeUrl": "https://leetcode.com/problems/koko-eating-bananas/",
+  "signatures": {
+    "cpp": "int minEatingSpeed(vector<int>& piles, int h)"
+  },
+  "createdAt": "2026-12-28T00:00:00.000Z",
+  "updatedAt": "2026-12-28T00:00:00.000Z",
+  "metadata": {
+    "source": "leetcode",
+    "sourceId": "875"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "id": "325",
+  "slug": "maximum-size-subarray-sum-equals-k",
+  "title": "Maximum Size Subarray Sum Equals k",
+  "difficulty": "medium",
+  "description": "Given an integer array `nums` and an integer `k`, return the length of the **longest** contiguous subarray whose sum is exactly `k`. If there is none, return `0`.\n\nThe numbers can be negative.",
+  "examples": [
+    {
+      "input": {
+        "nums": [1, -1, 5, -2, 3],
+        "k": 3
+      },
+      "output": 4,
+      "explanation": "[1,-1,5,-2] has the sum 3 and is the longest such subarray."
+    },
+    {
+      "input": {
+        "nums": [-2, -1, 2, 1],
+        "k": 1
+      },
+      "output": 2,
+      "explanation": "[-1,2] has the sum 1 and is the longest such subarray."
+    }
+  ],
+  "constraints": ["1 <= nums.length <= 2 * 10^5", "-10^4 <= nums[i] <= 10^4", "-10^9 <= k <= 10^9"],
+  "hints": [
+    "Negative numbers rule out a sliding window. How can you express the sum of a subarray with prefix sums?",
+    "A subarray sums to `k` if the prefix sum at its end minus the prefix sum before its start is `k`.",
+    "Map each prefix sum to the **first** index where it appears, starting with sum 0 before the array. For each index, look up the current sum minus `k`."
+  ],
+  "tags": ["array", "hash-table", "prefix-sum"],
+  "leetcodeUrl": "https://leetcode.com/problems/maximum-size-subarray-sum-equals-k/",
+  "signatures": {
+    "cpp": "int maxSubArrayLen(vector<int>& nums, int k)"
+  },
+  "createdAt": "2026-12-28T00:00:00.000Z",
+  "updatedAt": "2026-12-28T00:00:00.000Z",
+  "metadata": {
+    "source": "leetcode",
+    "sourceId": "325"
+  }
+}
