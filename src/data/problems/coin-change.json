@@ -23,7 +23,7 @@
   "hints": [
     "This is a classic dynamic programming problem. Think about what subproblems you need to solve.",
     "For each amount from 1 to target, compute the minimum coins needed using smaller amounts.",
-    "dp[i] = min(dp[i], dp[i - coin] + 1) for each coin denomination."
+    "dp[i] = min(dp[i], dp[i - coin] + 1) for each coin denomination. Start with dp[0] = 0 and every other entry at amount + 1: no answer can be that large, and unlike INT_MAX it does not overflow when you add 1."
   ],
   "tags": ["array", "dynamic-programming", "breadth-first-search"],
   "companies": ["Amazon", "Microsoft", "Apple", "Goldman Sachs"],

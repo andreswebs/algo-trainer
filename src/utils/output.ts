@@ -102,7 +102,7 @@ function colorize(text: string, color: keyof typeof colors): string {
 
 /**
  * Prefix for a message that starts with an emoji, or nothing when emoji are disabled
- * @example logger.log(`${emoji('📚')}Teaching Guide`)
+ * @example logger.log(`${emoji('📚')}All Available Hints`)
  */
 export function emoji(symbol: string): string {
   return options.useEmoji ? `${symbol} ` : '';
@@ -294,7 +294,7 @@ export class Logger {
 
   /**
    * Output titled box with content
-   * @example logger.box('Teaching Guide', introContent)
+   * @example logger.box('Hint', hintContent)
    */
   box(title: string, content: string): void {
     const lines = content.split('\n');

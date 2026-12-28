@@ -10,7 +10,7 @@ Algo Trainer provides shell completion scripts for popular shells, enabling tab 
 
 ## Features
 
-- Command completion for all CLI commands (challenge, complete, config, hint, init, list, progress, run, teach)
+- Command completion for all CLI commands (challenge, complete, config, hint, init, list, progress, run)
 - Flag completion with descriptions
 - Config subcommand completion
 - Difficulty and language option completion with predefined values

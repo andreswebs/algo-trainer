@@ -26,11 +26,14 @@
  * ```
  */
 
-import { stat } from 'node:fs/promises';
+import { readFile, stat, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { getDataRoot } from '../../config/paths.ts';
 import type { WorkspaceStructure } from '../../types/global.ts';
 import { createErrorContext, WorkspaceError } from '../../utils/errors.ts';
 import { createDirectory, pathExists } from '../../utils/fs.ts';
 import { getWorkspacePaths } from './files.ts';
+import { WORKSPACE_RULES } from './types.ts';
 
 /**
  * Get the workspace structure for a given root directory
@@ -69,6 +72,18 @@ export function getWorkspaceStructure(root: string): WorkspaceStructure {
 }
 
 /**
+ * Write the tutor guide for AI coding agents, unless the workspace has an AGENTS.md
+ */
+async function writeAgentGuide(root: string): Promise<void> {
+  const guide = await readFile(join(getDataRoot(), 'workspace', 'agent-guide.md'), 'utf8');
+  try {
+    await writeFile(join(root, WORKSPACE_RULES.files.agentGuide), guide, { flag: 'wx' });
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
+  }
+}
+
+/**
  * Initialize a workspace by creating all required directories
  *
  * Creates the workspace directory structure including:
@@ -77,9 +92,10 @@ export function getWorkspaceStructure(root: string): WorkspaceStructure {
  * - Completed directory (for archived/completed problems)
  * - Templates directory (for user templates)
  * - Config directory (for workspace configuration)
+ * - AGENTS.md (tells AI coding agents how to tutor the user)
  *
  * This operation is idempotent - it's safe to call multiple times.
- * If directories already exist, they will not be modified.
+ * If directories or AGENTS.md already exist, they will not be modified.
  *
  * @param root - The root directory of the workspace (can be relative or absolute)
  * @returns Promise that resolves when all directories are created
@@ -116,6 +132,8 @@ export async function initWorkspace(root: string): Promise<void> {
     for (const dir of directories) {
       await createDirectory(dir);
     }
+
+    await writeAgentGuide(structure.root);
   } catch (error) {
     // If it's a ValidationError, let it propagate (from getWorkspaceStructure)
     if (error instanceof Error && error.name === 'ValidationError') {

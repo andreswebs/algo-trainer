@@ -9,7 +9,6 @@
 import { join } from 'node:path';
 import type { Args } from '@std/cli/parse-args';
 import { configManager } from '../../config/manager.ts';
-import { TeachingEngine } from '../../core/ai/mod.ts';
 import {
   generateProblemFiles,
   getWorkspaceStructure,
@@ -28,7 +27,7 @@ import {
   type SupportedLanguage,
 } from '../../types/global.ts';
 import { ProblemError, WorkspaceError } from '../../utils/errors.ts';
-import { emoji, logger } from '../../utils/output.ts';
+import { logger } from '../../utils/output.ts';
 import { ExitCode } from '../exit-codes.ts';
 import { promptDifficulty } from '../prompts.ts';
 import { showCommandHelp } from './help.ts';
@@ -267,50 +266,6 @@ function renderChallengeOutput(
   }
 }
 
-async function loadTeachingGuidance(
-  problem: Problem,
-  workspaceRoot: string,
-  config: ReturnType<typeof configManager.getConfig>,
-): Promise<void> {
-  if (!config.aiEnabled) return;
-
-  try {
-    const engine = new TeachingEngine(problem.slug);
-    const problemDir = join(workspaceRoot, 'problems', problem.slug);
-    const loaded = await engine.loadScript(problemDir);
-
-    if (!loaded) return;
-
-    logger.newline();
-    const intro = engine.getIntroduction();
-    if (intro) {
-      logger.log(`${emoji('📚')}Teaching Guide`);
-      logger.separator(50, '═');
-      logger.newline();
-      logger.log(intro);
-      logger.newline();
-    }
-
-    const prePrompt = engine.getPrePrompt();
-    if (prePrompt) {
-      logger.log(`${emoji('💡')}Getting Started`);
-      logger.separator(50, '═');
-      logger.newline();
-      logger.log(prePrompt);
-      logger.newline();
-    }
-
-    if (intro || prePrompt) {
-      logger.info(`${emoji('💬')}Use 'algo-trainer hint' for progressive hints if you get stuck`);
-    }
-  } catch (error) {
-    logger.warn(
-      'Note: Could not load teaching guidance: ' +
-        (error instanceof Error ? error.message : String(error)),
-    );
-  }
-}
-
 export async function challengeCommand(args: Args): Promise<CommandResult> {
   if (args.help || args.h) {
     showHelp();
@@ -357,7 +312,6 @@ export async function challengeCommand(args: Args): Promise<CommandResult> {
     }
 
     renderChallengeOutput(problem, prepared.result, language, config);
-    await loadTeachingGuidance(problem, workspaceRoot, config);
 
     return { success: true, exitCode: ExitCode.SUCCESS };
   } catch (error) {

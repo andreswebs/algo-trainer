@@ -18,7 +18,6 @@ import { initCommand } from './init.ts';
 import { listCommand } from './list.ts';
 import { progressCommand } from './progress.ts';
 import { runCommand } from './run.ts';
-import { teachCommand } from './teach.ts';
 
 interface CommandEntry {
   handler: CommandHandler;
@@ -34,7 +33,6 @@ const commands: Record<string, CommandEntry> = {
   list: { handler: listCommand, description: 'List and filter available problems' },
   progress: { handler: progressCommand, description: 'View progress stats and completion' },
   run: { handler: runCommand, description: 'Build and run the scaffolded solution' },
-  teach: { handler: teachCommand, description: 'Manage AI teaching scripts' },
 };
 
 export function getAvailableCommands(): Array<{ name: string; description: string }> {

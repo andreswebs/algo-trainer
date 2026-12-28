@@ -59,7 +59,8 @@ your-workspace/
 ├── problems/      # Active challenges
 ├── completed/     # Solved problems archive
 ├── templates/     # Language templates
-└── config/        # Workspace configuration
+├── config/        # Workspace configuration
+└── AGENTS.md      # Tutor guide for AI coding agents
 ```
 
 ---
@@ -119,15 +120,6 @@ algo-trainer challenge -t "dynamic-programming"
 - Problem files are generated in `problems/[problem-slug]/`
 - You get a solution template in your chosen language
 - The problem description, example input and output, build files and metadata are included
-- If the problem has a teaching script, a short teaching guide and "getting started" advice are printed
-
-**Teaching scripts:** a teaching script is a `trainer.yaml` file. The first one found is used, in this order:
-
-1. `problems/[problem-slug]/trainer.yaml` in your workspace, for example one written by `algo-trainer teach generate [problem-slug]`
-2. Your own script in `$XDG_DATA_HOME/algo-trainer/scripts/[problem-slug]/trainer.yaml` (default `~/.local/share/algo-trainer/scripts/`)
-3. The built-in script shipped with algo-trainer, available for 10 problems
-
-Turn teaching guides off with `algo-trainer config set aiEnabled false`.
 
 ### 3. Solve the Problem
 
@@ -164,7 +156,15 @@ algo-trainer hint two-sum --all
 2. **Algorithm/Data Structure** - Specific techniques to use
 3. **Solution Strategy** - Detailed implementation guidance
 
-### 5. Complete the Problem
+### 5. Practice with an AI Agent (Optional)
+
+`algo-trainer init` puts an `AGENTS.md` file in your workspace. It tells an AI coding agent to act as a tutor: to ask questions, give the problem's hints in order, run your solution, and leave the solution to you unless you ask for it. It works for every problem.
+
+Start your agent in the workspace directory and tell it which problem you are working on. If your agent does not read `AGENTS.md` by itself, ask it to read the file first.
+
+You can edit the file to change how the agent teaches. `algo-trainer` never overwrites it. To add it to a workspace that you created with an earlier version, run `algo-trainer init --force`, which keeps your existing files. To get the original text back, delete the file and run the same command.
+
+### 6. Complete the Problem
 
 When you've solved it:
 
@@ -334,9 +334,6 @@ algo-trainer config set language cpp
 algo-trainer config set preferences.theme dark
 algo-trainer config set preferences.verbosity verbose
 algo-trainer config set preferences.useEmoji false
-
-# Enable/disable teaching guides on challenge
-algo-trainer config set aiEnabled true
 ```
 
 ### Supported Languages
@@ -772,6 +769,7 @@ algo-trainer --version
 | `completed/`              | Archived solutions  |
 | `templates/`              | Language templates  |
 | `config/`                 | Workspace config    |
+| `AGENTS.md`               | AI tutor guide      |
 | `~/.config/algo-trainer/` | Global config (XDG) |
 
 ---

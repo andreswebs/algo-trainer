@@ -81,7 +81,6 @@ describe('Environment Variable Integration', () => {
         await writeJsonFile(configPath, {
           language: 'cpp',
           workspace: '/custom/workspace',
-          aiEnabled: true,
           companies: [],
           preferences: {
             theme: 'dark',
@@ -114,7 +113,6 @@ describe('Environment Variable Integration', () => {
         await writeJsonFile(configPath, {
           language: 'cpp',
           workspace: '/custom/workspace',
-          aiEnabled: true,
           companies: [],
           preferences: {
             theme: 'dark',
@@ -162,7 +160,6 @@ describe('Environment Variable Integration', () => {
         await writeJsonFile(configPath, {
           language: 'cpp',
           workspace: '/custom/workspace',
-          aiEnabled: true,
           companies: [],
           preferences: {
             theme: 'dark',
@@ -230,7 +227,6 @@ describe('Environment Variable Integration', () => {
         await writeJsonFile(customConfigPath, {
           language: 'cpp',
           workspace: '/custom/workspace',
-          aiEnabled: false,
           companies: ['Google'],
           preferences: {
             theme: 'light',
@@ -249,7 +245,6 @@ describe('Environment Variable Integration', () => {
 
           deepStrictEqual(config.language, 'cpp');
           deepStrictEqual(config.workspace, '/custom/workspace');
-          deepStrictEqual(config.aiEnabled, false);
           deepStrictEqual(config.companies, ['Google']);
         });
       } finally {

@@ -42,6 +42,8 @@ actual_version="$("${BIN}" --version)"
 
 "${BIN}" init "${WORKSPACE}" </dev/null >>"${LOG}" 2>&1 || fail "init failed"
 
+[[ -s "${WORKSPACE}/AGENTS.md" ]] || fail "expected a non-empty AGENTS.md in the workspace"
+
 (cd "${WORKSPACE}" && "${BIN}" challenge two-sum --language cpp </dev/null) >>"${LOG}" 2>&1 ||
   fail "challenge two-sum failed"
 

@@ -5,8 +5,8 @@
  */
 
 import { test } from 'bun:test';
-import { deepStrictEqual, ok } from 'node:assert/strict';
-import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
+import { deepStrictEqual, match, ok } from 'node:assert/strict';
+import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -130,6 +130,31 @@ test('initWorkspace - is idempotent (can be called multiple times)', async () =>
     const structure = getWorkspaceStructure(workspaceRoot);
     deepStrictEqual(await pathExists(structure.root), true);
     deepStrictEqual(await pathExists(structure.problems), true);
+  } finally {
+    await cleanupTempDir(tempDir);
+  }
+});
+
+test('initWorkspace - writes a tutor guide for AI agents', async () => {
+  const tempDir = await createTempDir();
+  try {
+    await initWorkspace(tempDir);
+
+    const guide = await readFile(join(tempDir, 'AGENTS.md'), 'utf8');
+    match(guide, /^# Tutor Guide for AI Agents$/m);
+  } finally {
+    await cleanupTempDir(tempDir);
+  }
+});
+
+test('initWorkspace - keeps an existing AGENTS.md', async () => {
+  const tempDir = await createTempDir();
+  try {
+    await writeFile(join(tempDir, 'AGENTS.md'), 'my rules');
+
+    await initWorkspace(tempDir);
+
+    deepStrictEqual(await readFile(join(tempDir, 'AGENTS.md'), 'utf8'), 'my rules');
   } finally {
     await cleanupTempDir(tempDir);
   }

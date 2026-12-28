@@ -311,11 +311,6 @@ export function validateConfig(value: unknown): ValidationResult {
     }
   }
 
-  if ('aiEnabled' in config) {
-    const aiResult = validateBoolean(config.aiEnabled, 'aiEnabled');
-    if (!aiResult.valid) errors.push(...aiResult.errors);
-  }
-
   if ('companies' in config) {
     const companiesResult = validateArray(config.companies, 'companies', (item, index) =>
       validateString(item, `companies[${index}]`, { allowEmpty: false }),

@@ -83,7 +83,6 @@ export interface ConfigOptions {
 const VALID_KEYS = [
   'language',
   'workspace',
-  'aiEnabled',
   'companies',
   'preferences.theme',
   'preferences.verbosity',
@@ -125,7 +124,6 @@ function getConfigValue(config: Config, key: string): unknown {
 function parseConfigValue(key: string, value: string): unknown {
   // Boolean values
   if (
-    key === 'aiEnabled' ||
     key === 'preferences.autoSave' ||
     key === 'preferences.useEmoji' ||
     key === 'preferences.useColors'
@@ -232,7 +230,6 @@ function configList(json: boolean): CommandResult {
       // Top-level settings
       logger.keyValue('language', config.language, 20);
       logger.keyValue('workspace', config.workspace || '(not set)', 20);
-      logger.keyValue('aiEnabled', config.aiEnabled, 20);
       logger.keyValue(
         'companies',
         config.companies.length > 0 ? config.companies.join(', ') : '(none)',

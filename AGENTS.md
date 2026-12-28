@@ -141,8 +141,7 @@ src/
 ├── core/
 │   ├── languages/         # Practice language definitions and runners
 │   ├── problem/           # Problem management
-│   ├── workspace/         # Workspace management
-│   └── ai/                # AI teaching engine
+│   └── workspace/         # Workspace management
 ├── config/
 │   ├── manager.ts         # ConfigManager class
 │   └── paths.ts           # XDG path utilities
@@ -187,6 +186,10 @@ Add `src/data/problems/<slug>.json` and run `bun run generate-problems`. Beyond 
 
 `src/data/templates/cpp/_shared/leetcode.hpp` is a copy of the header in the separate `leetcode-cpp-harness` project. Change it there first.
 
+### Tutor Guide
+
+`src/data/workspace/agent-guide.md` is written to each workspace as `AGENTS.md`. It tells an AI agent how to tutor the user. It is not an instruction file for this repository.
+
 ### New Practice Language
 
 "Language" here means a language that users solve problems in. The project itself stays in TypeScript.
@@ -215,7 +218,7 @@ import { configManager, initializeConfig } from '../config/manager.ts';
 
 await initializeConfig();
 const config = configManager.getConfig();
-await configManager.updateConfig({ aiEnabled: false });
+await configManager.updateConfig({ language: 'cpp' });
 ```
 
 ## Testing Requirements
@@ -230,8 +233,8 @@ await configManager.updateConfig({ aiEnabled: false });
 ## Dependencies
 
 - Node built-ins first (`node:fs/promises`, `node:path`, `node:os`, `node:child_process`, ...)
-- Bun APIs only at the edges: `Bun.isStandaloneExecutable` in `src/config/paths.ts` and `Bun.YAML.parse`
-- Runtime packages: `@std/cli` and `@std/yaml` (only `stringify`; parsing uses `Bun.YAML.parse`)
+- Bun APIs only at the edges: `Bun.isStandaloneExecutable` in `src/config/paths.ts`
+- Runtime packages: `@std/cli`
 - Dev packages: `@biomejs/biome`, `@types/bun`
 
 ## Available CLI Commands
@@ -243,7 +246,7 @@ await configManager.updateConfig({ aiEnabled: false });
 - `init` - Initialize workspace
 - `list` - List available problems
 - `progress` - View progress stats
-- `teach` - Manage AI teaching scripts
+- `run` - Build and run a solution, and compare its output
 
 ## Formatting Rules
 

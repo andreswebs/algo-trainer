@@ -165,7 +165,7 @@ describe('configCommand', () => {
 
     it('should set boolean value', async () => {
       const result = await configCommand({
-        _: ['config', 'set', 'aiEnabled', 'false'],
+        _: ['config', 'set', 'preferences.autoSave', 'false'],
         json: false,
       });
 
@@ -278,7 +278,7 @@ describe('configCommand', () => {
 
       for (const test of booleanTests) {
         const result = await configCommand({
-          _: ['config', 'set', 'aiEnabled', test.value],
+          _: ['config', 'set', 'preferences.autoSave', test.value],
           json: false,
         });
         deepStrictEqual(result.success, true, `Failed for value: ${test.value}`);
@@ -287,7 +287,7 @@ describe('configCommand', () => {
 
     it('should fail with invalid boolean value', async () => {
       const result = await configCommand({
-        _: ['config', 'set', 'aiEnabled', 'invalid_bool'],
+        _: ['config', 'set', 'preferences.autoSave', 'invalid_bool'],
         json: false,
       });
 

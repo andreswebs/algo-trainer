@@ -151,8 +151,6 @@ export interface Config {
   language: SupportedLanguage;
   /** Workspace root directory */
   workspace: string;
-  /** Whether AI features are enabled */
-  aiEnabled: boolean;
   /** Preferred companies for filtering problems */
   companies: string[];
   /** User preferences */

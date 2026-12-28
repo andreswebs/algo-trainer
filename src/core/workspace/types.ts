@@ -142,5 +142,6 @@ export const WORKSPACE_RULES = {
   files: {
     readme: 'README.md',
     metadata: '.problem.json',
+    agentGuide: 'AGENTS.md',
   },
 } as const;

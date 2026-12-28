@@ -128,7 +128,6 @@ describe('CLI process', () => {
       succeed(['init']);
       fail(['challenge', 'no-such-problem'], ExitCode.PROBLEM_ERROR, /not found/);
       fail(['complete', 'no-such-problem'], ExitCode.PROBLEM_ERROR, /not found/);
-      fail(['teach', 'generate', 'no-such-problem'], ExitCode.PROBLEM_ERROR, /not found/);
     });
 
     it('reports a missing workspace', () => {
@@ -170,15 +169,6 @@ describe('CLI process', () => {
       succeed(['challenge', 'two-sum', '--force']);
       deepStrictEqual(await readFile(solution, 'utf8'), original);
     });
-
-    it('generates a teaching script that validates, and names its difficulty', () => {
-      succeed(['init']);
-      succeed(['challenge', 'two-sum']);
-      const { stderr } = succeed(['teach', 'generate', 'two-sum']);
-      ok(stderr.includes('Difficulty: easy'), stderr);
-      ok(!stderr.includes('Language: easy'), stderr);
-      succeed(['teach', 'validate', join('problems', 'two-sum', 'trainer.yaml')]);
-    });
   });
 
   describe('without a configured workspace', () => {
@@ -204,9 +194,9 @@ describe('CLI process', () => {
         '/from-flag',
       );
 
-      succeed(['config', 'set', 'aiEnabled', 'false', '--config', file], env);
-      deepStrictEqual(JSON.parse(await readFile(file, 'utf8')).aiEnabled, false);
-      deepStrictEqual(JSON.parse(await readFile(other, 'utf8')).aiEnabled, true);
+      succeed(['config', 'set', 'preferences.autoSave', 'false', '--config', file], env);
+      deepStrictEqual(JSON.parse(await readFile(file, 'utf8')).preferences.autoSave, false);
+      deepStrictEqual(JSON.parse(await readFile(other, 'utf8')).preferences.autoSave, true);
     });
 
     it('rejects a missing path', () => {
@@ -237,7 +227,6 @@ describe('CLI process', () => {
         ['hint', 'two-sum'],
         ['hint', 'two-sum', '--all'],
         ['hint', 'two-sum'],
-        ['teach', 'info'],
         ['list'],
       ]
         .map((args) => succeed([...args, ...flags], env).stderr)

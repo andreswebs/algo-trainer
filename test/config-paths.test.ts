@@ -16,8 +16,8 @@ describe('getDataRoot', () => {
     deepStrictEqual(getDataRoot(), fileURLToPath(new URL('../src/data', import.meta.url)));
   });
 
-  it('contains the templates and teaching scripts directories', async () => {
+  it('contains the templates and workspace directories', async () => {
     deepStrictEqual((await stat(join(getDataRoot(), 'templates'))).isDirectory(), true);
-    deepStrictEqual((await stat(join(getDataRoot(), 'scripts'))).isDirectory(), true);
+    deepStrictEqual((await stat(join(getDataRoot(), 'workspace'))).isDirectory(), true);
   });
 });

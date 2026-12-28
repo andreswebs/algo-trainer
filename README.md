@@ -1,6 +1,6 @@
 # algo-trainer
 
-A CLI tool for practicing algorithmic problems offline. Work through coding challenges with hints, progress tracking, and AI-assisted teaching.
+A CLI tool for practicing algorithmic problems offline. Work through coding challenges with hints and progress tracking, on your own or with an AI coding agent as your tutor.
 
 **Note**: This is an experiment in AI spec-driven development. Don't take it too seriously. See the [story](docs/story.md) for more context.
 

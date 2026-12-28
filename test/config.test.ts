@@ -32,10 +32,10 @@ async function setupTestEnv(): Promise<TestEnv> {
     delete process.env[key];
   }
 
-  process.env['XDG_CONFIG_HOME'] = `${tempDir}/config`;
-  process.env['XDG_DATA_HOME'] = `${tempDir}/data`;
-  process.env['XDG_CACHE_HOME'] = `${tempDir}/cache`;
-  process.env['XDG_STATE_HOME'] = `${tempDir}/state`;
+  process.env.XDG_CONFIG_HOME = `${tempDir}/config`;
+  process.env.XDG_DATA_HOME = `${tempDir}/data`;
+  process.env.XDG_CACHE_HOME = `${tempDir}/cache`;
+  process.env.XDG_STATE_HOME = `${tempDir}/state`;
 
   return {
     tempDir,
@@ -60,8 +60,24 @@ test('ConfigManager - should create default config when none exists', async () =
     const config = await manager.load();
 
     deepStrictEqual(config.language, 'cpp');
-    deepStrictEqual(config.aiEnabled, true);
     ok(config.version != null);
+  } finally {
+    await cleanup();
+  }
+});
+
+test('ConfigManager - should load and save a file that still has the removed aiEnabled setting', async () => {
+  const { tempDir, cleanup } = await setupTestEnv();
+  try {
+    const configPath = join(tempDir, 'custom.json');
+    await writeFile(configPath, JSON.stringify({ language: 'cpp', aiEnabled: true }));
+    process.env[ENV_VARS.CONFIG_PATH] = configPath;
+
+    const manager = new ConfigManager();
+    await manager.load();
+    await manager.updateConfig({ workspace: '/w' });
+
+    deepStrictEqual((await new ConfigManager().load()).workspace, '/w');
   } finally {
     await cleanup();
   }
@@ -102,21 +118,21 @@ test('ConfigManager - should not persist env overrides on update', async () => {
     process.env[ENV_VARS.TEMPLATE_STYLE] = 'minimal';
     await manager.load();
 
-    await manager.updateConfig({ aiEnabled: false });
+    await manager.updateConfig({ companies: ['acme'] });
     await manager.updatePreferences({ theme: 'dark' });
 
     const saved = JSON.parse(await readFile(`${tempDir}/config/algo-trainer/config.json`, 'utf8'));
     deepStrictEqual(saved.workspace, '');
     deepStrictEqual(saved.language, 'cpp');
     deepStrictEqual(saved.preferences.templateStyle, 'documented');
-    deepStrictEqual(saved.aiEnabled, false);
+    deepStrictEqual(saved.companies, ['acme']);
     deepStrictEqual(saved.preferences.theme, 'dark');
 
     const effective = manager.getConfig();
     deepStrictEqual(effective.workspace, '/env/workspace');
     deepStrictEqual(effective.language, 'cpp');
     deepStrictEqual(effective.preferences.templateStyle, 'minimal');
-    deepStrictEqual(effective.aiEnabled, false);
+    deepStrictEqual(effective.companies, ['acme']);
   } finally {
     await cleanup();
   }
@@ -146,11 +162,11 @@ test('ConfigManager - should update configuration', async () => {
 
     await manager.load();
     await manager.setLanguage('cpp');
-    await manager.updateConfig({ aiEnabled: false });
+    await manager.updateConfig({ companies: ['acme'] });
 
     const config = manager.getConfig();
     deepStrictEqual(config.language, 'cpp');
-    deepStrictEqual(config.aiEnabled, false);
+    deepStrictEqual(config.companies, ['acme']);
   } finally {
     await cleanup();
   }

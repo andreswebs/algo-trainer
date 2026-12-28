@@ -38,7 +38,6 @@ _algo-trainer() {
         'list:List and filter available problems'
         'progress:View progress stats and completion'
         'run:Build and run the scaffolded solution'
-        'teach:Manage AI teaching scripts'
       )
       _describe -t commands 'algo-trainer commands' commands
       ;;
@@ -69,9 +68,6 @@ _algo-trainer() {
           ;;
         run)
           _algo-trainer_run
-          ;;
-        teach)
-          _algo-trainer_teach
           ;;
       esac
       ;;
@@ -118,7 +114,6 @@ _algo-trainer_config() {
   config_keys=(
     language
     workspace
-    aiEnabled
     companies
     preferences.theme
     preferences.verbosity
@@ -153,7 +148,7 @@ _algo-trainer_config() {
           preferences.templateStyle)
             _values 'template style' 'minimal' 'documented' 'comprehensive'
             ;;
-          preferences.autoSave|preferences.useEmoji|preferences.useColors|aiEnabled)
+          preferences.autoSave|preferences.useEmoji|preferences.useColors)
             _values 'boolean' 'true' 'false'
             ;;
         esac
@@ -213,15 +208,6 @@ _algo-trainer_run() {
     '(-e --expected)'{-e,--expected}'[Expected output file]:expected file:_files' \
     '--no-build[Skip the build steps]' \
     '--no-diff[Print the output without comparing it]' \
-    '(-h --help)'{-h,--help}'[Show help message]'
-}
-
-# Teach command completions
-_algo-trainer_teach() {
-  _arguments \
-    '1:subcommand:(generate validate info)' \
-    '2:problem slug or script path:_files' \
-    '--output[Output path for generated script]:output file:_files' \
     '(-h --help)'{-h,--help}'[Show help message]'
 }
 

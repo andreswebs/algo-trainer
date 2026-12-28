@@ -6,10 +6,15 @@
  * @module cli/commands/init
  */
 
-import { resolve } from 'node:path';
+import { join, resolve } from 'node:path';
 import type { Args } from '@std/cli/parse-args';
 import { configManager } from '../../config/manager.ts';
-import { getWorkspaceStructure, initWorkspace, isWorkspaceInitialized } from '../../core/mod.ts';
+import {
+  getWorkspaceStructure,
+  initWorkspace,
+  isWorkspaceInitialized,
+  WORKSPACE_RULES,
+} from '../../core/mod.ts';
 import type { CommandResult } from '../../types/global.ts';
 import { logger } from '../../utils/output.ts';
 import { ExitCode, getExitCodeForError } from '../exit-codes.ts';
@@ -112,6 +117,9 @@ export async function initCommand(args: Args): Promise<CommandResult> {
     logger.log(`  ${structure.completed}/   - Completed problems`);
     logger.log(`  ${structure.templates}/   - Code templates`);
     logger.log(`  ${structure.config}/      - Workspace config`);
+    logger.log(
+      `  ${join(structure.root, WORKSPACE_RULES.files.agentGuide)} - Tutor guide for AI agents`,
+    );
 
     // Update config with new workspace path if it was explicitly provided
     if (options.path) {

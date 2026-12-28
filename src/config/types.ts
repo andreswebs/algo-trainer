@@ -15,7 +15,6 @@ import { VERSION } from '../version.ts';
 export const DEFAULT_CONFIG: Config = {
   language: 'cpp',
   workspace: '',
-  aiEnabled: true,
   companies: [],
   preferences: {
     theme: 'auto',
