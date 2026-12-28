@@ -3,6 +3,6 @@
 # Expected: Shows problems tagged with hash-table
 # Exit code: 0
 
-$ rm -rf /tmp/ws-032 && EXE --no-emoji --no-color init /tmp/ws-032 >/dev/null 2>&1 && EXE --no-emoji --no-color challenge -t hash-table -l typescript
+$ rm -rf /tmp/ws-032 && EXE --no-emoji --no-color init /tmp/ws-032 >/dev/null 2>&1 && EXE --no-emoji --no-color challenge -t hash-table -l cpp
 >2 //
 >= 0
