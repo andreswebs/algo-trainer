@@ -47,12 +47,12 @@ algo-trainer config list
 #### `AT_LANGUAGE`
 
 **Type:** String\
-**Valid values:** `typescript`, `javascript`, `python`, `java`, `cpp`, `rust`, `go`\
+**Valid values:** `cpp`\
 **Default:** `cpp`\
 **Description:** Sets the default programming language for problem solutions.
 
 ```sh
-export AT_LANGUAGE=python
+export AT_LANGUAGE=cpp
 algo-trainer challenge easy
 ```
 
@@ -77,7 +77,7 @@ algo-trainer challenge two-sum
 ```sh
 # Set up your workspace and language preference
 export AT_WORKSPACE=~/algo-practice
-export AT_LANGUAGE=python
+export AT_LANGUAGE=cpp
 
 # Initialize and start a challenge
 algo-trainer init
@@ -89,7 +89,7 @@ algo-trainer challenge easy
 ```sh
 # Configure for automated testing
 export AT_WORKSPACE=/workspace
-export AT_LANGUAGE=typescript
+export AT_LANGUAGE=cpp
 export AT_NO_COLOR=1
 export AT_NO_EMOJI=1
 export AT_QUIET=1
