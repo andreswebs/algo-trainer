@@ -103,6 +103,7 @@
 
 export * from './archive.ts';
 export * from './files.ts';
+export * from './folder-language.ts';
 export * from './generation.ts';
 export * from './manager.ts';
 export * from './types.ts';

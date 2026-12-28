@@ -12,9 +12,11 @@ import { configManager } from '../../config/manager.ts';
 import { TeachingEngine } from '../../core/ai/mod.ts';
 import {
   generateProblemFiles,
+  getWorkspaceStructure,
   initWorkspace,
   isWorkspaceInitialized,
   problemExists,
+  readFolderLanguage,
 } from '../../core/mod.ts';
 import {
   type CommandResult,
@@ -207,9 +209,15 @@ async function prepareWorkspaceForChallenge(
   config: ReturnType<typeof configManager.getConfig>,
   force: boolean,
 ): Promise<PrepareOutcome> {
-  const exists = await problemExists(workspaceRoot, problem.slug, language);
+  const problemDir = join(getWorkspaceStructure(workspaceRoot).problems, problem.slug);
+  const folder = await readFolderLanguage(problemDir);
+  const exists =
+    folder.status === 'unsupported' || (await problemExists(workspaceRoot, problem.slug, language));
   if (exists && !force) {
     logger.warn(`Problem '${problem.slug}' already exists in workspace`);
+    if (folder.status === 'unsupported') {
+      logger.info(`It was created in ${folder.value}, which is not supported`);
+    }
     logger.info('Use --force to overwrite existing files');
 
     const confirmed = await confirmAction('Do you want to overwrite existing files?', false);

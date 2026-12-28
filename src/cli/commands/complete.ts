@@ -8,9 +8,17 @@
  */
 
 import { readdir } from 'node:fs/promises';
+import { join } from 'node:path';
 import type { Args } from '@std/cli/parse-args';
 import { configManager } from '../../config/manager.ts';
-import { archiveProblem, ProblemManager, problemExists } from '../../core/mod.ts';
+import {
+  archiveProblem,
+  getWorkspaceStructure,
+  ProblemManager,
+  problemExists,
+  readFolderLanguage,
+  unsupportedFolderError,
+} from '../../core/mod.ts';
 import {
   type CommandResult,
   isSupportedLanguage,
@@ -148,7 +156,8 @@ export async function resolveTargetProblem(
 
 /**
  * Validates that the problem exists in the workspace.
- * Throws ProblemError if the problem files are not found.
+ * Throws ProblemError if the problem files are not found, and WorkspaceError if the folder was
+ * created in an unsupported language.
  */
 export async function validateCompletion(
   problemSlug: string,
@@ -157,6 +166,11 @@ export async function validateCompletion(
 ): Promise<void> {
   const exists = await problemExists(workspaceRoot, problemSlug, language);
   if (!exists) {
+    const problemDir = join(getWorkspaceStructure(workspaceRoot).problems, problemSlug);
+    const folder = await readFolderLanguage(problemDir);
+    if (folder.status === 'unsupported') {
+      throw await unsupportedFolderError(problemDir, folder.value);
+    }
     throw new ProblemError(
       `Problem '${problemSlug}' not found in workspace`,
       createErrorContext('validateCompletion', { slug: problemSlug, workspaceRoot }),

@@ -120,12 +120,7 @@ describe('resolveLanguage', () => {
   });
 
   it('returns explicit language immediately without filesystem access', async () => {
-    const result = await resolveLanguage(
-      join(tempDir, 'nonexistent-dir'),
-      'cpp',
-      tempDir,
-      otherLanguage,
-    );
+    const result = await resolveLanguage(join(tempDir, 'nonexistent-dir'), 'cpp', otherLanguage);
     deepStrictEqual(result, 'cpp');
   });
 
@@ -137,7 +132,7 @@ describe('resolveLanguage', () => {
       JSON.stringify({ slug: 'two-sum', language: 'cpp' }),
     );
 
-    const result = await resolveLanguage(problemDir, undefined, tempDir, otherLanguage);
+    const result = await resolveLanguage(problemDir, undefined, otherLanguage);
     deepStrictEqual(result, 'cpp');
   });
 
@@ -145,7 +140,7 @@ describe('resolveLanguage', () => {
     const problemDir = join(tempDir, 'problems', 'two-sum');
     await mkdir(problemDir, { recursive: true });
 
-    const result = await resolveLanguage(problemDir, undefined, tempDir, otherLanguage);
+    const result = await resolveLanguage(problemDir, undefined, otherLanguage);
     deepStrictEqual(result, otherLanguage);
   });
 
@@ -154,7 +149,7 @@ describe('resolveLanguage', () => {
     await mkdir(problemDir, { recursive: true });
     await writeFile(join(problemDir, '.problem.json'), JSON.stringify({ slug: 'two-sum' }));
 
-    const result = await resolveLanguage(problemDir, undefined, tempDir, otherLanguage);
+    const result = await resolveLanguage(problemDir, undefined, otherLanguage);
     deepStrictEqual(result, otherLanguage);
   });
 
@@ -163,7 +158,7 @@ describe('resolveLanguage', () => {
     await mkdir(problemDir, { recursive: true });
     await writeFile(join(problemDir, '.problem.json'), 'not valid json{{{');
 
-    const result = await resolveLanguage(problemDir, undefined, tempDir, otherLanguage);
+    const result = await resolveLanguage(problemDir, undefined, otherLanguage);
     deepStrictEqual(result, otherLanguage);
   });
 });
