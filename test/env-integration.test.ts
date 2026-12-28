@@ -79,7 +79,7 @@ describe('Environment Variable Integration', () => {
 
         // Write config file
         await writeJsonFile(configPath, {
-          language: 'python',
+          language: 'cpp',
           workspace: '/custom/workspace',
           aiEnabled: true,
           companies: [],
@@ -98,7 +98,7 @@ describe('Environment Variable Integration', () => {
           const manager = new ConfigManager();
           const config = await manager.load();
 
-          deepStrictEqual(config.language, 'python'); // From config file
+          deepStrictEqual(config.language, 'cpp'); // From config file
           deepStrictEqual(config.workspace, '/custom/workspace'); // From config file
           deepStrictEqual(config.preferences.verbosity, 'verbose'); // From config file
         });
@@ -112,7 +112,7 @@ describe('Environment Variable Integration', () => {
 
         // Write config file
         await writeJsonFile(configPath, {
-          language: 'python',
+          language: 'cpp',
           workspace: '/custom/workspace',
           aiEnabled: true,
           companies: [],
@@ -130,7 +130,7 @@ describe('Environment Variable Integration', () => {
         await withEnv(
           {
             [ENV_VARS.CONFIG_PATH]: configPath,
-            [ENV_VARS.LANGUAGE]: 'typescript',
+            [ENV_VARS.LANGUAGE]: 'cpp',
             [ENV_VARS.WORKSPACE]: '/env/workspace',
             [ENV_VARS.QUIET]: '1',
             [ENV_VARS.TEMPLATE_STYLE]: 'documented',
@@ -140,7 +140,7 @@ describe('Environment Variable Integration', () => {
             const config = await manager.load();
 
             // Environment variables override config file
-            deepStrictEqual(config.language, 'typescript'); // From env
+            deepStrictEqual(config.language, 'cpp'); // From env
             deepStrictEqual(config.workspace, '/env/workspace'); // From env
             deepStrictEqual(config.preferences.verbosity, 'quiet'); // From env
             deepStrictEqual(config.preferences.templateStyle, 'documented'); // From env
@@ -160,7 +160,7 @@ describe('Environment Variable Integration', () => {
 
         // Write config file
         await writeJsonFile(configPath, {
-          language: 'python',
+          language: 'cpp',
           workspace: '/custom/workspace',
           aiEnabled: true,
           companies: [],
@@ -178,17 +178,17 @@ describe('Environment Variable Integration', () => {
         await withEnv(
           {
             [ENV_VARS.CONFIG_PATH]: configPath,
-            [ENV_VARS.LANGUAGE]: 'rust',
+            [ENV_VARS.TEMPLATE_STYLE]: 'comprehensive',
           },
           async () => {
             const manager = new ConfigManager();
             const config = await manager.load();
 
-            // Only language is overridden
-            deepStrictEqual(config.language, 'rust'); // From env
+            // Only template style is overridden
+            deepStrictEqual(config.preferences.templateStyle, 'comprehensive'); // From env
+            deepStrictEqual(config.language, 'cpp'); // From config file
             deepStrictEqual(config.workspace, '/custom/workspace'); // From config file
             deepStrictEqual(config.preferences.verbosity, 'verbose'); // From config file
-            deepStrictEqual(config.preferences.templateStyle, 'minimal'); // From config file
           },
         );
       });
@@ -228,8 +228,8 @@ describe('Environment Variable Integration', () => {
 
         // Write config to custom path
         await writeJsonFile(customConfigPath, {
-          language: 'java',
-          workspace: '/java/workspace',
+          language: 'cpp',
+          workspace: '/custom/workspace',
           aiEnabled: false,
           companies: ['Google'],
           preferences: {
@@ -247,8 +247,8 @@ describe('Environment Variable Integration', () => {
           const manager = new ConfigManager();
           const config = await manager.load();
 
-          deepStrictEqual(config.language, 'java');
-          deepStrictEqual(config.workspace, '/java/workspace');
+          deepStrictEqual(config.language, 'cpp');
+          deepStrictEqual(config.workspace, '/custom/workspace');
           deepStrictEqual(config.aiEnabled, false);
           deepStrictEqual(config.companies, ['Google']);
         });

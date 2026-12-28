@@ -55,7 +55,7 @@ async function createTestProblem(
   await createDirectory(problemDir);
 
   // Create some test files
-  await writeFile(join(problemDir, 'solution.ts'), '// Solution code');
+  await writeFile(join(problemDir, 'solution.cpp'), '// Solution code');
   await writeFile(join(problemDir, 'solution_test.ts'), '// Test code');
   await writeFile(join(problemDir, 'README.md'), '# Problem');
   await writeFile(
@@ -63,7 +63,7 @@ async function createTestProblem(
     JSON.stringify({
       problemId: slug,
       slug,
-      language: 'typescript',
+      language: 'cpp',
       generatedAt: new Date().toISOString(),
     }),
   );
@@ -93,7 +93,7 @@ test('archiveProblem - moves problem from problems to completed', async () => {
     const options: ArchiveProblemOptions = {
       workspaceRoot: workspace,
       slug: 'two-sum',
-      language: 'typescript',
+      language: 'cpp',
     };
 
     const result = await archiveProblem(options);
@@ -113,7 +113,9 @@ test('archiveProblem - moves problem from problems to completed', async () => {
     deepStrictEqual(destExists, true);
 
     // Verify files were moved
-    const solutionExists = await pathExists(join(workspace, 'completed', 'two-sum', 'solution.ts'));
+    const solutionExists = await pathExists(
+      join(workspace, 'completed', 'two-sum', 'solution.cpp'),
+    );
     deepStrictEqual(solutionExists, true);
   } finally {
     await cleanupWorkspace(workspace);
@@ -129,7 +131,7 @@ test('archiveProblem - handles collision with timestamp suffix by default', asyn
     const options: ArchiveProblemOptions = {
       workspaceRoot: workspace,
       slug: 'two-sum',
-      language: 'typescript',
+      language: 'cpp',
     };
 
     const result = await archiveProblem(options);
@@ -168,7 +170,7 @@ test('archiveProblem - overwrites when collision strategy is overwrite', async (
     const options: ArchiveProblemOptions = {
       workspaceRoot: workspace,
       slug: 'two-sum',
-      language: 'typescript',
+      language: 'cpp',
       onCollision: 'overwrite',
     };
 
@@ -202,7 +204,7 @@ test('archiveProblem - throws error when collision strategy is error', async () 
     const options: ArchiveProblemOptions = {
       workspaceRoot: workspace,
       slug: 'two-sum',
-      language: 'typescript',
+      language: 'cpp',
       onCollision: 'error',
     };
 
@@ -226,7 +228,7 @@ test('archiveProblem - throws error if problem does not exist', async () => {
     const options: ArchiveProblemOptions = {
       workspaceRoot: workspace,
       slug: 'nonexistent',
-      language: 'typescript',
+      language: 'cpp',
     };
 
     await assertRejectsWith(
@@ -251,7 +253,7 @@ test('unarchiveProblem - moves problem from completed to problems', async () => 
     const options: UnarchiveProblemOptions = {
       workspaceRoot: workspace,
       slug: 'two-sum',
-      language: 'typescript',
+      language: 'cpp',
     };
 
     const result = await unarchiveProblem(options);
@@ -271,7 +273,7 @@ test('unarchiveProblem - moves problem from completed to problems', async () => 
     deepStrictEqual(destExists, true);
 
     // Verify files were moved
-    const solutionExists = await pathExists(join(workspace, 'problems', 'two-sum', 'solution.ts'));
+    const solutionExists = await pathExists(join(workspace, 'problems', 'two-sum', 'solution.cpp'));
     deepStrictEqual(solutionExists, true);
   } finally {
     await cleanupWorkspace(workspace);
@@ -287,7 +289,7 @@ test('unarchiveProblem - handles collision with timestamp suffix by default', as
     const options: UnarchiveProblemOptions = {
       workspaceRoot: workspace,
       slug: 'two-sum',
-      language: 'typescript',
+      language: 'cpp',
     };
 
     const result = await unarchiveProblem(options);
@@ -326,7 +328,7 @@ test('unarchiveProblem - overwrites when collision strategy is overwrite', async
     const options: UnarchiveProblemOptions = {
       workspaceRoot: workspace,
       slug: 'two-sum',
-      language: 'typescript',
+      language: 'cpp',
       onCollision: 'overwrite',
     };
 
@@ -360,7 +362,7 @@ test('unarchiveProblem - throws error when collision strategy is error', async (
     const options: UnarchiveProblemOptions = {
       workspaceRoot: workspace,
       slug: 'two-sum',
-      language: 'typescript',
+      language: 'cpp',
       onCollision: 'error',
     };
 
@@ -384,7 +386,7 @@ test('unarchiveProblem - throws error if archived problem does not exist', async
     const options: UnarchiveProblemOptions = {
       workspaceRoot: workspace,
       slug: 'nonexistent',
-      language: 'typescript',
+      language: 'cpp',
     };
 
     await assertRejectsWith(
@@ -407,7 +409,7 @@ test('unarchiveProblem - handles timestamped slugs correctly', async () => {
     const options: UnarchiveProblemOptions = {
       workspaceRoot: workspace,
       slug: slugWithTimestamp,
-      language: 'typescript',
+      language: 'cpp',
     };
 
     const result = await unarchiveProblem(options);
@@ -436,7 +438,7 @@ test('isArchived - returns true for archived problem', async () => {
   try {
     await createTestProblem(workspace, 'two-sum', true);
 
-    const result = await isArchived(workspace, 'two-sum', 'typescript');
+    const result = await isArchived(workspace, 'two-sum', 'cpp');
     deepStrictEqual(result, true);
   } finally {
     await cleanupWorkspace(workspace);
@@ -448,7 +450,7 @@ test('isArchived - returns false for non-archived problem', async () => {
   try {
     await createTestProblem(workspace, 'two-sum', false); // In problems, not completed
 
-    const result = await isArchived(workspace, 'two-sum', 'typescript');
+    const result = await isArchived(workspace, 'two-sum', 'cpp');
     deepStrictEqual(result, false);
   } finally {
     await cleanupWorkspace(workspace);
@@ -458,7 +460,7 @@ test('isArchived - returns false for non-archived problem', async () => {
 test('isArchived - returns false for nonexistent problem', async () => {
   const workspace = await createTestWorkspace();
   try {
-    const result = await isArchived(workspace, 'nonexistent', 'typescript');
+    const result = await isArchived(workspace, 'nonexistent', 'cpp');
     deepStrictEqual(result, false);
   } finally {
     await cleanupWorkspace(workspace);
@@ -528,19 +530,19 @@ test('archive and unarchive - round trip preserves data', async () => {
     const archiveResult = await archiveProblem({
       workspaceRoot: workspace,
       slug: 'two-sum',
-      language: 'typescript',
+      language: 'cpp',
     });
     deepStrictEqual(archiveResult.success, true);
 
     // Verify it's archived
-    const isArch = await isArchived(workspace, 'two-sum', 'typescript');
+    const isArch = await isArchived(workspace, 'two-sum', 'cpp');
     deepStrictEqual(isArch, true);
 
     // Unarchive it
     const unarchiveResult = await unarchiveProblem({
       workspaceRoot: workspace,
       slug: 'two-sum',
-      language: 'typescript',
+      language: 'cpp',
     });
     deepStrictEqual(unarchiveResult.success, true);
 
@@ -549,7 +551,7 @@ test('archive and unarchive - round trip preserves data', async () => {
     deepStrictEqual(backInProblems, true);
 
     // Verify files still exist
-    const solutionExists = await pathExists(join(workspace, 'problems', 'two-sum', 'solution.ts'));
+    const solutionExists = await pathExists(join(workspace, 'problems', 'two-sum', 'solution.cpp'));
     deepStrictEqual(solutionExists, true);
   } finally {
     await cleanupWorkspace(workspace);
@@ -565,7 +567,7 @@ test('multiple archive operations with timestamp collision handling', async () =
       const result = await archiveProblem({
         workspaceRoot: workspace,
         slug: 'two-sum',
-        language: 'typescript',
+        language: 'cpp',
       });
       deepStrictEqual(result.success, true);
 

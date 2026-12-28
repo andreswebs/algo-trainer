@@ -2,7 +2,7 @@
  * Tests for complete command
  */
 
-import { afterEach, beforeEach, describe, it } from 'bun:test';
+import { afterEach, beforeEach, describe, it, spyOn } from 'bun:test';
 import { deepStrictEqual, ok, rejects } from 'node:assert/strict';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -20,6 +20,7 @@ import { ExitCode } from '../src/cli/exit-codes.ts';
 import type { Args } from '../src/cli/types.ts';
 import { configManager } from '../src/config/manager.ts';
 import { getWorkspaceStructure, initWorkspace } from '../src/core/mod.ts';
+import type { SupportedLanguage } from '../src/types/global.ts';
 import { ProblemError } from '../src/utils/errors.ts';
 import { pathExists } from '../src/utils/fs.ts';
 
@@ -67,12 +68,12 @@ describe('extractCompleteOptions', () => {
 
   it('should extract language with --language and -l flags', () => {
     deepStrictEqual(
-      extractCompleteOptions({ _: ['complete', 'two-sum'], language: 'typescript' }).language,
-      'typescript',
+      extractCompleteOptions({ _: ['complete', 'two-sum'], language: 'cpp' }).language,
+      'cpp',
     );
     deepStrictEqual(
-      extractCompleteOptions({ _: ['complete', 'two-sum'], l: 'python' }).language,
-      'python',
+      extractCompleteOptions({ _: ['complete', 'two-sum'], l: 'cpp' }).language,
+      'cpp',
     );
     deepStrictEqual(extractCompleteOptions({ _: ['complete', 'two-sum'] }).language, undefined);
   });
@@ -193,19 +194,27 @@ describe('completeCommand', () => {
   });
 
   it('should complete a problem scaffolded in a language other than the configured one', async () => {
-    await configManager.updateConfig({ language: 'cpp' });
-    const challengeResult = await challengeCommand({
-      _: ['challenge', 'two-sum'],
-      language: 'typescript',
+    // Not a supported language, so both commands only succeed if the flag wins
+    const getConfig = spyOn(configManager, 'getConfig').mockReturnValue({
+      ...configManager.getConfig(),
+      language: 'cobol' as SupportedLanguage,
     });
-    deepStrictEqual(challengeResult.success, true);
+    try {
+      const challengeResult = await challengeCommand({
+        _: ['challenge', 'two-sum'],
+        language: 'cpp',
+      });
+      deepStrictEqual(challengeResult.success, true);
 
-    const result = await completeCommand({
-      _: ['complete', 'two-sum'],
-      language: 'typescript',
-    });
-    deepStrictEqual(result.success, true);
-    deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
+      const result = await completeCommand({
+        _: ['complete', 'two-sum'],
+        language: 'cpp',
+      });
+      deepStrictEqual(result.success, true);
+      deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
+    } finally {
+      getConfig.mockRestore();
+    }
   });
 
   it('should reject an invalid --language value', async () => {
@@ -318,7 +327,7 @@ describe('validateCompletion', () => {
   beforeEach(async () => {
     tempDir = await mkdtemp(join(tmpdir(), 'algo-trainer-'));
     await configManager.load();
-    await configManager.updateConfig({ workspace: tempDir, language: 'typescript' });
+    await configManager.updateConfig({ workspace: tempDir, language: 'cpp' });
     await initWorkspace(tempDir);
   });
 
@@ -328,11 +337,11 @@ describe('validateCompletion', () => {
 
   it('should not throw when problem exists in workspace', async () => {
     await challengeCommand({ _: ['challenge', 'two-sum'] });
-    await validateCompletion('two-sum', tempDir, 'typescript');
+    await validateCompletion('two-sum', tempDir, 'cpp');
   });
 
   it('should throw ProblemError when problem not in workspace', async () => {
-    await rejects(() => validateCompletion('non-existent', tempDir, 'typescript'), ProblemError);
+    await rejects(() => validateCompletion('non-existent', tempDir, 'cpp'), ProblemError);
   });
 });
 
@@ -352,13 +361,13 @@ describe('markCompleted', () => {
 
   it('should archive problem when noArchive is false', async () => {
     await challengeCommand({ _: ['challenge', 'two-sum'] });
-    await markCompleted('two-sum', tempDir, 'typescript', false);
+    await markCompleted('two-sum', tempDir, 'cpp', false);
     ok(!(await pathExists(join(tempDir, 'problems', 'two-sum'))));
   });
 
   it('should keep files in workspace when noArchive is true', async () => {
     await challengeCommand({ _: ['challenge', 'two-sum'] });
-    await markCompleted('two-sum', tempDir, 'typescript', true);
+    await markCompleted('two-sum', tempDir, 'cpp', true);
     ok(await pathExists(join(tempDir, 'problems', 'two-sum')));
   });
 });

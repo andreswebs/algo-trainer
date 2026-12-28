@@ -34,12 +34,12 @@ describe('extractConfigOptions', () => {
 
   it('should extract set subcommand with key and value', () => {
     const options = extractConfigOptions({
-      _: ['config', 'set', 'language', 'python'],
+      _: ['config', 'set', 'language', 'cpp'],
       json: false,
     });
     deepStrictEqual(options.subcommand, 'set');
     deepStrictEqual(options.key, 'language');
-    deepStrictEqual(options.value, 'python');
+    deepStrictEqual(options.value, 'cpp');
   });
 
   it('should extract reset subcommand', () => {
@@ -148,7 +148,7 @@ describe('configCommand', () => {
   describe('set subcommand', () => {
     it('should set language value', async () => {
       const result = await configCommand({
-        _: ['config', 'set', 'language', 'python'],
+        _: ['config', 'set', 'language', 'cpp'],
         json: false,
       });
 
@@ -310,13 +310,13 @@ describe('configCommand', () => {
     it('should reset specific key to default', async () => {
       // First set a non-default value
       await configCommand({
-        _: ['config', 'set', 'language', 'python'],
+        _: ['config', 'set', 'preferences.templateStyle', 'minimal'],
         json: false,
       });
 
       // Then reset it
       const result = await configCommand({
-        _: ['config', 'reset', 'language'],
+        _: ['config', 'reset', 'preferences.templateStyle'],
         json: false,
       });
 
@@ -327,7 +327,7 @@ describe('configCommand', () => {
     it('should reset all configuration to defaults', async () => {
       // Set some non-default values
       await configCommand({
-        _: ['config', 'set', 'language', 'python'],
+        _: ['config', 'set', 'preferences.templateStyle', 'minimal'],
         json: false,
       });
       await configCommand({

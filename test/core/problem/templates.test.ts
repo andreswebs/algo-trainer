@@ -65,7 +65,7 @@ const mockProblem: Problem = {
 };
 
 const mockTemplateConfig = {
-  language: 'typescript' as const,
+  language: 'cpp' as const,
   style: 'minimal' as const,
   includeImports: true,
   includeTypes: true,
@@ -318,7 +318,7 @@ test('replacePlaceholders - handles no placeholders', () => {
 test('resolveTemplatePath - throws error for non-existent template', async () => {
   await assertRejectsWith(
     async () => {
-      await resolveTemplatePath('typescript', 'minimal', 'nonexistent' as TemplateKind);
+      await resolveTemplatePath('cpp', 'minimal', 'nonexistent' as TemplateKind);
     },
     TemplateError,
     'Template file not found',

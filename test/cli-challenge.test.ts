@@ -19,6 +19,7 @@ import type { Args } from '../src/cli/types.ts';
 import { configManager } from '../src/config/manager.ts';
 import { getConfigPaths } from '../src/config/paths.ts';
 import { initWorkspace, ProblemManager } from '../src/core/mod.ts';
+import type { SupportedLanguage } from '../src/types/global.ts';
 
 describe('extractChallengeOptions', () => {
   it('should extract slug from first positional arg', () => {
@@ -72,15 +73,15 @@ describe('extractChallengeOptions', () => {
   });
 
   it('should extract language with --language flag', () => {
-    const args: Args = { _: ['challenge'], language: 'python' };
+    const args: Args = { _: ['challenge'], language: 'cpp' };
     const options = extractChallengeOptions(args);
-    deepStrictEqual(options.language, 'python');
+    deepStrictEqual(options.language, 'cpp');
   });
 
   it('should extract language with -l flag', () => {
-    const args: Args = { _: ['challenge'], l: 'java' };
+    const args: Args = { _: ['challenge'], l: 'cpp' };
     const options = extractChallengeOptions(args);
-    deepStrictEqual(options.language, 'java');
+    deepStrictEqual(options.language, 'cpp');
   });
 
   it('should extract force with --force flag', () => {
@@ -105,13 +106,13 @@ describe('extractChallengeOptions', () => {
     const args: Args = {
       _: ['challenge', 'easy'],
       category: 'array',
-      language: 'python',
+      language: 'cpp',
       force: true,
     };
     const options = extractChallengeOptions(args);
     deepStrictEqual(options.difficulty, 'easy');
     deepStrictEqual(options.category, 'array');
-    deepStrictEqual(options.language, 'python');
+    deepStrictEqual(options.language, 'cpp');
     deepStrictEqual(options.force, true);
   });
 
@@ -214,7 +215,7 @@ describe('challengeCommand', () => {
   it('should start challenge with custom language', async () => {
     const result = await challengeCommand({
       _: ['challenge', 'two-sum'],
-      language: 'python',
+      language: 'cpp',
     });
     deepStrictEqual(result.success, true);
     deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
@@ -336,14 +337,14 @@ describe('resolveLanguage', () => {
   };
 
   it('should return language specified in options', () => {
-    const options = { ...baseOptions, language: 'python' };
-    const lang = resolveLanguage(options, 'cpp');
-    deepStrictEqual(lang, 'python');
+    const options = { ...baseOptions, language: 'cpp' };
+    const lang = resolveLanguage(options, 'cobol' as SupportedLanguage);
+    deepStrictEqual(lang, 'cpp');
   });
 
   it('should return config language when no option is given', () => {
-    const lang = resolveLanguage(baseOptions, 'go');
-    deepStrictEqual(lang, 'go');
+    const lang = resolveLanguage(baseOptions, 'cpp');
+    deepStrictEqual(lang, 'cpp');
   });
 
   it('should return null for invalid language in options', () => {
@@ -378,7 +379,7 @@ describe('challengeCommand teaching guidance', () => {
   });
 
   const scriptWithIntro = (intro: string): string =>
-    `id: two-sum\ntitle: Two Sum\ndifficulty: easy\ntags: [array]\nlanguage: typescript\nsteps:\n  - type: intro\n    content: ${intro}\n`;
+    `id: two-sum\ntitle: Two Sum\ndifficulty: easy\ntags: [array]\nlanguage: cpp\nsteps:\n  - type: intro\n    content: ${intro}\n`;
 
   it('shows the built-in teaching script when the problem directory has none', async () => {
     const result = await challengeCommand({ _: ['challenge', 'two-sum'] });

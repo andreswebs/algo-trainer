@@ -128,7 +128,7 @@ test('PMS-020: File generation works through single import', async () => {
     const problem = manager.list({ limit: 1 }).problems[0];
     ok(problem != null);
 
-    const language: SupportedLanguage = 'typescript';
+    const language: SupportedLanguage = 'cpp';
 
     // Generate files
     const result = await generateProblemFiles({
@@ -182,7 +182,7 @@ test('PMS-020: Typical Phase 3 command pattern works', async () => {
       const result = await generateProblemFiles({
         problem,
         workspaceRoot: tempDir,
-        language: 'typescript',
+        language: 'cpp',
         templateStyle: 'minimal',
         overwritePolicy: 'skip',
       });
@@ -192,7 +192,7 @@ test('PMS-020: Typical Phase 3 command pattern works', async () => {
       deepStrictEqual(
         result.filesCreated.length >= 3,
         true,
-        'Should create solution, test, and README',
+        'Should create at least solution, README and metadata',
       );
 
       // Verify all generated files exist

@@ -115,7 +115,7 @@ id: "two-sum"
 title: "Two Sum"
 difficulty: "easy"
 tags: ["array", "hash-table"]
-language: "typescript"
+language: "cpp"
 steps:
   - type: intro
     content: "Welcome to Two Sum!"
@@ -134,7 +134,7 @@ steps:
     const scriptPath = join(tempDir, 'retired-trainer.yaml');
     await writeFile(
       scriptPath,
-      'id: two-sum\ntitle: Two Sum\ndifficulty: easy\ntags: [array]\nlanguage: typescript\nsteps:\n  - type: intro\n    content: Welcome\n  - type: hint\n    trigger: attempts > 1\n    content: Old hint\n',
+      'id: two-sum\ntitle: Two Sum\ndifficulty: easy\ntags: [array]\nlanguage: cpp\nsteps:\n  - type: intro\n    content: Welcome\n  - type: hint\n    trigger: attempts > 1\n    content: Old hint\n',
     );
     const output: string[] = [];
     const originalError = console.error;

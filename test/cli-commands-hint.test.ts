@@ -370,7 +370,7 @@ describe('loadProblemState', () => {
   });
 
   it('returns exists=false and empty hintsUsed when problem not in workspace', async () => {
-    const state = await loadProblemState(tempDir, 'two-sum', 'typescript');
+    const state = await loadProblemState(tempDir, 'two-sum', 'cpp');
     deepStrictEqual(state.exists, false);
     deepStrictEqual(state.hintsUsed, []);
   });
@@ -378,22 +378,22 @@ describe('loadProblemState', () => {
   it('returns exists=true when solution file is present', async () => {
     const problemDir = join(tempDir, 'problems', 'two-sum');
     await mkdir(problemDir, { recursive: true });
-    await writeFile(join(problemDir, 'solution.ts'), '// stub');
+    await writeFile(join(problemDir, 'solution.cpp'), '// stub');
 
-    const state = await loadProblemState(tempDir, 'two-sum', 'typescript');
+    const state = await loadProblemState(tempDir, 'two-sum', 'cpp');
     deepStrictEqual(state.exists, true);
   });
 
   it('returns hintsUsed from metadata when problem exists', async () => {
     const problemDir = join(tempDir, 'problems', 'two-sum');
     await mkdir(problemDir, { recursive: true });
-    await writeFile(join(problemDir, 'solution.ts'), '// stub');
+    await writeFile(join(problemDir, 'solution.cpp'), '// stub');
     await writeFile(
       join(problemDir, '.problem.json'),
       JSON.stringify({
         problemId: '1',
         slug: 'two-sum',
-        language: 'typescript',
+        language: 'cpp',
         generatedAt: new Date().toISOString(),
         templateStyle: 'documented',
         lastModified: new Date().toISOString(),
@@ -401,7 +401,7 @@ describe('loadProblemState', () => {
       }),
     );
 
-    const state = await loadProblemState(tempDir, 'two-sum', 'typescript');
+    const state = await loadProblemState(tempDir, 'two-sum', 'cpp');
     deepStrictEqual(state.exists, true);
     deepStrictEqual(state.hintsUsed, [0, 1]);
   });
@@ -453,7 +453,7 @@ describe('updateHintTracking', () => {
 
   it('does nothing when problem does not exist in workspace', async () => {
     // Should not throw even if problem doesn't exist
-    await updateHintTracking(tempDir, 'two-sum', 'typescript', false, [0], []);
+    await updateHintTracking(tempDir, 'two-sum', 'cpp', false, [0], []);
   });
 
   it('does nothing when no new hints were added', async () => {
@@ -465,7 +465,7 @@ describe('updateHintTracking', () => {
       JSON.stringify({
         problemId: '1',
         slug: 'two-sum',
-        language: 'typescript',
+        language: 'cpp',
         generatedAt: new Date().toISOString(),
         templateStyle: 'documented',
         lastModified: new Date().toISOString(),
@@ -473,7 +473,7 @@ describe('updateHintTracking', () => {
       }),
     );
 
-    await updateHintTracking(tempDir, 'two-sum', 'typescript', true, [0], [0]);
+    await updateHintTracking(tempDir, 'two-sum', 'cpp', true, [0], [0]);
 
     // Metadata should be unchanged (no new hints)
     const meta = JSON.parse(await readFile(metadataPath, 'utf8'));
@@ -489,7 +489,7 @@ describe('updateHintTracking', () => {
       JSON.stringify({
         problemId: '1',
         slug: 'two-sum',
-        language: 'typescript',
+        language: 'cpp',
         generatedAt: new Date().toISOString(),
         templateStyle: 'documented',
         lastModified: new Date().toISOString(),
@@ -497,7 +497,7 @@ describe('updateHintTracking', () => {
       }),
     );
 
-    await updateHintTracking(tempDir, 'two-sum', 'typescript', true, [0], []);
+    await updateHintTracking(tempDir, 'two-sum', 'cpp', true, [0], []);
 
     const meta = JSON.parse(await readFile(metadataPath, 'utf8'));
     deepStrictEqual(meta.hintsUsed, [0]);

@@ -39,21 +39,21 @@ const testProblem: Problem = {
   leetcodeUrl: 'https://leetcode.com/problems/two-sum/',
 };
 
-test('resolveTemplatePath - resolves existing TypeScript minimal template', async () => {
-  const path = await resolveTemplatePath('typescript', 'minimal', 'solution');
-  ok(path.includes('typescript/minimal/solution.tpl'));
+test('resolveTemplatePath - resolves existing C++ minimal template', async () => {
+  const path = await resolveTemplatePath('cpp', 'minimal', 'solution');
+  ok(path.includes('cpp/minimal/solution.tpl'));
 });
 
-test('resolveTemplatePath - resolves existing Python documented template', async () => {
-  const path = await resolveTemplatePath('python', 'documented', 'readme');
-  ok(path.includes('python/documented/readme.tpl'));
+test('resolveTemplatePath - resolves existing C++ documented template', async () => {
+  const path = await resolveTemplatePath('cpp', 'documented', 'readme');
+  ok(path.includes('cpp/documented/readme.tpl'));
 });
 
-test('renderTemplate - renders TypeScript minimal solution template', async () => {
+test('renderTemplate - renders C++ minimal solution template', async () => {
   const context: TemplateContext = {
     problem: testProblem,
     config: {
-      language: 'typescript',
+      language: 'cpp',
       style: 'minimal',
       includeImports: true,
       includeTypes: true,
@@ -70,11 +70,11 @@ test('renderTemplate - renders TypeScript minimal solution template', async () =
   deepStrictEqual(rendered.includes('{{FUNCTION_NAME}}'), false);
 });
 
-test('renderTemplate - renders TypeScript minimal readme template', async () => {
+test('renderTemplate - renders C++ minimal readme template', async () => {
   const context: TemplateContext = {
     problem: testProblem,
     config: {
-      language: 'typescript',
+      language: 'cpp',
       style: 'minimal',
       includeImports: true,
       includeTypes: true,
@@ -94,11 +94,11 @@ test('renderTemplate - renders TypeScript minimal readme template', async () => 
   deepStrictEqual(rendered.includes('{{EXAMPLES}}'), false);
 });
 
-test('renderTemplate - renders Python comprehensive solution template', async () => {
+test('renderTemplate - renders C++ comprehensive solution template', async () => {
   const context: TemplateContext = {
     problem: testProblem,
     config: {
-      language: 'python',
+      language: 'cpp',
       style: 'comprehensive',
       includeImports: true,
       includeTypes: true,
@@ -108,7 +108,7 @@ test('renderTemplate - renders Python comprehensive solution template', async ()
 
   const rendered = await renderTemplate(context, 'solution');
 
-  // Verify placeholder replacement and Python-specific formatting
+  // Verify placeholder replacement and language-specific formatting
   ok(rendered.includes('Two Sum'));
   ok(rendered.includes('easy')); // difficulty in lowercase
   deepStrictEqual(rendered.includes('{{PROBLEM_TITLE}}'), false);
@@ -157,7 +157,7 @@ test('renderTemplate - handles problem without optional fields', async () => {
   const context: TemplateContext = {
     problem: minimalProblem,
     config: {
-      language: 'typescript',
+      language: 'cpp',
       style: 'minimal',
       includeImports: true,
       includeTypes: true,
@@ -178,7 +178,7 @@ test('renderTemplate - uses custom placeholders when provided', async () => {
   const context: TemplateContext = {
     problem: testProblem,
     config: {
-      language: 'typescript',
+      language: 'cpp',
       style: 'comprehensive',
       includeImports: true,
       includeTypes: true,

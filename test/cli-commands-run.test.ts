@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { extractRunOptions, resolveFilePath, resolveLanguage } from '../src/cli/commands/run.ts';
 import type { Args } from '../src/cli/types.ts';
+import type { SupportedLanguage } from '../src/types/global.ts';
 
 describe('extractRunOptions', () => {
   it('extracts slug from positional args', () => {
@@ -32,9 +33,9 @@ describe('extractRunOptions', () => {
   });
 
   it('extracts language from -l short flag', () => {
-    const args: Args = { _: ['run'], l: 'python' };
+    const args: Args = { _: ['run'], l: 'cpp' };
     const opts = extractRunOptions(args);
-    deepStrictEqual(opts.language, 'python');
+    deepStrictEqual(opts.language, 'cpp');
   });
 
   it('extracts input path', () => {
@@ -102,6 +103,8 @@ describe('resolveFilePath', () => {
 });
 
 describe('resolveLanguage', () => {
+  // Differs from the language in the fixtures, so each test shows which source was used.
+  const otherLanguage = 'cobol' as SupportedLanguage;
   let tempDir: string;
 
   beforeEach(async () => {
@@ -121,7 +124,7 @@ describe('resolveLanguage', () => {
       join(tempDir, 'nonexistent-dir'),
       'cpp',
       tempDir,
-      'typescript',
+      otherLanguage,
     );
     deepStrictEqual(result, 'cpp');
   });
@@ -134,7 +137,7 @@ describe('resolveLanguage', () => {
       JSON.stringify({ slug: 'two-sum', language: 'cpp' }),
     );
 
-    const result = await resolveLanguage(problemDir, undefined, tempDir, 'typescript');
+    const result = await resolveLanguage(problemDir, undefined, tempDir, otherLanguage);
     deepStrictEqual(result, 'cpp');
   });
 
@@ -142,8 +145,8 @@ describe('resolveLanguage', () => {
     const problemDir = join(tempDir, 'problems', 'two-sum');
     await mkdir(problemDir, { recursive: true });
 
-    const result = await resolveLanguage(problemDir, undefined, tempDir, 'python');
-    deepStrictEqual(result, 'python');
+    const result = await resolveLanguage(problemDir, undefined, tempDir, otherLanguage);
+    deepStrictEqual(result, otherLanguage);
   });
 
   it('falls back to default language when .problem.json has no language field', async () => {
@@ -151,8 +154,8 @@ describe('resolveLanguage', () => {
     await mkdir(problemDir, { recursive: true });
     await writeFile(join(problemDir, '.problem.json'), JSON.stringify({ slug: 'two-sum' }));
 
-    const result = await resolveLanguage(problemDir, undefined, tempDir, 'typescript');
-    deepStrictEqual(result, 'typescript');
+    const result = await resolveLanguage(problemDir, undefined, tempDir, otherLanguage);
+    deepStrictEqual(result, otherLanguage);
   });
 
   it('falls back to default language when .problem.json is malformed', async () => {
@@ -160,7 +163,7 @@ describe('resolveLanguage', () => {
     await mkdir(problemDir, { recursive: true });
     await writeFile(join(problemDir, '.problem.json'), 'not valid json{{{');
 
-    const result = await resolveLanguage(problemDir, undefined, tempDir, 'typescript');
-    deepStrictEqual(result, 'typescript');
+    const result = await resolveLanguage(problemDir, undefined, tempDir, otherLanguage);
+    deepStrictEqual(result, otherLanguage);
   });
 });
