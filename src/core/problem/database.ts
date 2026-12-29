@@ -2,7 +2,7 @@
  * Problem database builder and indexing
  *
  * Loads all problems from disk and builds indices for fast lookups and filtering.
- * Supports both built-in problems (src/data/problems) and custom user problems
+ * Supports both built-in problems (data/problems) and custom user problems
  * (in XDG data home).
  *
  * @module core/problem/database
@@ -20,8 +20,7 @@ import { parseProblemFromFile, parseProblemFromJson } from './parser.ts';
  */
 export interface ProblemDatabaseOptions {
   /**
-   * Path to built-in problems directory.
-   * Default: 'src/data/problems' (relative to project root)
+   * Directory to read the built-in problems from, instead of the ones compiled into the program
    */
   builtInPath?: string;
 
@@ -94,7 +93,7 @@ export class ProblemDatabase {
    */
   static async load(options: ProblemDatabaseOptions): Promise<ProblemDatabase> {
     const {
-      builtInPath = 'src/data/problems',
+      builtInPath,
       loadCustomProblems = true,
       customPath,
       customProblemErrorBehavior = 'warn',
@@ -105,7 +104,7 @@ export class ProblemDatabase {
     const problems: Problem[] = [];
 
     let builtIn: Problem[];
-    if (builtInPath !== 'src/data/problems') {
+    if (builtInPath) {
       builtIn = await loadBuiltInFromDirectory(builtInPath, tracker);
     } else {
       builtIn = loadBuiltInFromGenerated(tracker);

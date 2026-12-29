@@ -2,7 +2,7 @@
 /**
  * Generate TypeScript module from problem JSON files
  *
- * This script reads all JSON files from src/data/problems/ and generates a
+ * This script reads all JSON files from data/problems/ and generates a
  * TypeScript module that exports them as constants. This allows the problems
  * to be bundled with `bun build --compile` instead of being read from the file system.
  *
@@ -15,7 +15,7 @@ import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Logger } from '../src/utils/output.ts';
 
-const PROBLEMS_DIR = 'src/data/problems';
+const PROBLEMS_DIR = 'data/problems';
 const OUTPUT_FILE = 'src/data/problems.generated.ts';
 
 interface ProblemFile {
@@ -51,7 +51,7 @@ async function main(): Promise<void> {
   lines.push('/**');
   lines.push(' * Generated problem data');
   lines.push(' *');
-  lines.push(' * This file is auto-generated from src/data/problems/*.json');
+  lines.push(' * This file is auto-generated from data/problems/*.json');
   lines.push(' * DO NOT EDIT MANUALLY - run `bun run generate-problems` to regenerate');
   lines.push(' *');
   lines.push(` * Total problems: ${problems.length}`);

@@ -42,7 +42,7 @@ describe('golden files', () => {
 
   it('leave out the harness header, which every directory has unchanged', async () => {
     const source = await readFile(
-      join(import.meta.dir, '../src/data/templates/cpp/_shared', HARNESS_HEADER),
+      join(import.meta.dir, '../data/templates/cpp/_shared', HARNESS_HEADER),
       'utf8',
     );
     const directories = new Set([...generated.keys()].map((file) => file.replace(/\/[^/]+$/, '')));

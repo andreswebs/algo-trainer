@@ -12,8 +12,8 @@ import { fileURLToPath } from 'node:url';
 import { getDataRoot } from '../src/config/paths.ts';
 
 describe('getDataRoot', () => {
-  it('resolves to src/data in source mode', () => {
-    deepStrictEqual(getDataRoot(), fileURLToPath(new URL('../src/data', import.meta.url)));
+  it('resolves to data/ in source mode', () => {
+    deepStrictEqual(getDataRoot(), fileURLToPath(new URL('../data', import.meta.url)));
   });
 
   it('contains the templates and workspace directories', async () => {

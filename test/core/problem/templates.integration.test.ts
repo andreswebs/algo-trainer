@@ -2,7 +2,7 @@
  * Integration tests for template rendering with real template files
  *
  * These tests verify that the template renderer works correctly with
- * actual template files from src/data/templates/
+ * actual template files from data/templates/
  *
  * @module test/core/problem/templates.integration
  */

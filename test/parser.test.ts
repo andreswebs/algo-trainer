@@ -175,7 +175,7 @@ test('normalizeProblem - handles invalid date strings gracefully', () => {
 });
 
 test('parseProblemFromFile - parses existing problem file', async () => {
-  const path = join(import.meta.dir, '..', 'src', 'data', 'problems', 'two-sum.json');
+  const path = join(import.meta.dir, '..', 'data', 'problems', 'two-sum.json');
   const problem = await parseProblemFromFile(path);
 
   deepStrictEqual(problem.id, '1');
@@ -185,7 +185,7 @@ test('parseProblemFromFile - parses existing problem file', async () => {
 });
 
 test('parseProblemFromFile - throws on non-existent file', async () => {
-  const path = join(import.meta.dir, '..', 'src', 'data', 'problems', 'non-existent.json');
+  const path = join(import.meta.dir, '..', 'data', 'problems', 'non-existent.json');
 
   await assertRejectsWith(
     async () => {

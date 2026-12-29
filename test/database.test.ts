@@ -461,10 +461,10 @@ test('ProblemDatabase - hasSlug returns correct values', async () => {
   }
 });
 
-test('ProblemDatabase.load - loads from real src/data/problems', async () => {
+test('ProblemDatabase.load - loads from real data/problems', async () => {
   const db = await ProblemDatabase.load({
     logger: ctx.logger,
-    builtInPath: 'src/data/problems',
+    builtInPath: 'data/problems',
     loadCustomProblems: false,
   });
 

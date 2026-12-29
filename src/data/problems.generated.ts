@@ -1,7 +1,7 @@
 /**
  * Generated problem data
  *
- * This file is auto-generated from src/data/problems/*.json
+ * This file is auto-generated from data/problems/*.json
  * DO NOT EDIT MANUALLY - run `bun run generate-problems` to regenerate
  *
  * Total problems: 64

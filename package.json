@@ -20,7 +20,7 @@
     "dev": "bun --watch src/main.ts",
     "generate-problems": "bun scripts/generate-problems.ts",
     "generate-golden": "bun scripts/generate-golden.ts",
-    "build": "bun run generate-problems && bun build --compile --asset ./src/data/templates --asset ./src/data/workspace --outfile ./bin/algo-trainer ./src/main.ts && rm -f ./.*.bun-build",
+    "build": "bun run generate-problems && bun build --compile --asset ./data/templates --asset ./data/workspace --outfile ./bin/algo-trainer ./src/main.ts && rm -f ./.*.bun-build",
     "typecheck": "bun check --no-pretty",
     "format": "biome check --write --linter-enabled=false",
     "format:check": "biome check --linter-enabled=false",
