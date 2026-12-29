@@ -9,10 +9,11 @@
  */
 
 import type { Context } from '../../context.ts';
-import { getWorkspaceStructure, isWorkspaceInitialized, ProblemManager } from '../../core/mod.ts';
+import { createErrorContext, ProblemError, WorkspaceError } from '../../error.ts';
+import { ProblemManager } from '../../problem/manager.ts';
 import type { Problem, WorkspaceStructure } from '../../types/global.ts';
-import { createErrorContext, ProblemError, WorkspaceError } from '../../utils/errors.ts';
 import type { LineReader } from '../../utils/input.ts';
+import { getWorkspaceStructure, isWorkspaceInitialized } from '../../workspace/manager.ts';
 
 /**
  * Validates that the workspace is initialized and returns its structure.

@@ -8,7 +8,7 @@
  * @module utils/output
  */
 
-import { formatError, isAlgoTrainerError } from './errors.ts';
+import { formatError, isAlgoTrainerError } from '../error.ts';
 
 /**
  * Output configuration options

@@ -53,13 +53,13 @@ If any fail, fix errors BEFORE considering task complete.
 
 - NO `any` types
 - Explicit return types on all functions
-- Use custom error classes from `src/utils/errors.ts`
+- Use custom error classes from `src/error.ts`
 - Import types with `import type` when possible
 
 ## Error Handling Pattern
 
 ```typescript
-import { createErrorContext, CustomError } from '../utils/errors.ts';
+import { createErrorContext, CustomError } from '../error.ts';
 
 try {
   // operation
@@ -136,27 +136,28 @@ bun run build
 src/
 ├── main.ts                 # Entry point
 ├── context.ts              # Context: what main passes to every command
+├── error.ts                # Custom error classes
 ├── cli/
 │   ├── main.ts            # CLI entry with arg parsing
 │   ├── commands/          # Command implementations
 │   │   └── mod.ts         # Command registry
 │   └── types.ts           # CLI types
-├── core/
-│   ├── languages/         # Practice language definitions and runners
-│   ├── problem/           # Problem management
-│   └── workspace/         # Workspace management
 ├── config/
 │   ├── manager.ts         # ConfigManager class
 │   └── paths.ts           # XDG path utilities
+├── problem/                # Problem database, manager and parser
+├── template/               # Template rendering
+├── language/               # Practice language definitions
+├── runner/                 # Runs a solution and compares its output
+├── workspace/              # Workspace paths, generated files and archive
 ├── types/
 │   └── global.ts          # Core types
 └── utils/
-    ├── errors.ts          # Custom error classes
     ├── input.ts           # Reader of standard input
     ├── output.ts          # Logger implementation
     └── validation.ts      # Input validation
 
-test/                      # Test files (*.test.ts)
+test/                      # Test files (*.test.ts), at the path that mirrors their subject
 ```
 
 ## Adding New Features
@@ -165,7 +166,7 @@ test/                      # Test files (*.test.ts)
 
 1. Create: `src/cli/commands/newcommand.ts`
 2. Register in: `src/cli/commands/mod.ts`
-3. Add tests: `test/newcommand.test.ts`
+3. Add tests: a case for each behaviour under `test/cases/`
 
 ### Command Template
 
@@ -180,7 +181,7 @@ export async function newCommand(args: Args, ctx: Context): Promise<CommandResul
 }
 ```
 
-`src/cli/main.ts` builds the one `Context` (config, paths, logger, clock, seed, input). Code in `src/core/` and `src/utils/` takes the single value it needs, not the `Context`. `test/module-state.test.ts` rejects state at module level, and `test/layering.test.ts` rejects an import of a higher layer.
+`src/cli/main.ts` builds the one `Context` (config, paths, logger, clock, seed, input). Only `src/cli/` may use the `Context`; other code takes the single value it needs. `test/module-state.test.ts` rejects state at module level, and `test/layering.test.ts` rejects an import of a higher layer.
 
 ### New Problem
 
@@ -201,13 +202,13 @@ Add `data/problems/<slug>.json` and run `bun run generate-problems` and `bun run
 "Language" here means a language that users solve problems in. The project itself stays in TypeScript.
 
 1. Add the name to `SUPPORTED_LANGUAGES` in `src/types/global.ts`. The type checker then requires a definition.
-2. Add a `LanguageDefinition` in `src/core/languages/` and register it in `src/core/languages/mod.ts`. It needs `solutionPlaceholders` for its solution templates, and a runner that builds the solution, feeds it `input.txt` and returns its output, which `run` compares with `expected.txt`.
+2. Add a `LanguageDefinition` in `src/language/` and register it in `src/language/mod.ts`. It needs `solutionPlaceholders` for its solution templates, and a runner that builds the solution, feeds it `input.txt` and returns its output, which `run` compares with `expected.txt`.
 3. Add `solution.tpl` and `readme.tpl` in `data/templates/<language>/` for each style (`minimal`, `documented`, `comprehensive`), and the files listed in `extraFiles` and `sharedFiles` in `data/templates/<language>/_shared/`. `extraFiles` must produce `input.txt` and `expected.txt`.
 4. Add a signature for the language, with the method name that LeetCode uses, to each file in `data/problems/` and run `bun run generate-problems`.
 5. Add the name to the language lists in the three files under `completions/`.
 6. Update the available languages in `README.md`, `docs/user-guide.md` and `docs/environment-variables.md`.
 
-`test/core/languages/registry.test.ts`, `test/core/problem/signatures.test.ts` and `test/completions.test.ts` check steps 3, 4 and 5.
+`test/language/registry.test.ts`, `test/problem/signatures.test.ts` and `test/completions.test.ts` check steps 3, 4 and 5.
 
 ## Configuration System
 
@@ -287,7 +288,7 @@ await ctx.config.updateConfig({ language: 'cpp' });
 - Commands: `src/cli/commands/mod.ts`
 - Config: `src/config/manager.ts`
 - Types: `src/types/global.ts`
-- Errors: `src/utils/errors.ts`
+- Errors: `src/error.ts`
 - Package manifest: `package.json`
 
 ## Workflow Summary

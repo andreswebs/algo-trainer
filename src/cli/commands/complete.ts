@@ -11,13 +11,7 @@ import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Args } from '@std/cli/parse-args';
 import type { Context } from '../../context.ts';
-import {
-  archiveProblem,
-  getWorkspaceStructure,
-  problemExists,
-  readFolderLanguage,
-  unsupportedFolderError,
-} from '../../core/mod.ts';
+import { CommandError, createErrorContext, ProblemError, WorkspaceError } from '../../error.ts';
 import {
   type CommandResult,
   isSupportedLanguage,
@@ -26,13 +20,11 @@ import {
   type SupportedLanguage,
   type WorkspaceStructure,
 } from '../../types/global.ts';
-import {
-  CommandError,
-  createErrorContext,
-  ProblemError,
-  WorkspaceError,
-} from '../../utils/errors.ts';
 import type { Logger } from '../../utils/output.ts';
+import { archiveProblem } from '../../workspace/archive.ts';
+import { readFolderLanguage, unsupportedFolderError } from '../../workspace/folder-language.ts';
+import { problemExists } from '../../workspace/generation.ts';
+import { getWorkspaceStructure } from '../../workspace/manager.ts';
 import { ExitCode } from '../exit-codes.ts';
 import { promptSelect, promptText } from '../prompts.ts';
 import { showCommandHelp } from './help.ts';

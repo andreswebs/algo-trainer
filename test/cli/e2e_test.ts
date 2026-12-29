@@ -27,8 +27,8 @@ import { ExitCode } from '../../src/cli/exit-codes.ts';
 import type { Args } from '../../src/cli/types.ts';
 import { ENV_VARS } from '../../src/config/env.ts';
 import { DEFAULT_CONFIG } from '../../src/config/types.ts';
-import { getProblemMetadata, problemExists } from '../../src/core/mod.ts';
 import type { SupportedLanguage } from '../../src/types/global.ts';
+import { getProblemMetadata, problemExists } from '../../src/workspace/generation.ts';
 import { createTestContext } from '../helpers/context.ts';
 
 const ctx = createTestContext();

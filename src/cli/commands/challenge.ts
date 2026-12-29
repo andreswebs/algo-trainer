@@ -9,14 +9,7 @@
 import { join } from 'node:path';
 import type { Args } from '@std/cli/parse-args';
 import type { Context } from '../../context.ts';
-import {
-  generateProblemFiles,
-  getWorkspaceStructure,
-  initWorkspace,
-  isWorkspaceInitialized,
-  problemExists,
-  readFolderLanguage,
-} from '../../core/mod.ts';
+import { ProblemError, WorkspaceError } from '../../error.ts';
 import {
   type CommandResult,
   type Config,
@@ -27,9 +20,15 @@ import {
   SUPPORTED_LANGUAGES,
   type SupportedLanguage,
 } from '../../types/global.ts';
-import { ProblemError, WorkspaceError } from '../../utils/errors.ts';
 import type { Logger } from '../../utils/output.ts';
 import { parseSeed, SEED_FORMAT } from '../../utils/seed.ts';
+import { readFolderLanguage } from '../../workspace/folder-language.ts';
+import { generateProblemFiles, problemExists } from '../../workspace/generation.ts';
+import {
+  getWorkspaceStructure,
+  initWorkspace,
+  isWorkspaceInitialized,
+} from '../../workspace/manager.ts';
 import { ExitCode } from '../exit-codes.ts';
 import { promptDifficulty } from '../prompts.ts';
 import { showCommandHelp } from './help.ts';

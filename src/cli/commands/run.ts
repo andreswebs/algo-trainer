@@ -12,9 +12,8 @@ import { readFile, realpath } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import type { Args } from '@std/cli/parse-args';
 import type { Context } from '../../context.ts';
-import type { RunResult } from '../../core/languages/types.ts';
-import { readFolderLanguage, unsupportedFolderError } from '../../core/mod.ts';
-import { diffStrings, outputMatches, runSolution } from '../../core/runner.ts';
+import type { RunResult } from '../../language/types.ts';
+import { diffStrings, outputMatches, runSolution } from '../../runner/runner.ts';
 import {
   type CommandResult,
   isSupportedLanguage,
@@ -24,6 +23,7 @@ import {
 } from '../../types/global.ts';
 import { pathExists } from '../../utils/fs.ts';
 import { type Logger, outputData } from '../../utils/output.ts';
+import { readFolderLanguage, unsupportedFolderError } from '../../workspace/folder-language.ts';
 import { ExitCode, getExitCodeForError } from '../exit-codes.ts';
 import { showCommandHelp } from './help.ts';
 import { requireProblemManager, requireWorkspace } from './shared.ts';

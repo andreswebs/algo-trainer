@@ -11,32 +11,29 @@ import { deepStrictEqual, ok } from 'node:assert/strict';
 import { mkdtemp, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { ProblemDatabase } from '../src/problem/database.ts';
+import { ProblemManager } from '../src/problem/manager.ts';
+import { renderAllTemplates, renderTemplate } from '../src/template/templates.ts';
+import type {
+  Difficulty as _Difficulty,
+  Problem as _Problem,
+  ProblemQuery as _ProblemQuery,
+  WorkspaceStructure as _WorkspaceStructure,
+  SupportedLanguage,
+} from '../src/types/global.ts';
+import { now } from '../src/utils/clock.ts';
+import { archiveProblem } from '../src/workspace/archive.ts';
 import {
-  type Difficulty as _Difficulty,
   type GenerateProblemFilesOptions as _GenerateProblemFilesOptions,
-  // Types (imported to verify they're exported, hence the underscore prefix)
-  type Problem as _Problem,
-  type ProblemQuery as _ProblemQuery,
-  type WorkspaceStructure as _WorkspaceStructure,
-  // Archive Operations
-  archiveProblem,
-  // File Generation
   generateProblemFiles,
   getProblemMetadata,
+  problemExists,
+} from '../src/workspace/generation.ts';
+import {
   getWorkspaceStructure,
-  // Workspace Management
   initWorkspace,
   isWorkspaceInitialized,
-  ProblemDatabase,
-  // Problem Management
-  ProblemManager,
-  problemExists,
-  renderAllTemplates,
-  // Template Rendering (less commonly needed, but available)
-  renderTemplate,
-  type SupportedLanguage,
-} from '../src/core/mod.ts';
-import { now } from '../src/utils/clock.ts';
+} from '../src/workspace/manager.ts';
 import { createTestContext } from './helpers/context.ts';
 import { TEMPLATES_DIR, WORKSPACE_DATA_DIR } from './helpers/paths.ts';
 
@@ -229,8 +226,8 @@ test('PMS-020: Sub-module imports still work', async () => {
   // Verify that direct imports from sub-modules still work
   // (for Phase 3 implementers who want more specific imports)
 
-  const { ProblemManager: PM1 } = await import('../src/core/problem/mod.ts');
-  const { initWorkspace: iw1 } = await import('../src/core/workspace/mod.ts');
+  const { ProblemManager: PM1 } = await import('../src/problem/manager.ts');
+  const { initWorkspace: iw1 } = await import('../src/workspace/manager.ts');
 
   ok(PM1 != null);
   ok(iw1 != null);

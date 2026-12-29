@@ -11,10 +11,10 @@ import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { resolvePaths } from '../src/config/paths.ts';
-import { ProblemManager } from '../src/core/problem/manager.ts';
-import { generateProblemFiles } from '../src/core/workspace/generation.ts';
+import { ProblemManager } from '../src/problem/manager.ts';
 import { writeTextFile } from '../src/utils/fs.ts';
 import { Logger } from '../src/utils/output.ts';
+import { generateProblemFiles } from '../src/workspace/generation.ts';
 
 export const GOLDEN_DIR = join(import.meta.dir, '..', 'test', 'golden');
 

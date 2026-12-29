@@ -16,9 +16,9 @@ import {
 import { ConfigManager } from '../config/manager.ts';
 import { resolvePaths } from '../config/paths.ts';
 import type { Context } from '../context.ts';
+import { formatError } from '../error.ts';
 import type { UserPreferences } from '../types/global.ts';
 import { now } from '../utils/clock.ts';
-import { formatError } from '../utils/errors.ts';
 import { LineReader } from '../utils/input.ts';
 import { Logger, outputData } from '../utils/output.ts';
 import { VERSION } from '../version.ts';

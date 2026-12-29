@@ -1,7 +1,7 @@
 import { describe, test } from 'bun:test';
 import { AssertionError } from 'node:assert';
 import { rejects, throws } from 'node:assert/strict';
-import { ProblemError, ValidationError } from '../../src/utils/errors.ts';
+import { ProblemError, ValidationError } from '../../src/error.ts';
 import { assertRejectsWith, assertThrowsWith } from './assert.ts';
 
 const throwProblem = (): never => {

@@ -9,6 +9,7 @@
 import type { Args } from '@std/cli/parse-args';
 import { DEFAULT_CONFIG } from '../../config/types.ts';
 import type { Context } from '../../context.ts';
+import { ValidationError } from '../../error.ts';
 import {
   type CommandResult,
   type Config,
@@ -16,7 +17,6 @@ import {
   SUPPORTED_LANGUAGES,
   type UserPreferences,
 } from '../../types/global.ts';
-import { ValidationError } from '../../utils/errors.ts';
 import { type Logger, outputData } from '../../utils/output.ts';
 import { ExitCode } from '../exit-codes.ts';
 import { showCommandHelp } from './help.ts';

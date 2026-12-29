@@ -7,13 +7,13 @@
  * @module utils/validation
  */
 
+import { ValidationError } from '../error.ts';
 import {
   type Difficulty,
   HARNESS_KINDS,
   OUTPUT_ORDERS,
   SUPPORTED_LANGUAGES,
 } from '../types/global.ts';
-import { ValidationError } from './errors.ts';
 
 /**
  * Validation result

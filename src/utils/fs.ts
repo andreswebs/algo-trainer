@@ -8,8 +8,8 @@
 
 import { lstat, mkdir, readdir, readFile, rm, rmdir, stat, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
+import { createErrorContext, FileSystemError } from '../error.ts';
 import type { FileOperationResult } from '../types/global.ts';
-import { createErrorContext, FileSystemError } from './errors.ts';
 
 /**
  * File operation options

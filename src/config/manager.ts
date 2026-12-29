@@ -7,6 +7,7 @@
  * @module config/manager
  */
 
+import { ConfigError, createErrorContext } from '../error.ts';
 import {
   type Config,
   isSupportedLanguage,
@@ -14,7 +15,6 @@ import {
   type SupportedLanguage,
   type UserPreferences,
 } from '../types/global.ts';
-import { ConfigError, createErrorContext } from '../utils/errors.ts';
 import { pathExists, readJsonFile, writeJsonFile } from '../utils/fs.ts';
 import type { Logger } from '../utils/output.ts';
 import { validateConfig, validateOrThrow } from '../utils/validation.ts';

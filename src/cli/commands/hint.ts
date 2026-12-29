@@ -8,13 +8,13 @@
 
 import type { Args } from '@std/cli/parse-args';
 import type { Context } from '../../context.ts';
+import type { CommandResult, SupportedLanguage } from '../../types/global.ts';
+import type { Logger } from '../../utils/output.ts';
 import {
   getProblemMetadata,
   problemExists,
   updateProblemMetadata,
-} from '../../core/workspace/generation.ts';
-import type { CommandResult, SupportedLanguage } from '../../types/global.ts';
-import type { Logger } from '../../utils/output.ts';
+} from '../../workspace/generation.ts';
 import { ExitCode, getExitCodeForError } from '../exit-codes.ts';
 import { showCommandHelp } from './help.ts';
 import { requireProblemManager, requireWorkspace, resolveProblem } from './shared.ts';

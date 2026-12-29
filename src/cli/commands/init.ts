@@ -9,14 +9,14 @@
 import { join, resolve } from 'node:path';
 import type { Args } from '@std/cli/parse-args';
 import type { Context } from '../../context.ts';
+import type { CommandResult } from '../../types/global.ts';
+import type { Logger } from '../../utils/output.ts';
 import {
   getWorkspaceStructure,
   initWorkspace,
   isWorkspaceInitialized,
-  WORKSPACE_RULES,
-} from '../../core/mod.ts';
-import type { CommandResult } from '../../types/global.ts';
-import type { Logger } from '../../utils/output.ts';
+} from '../../workspace/manager.ts';
+import { WORKSPACE_RULES } from '../../workspace/types.ts';
 import { ExitCode, getExitCodeForError } from '../exit-codes.ts';
 import { showCommandHelp } from './help.ts';
 

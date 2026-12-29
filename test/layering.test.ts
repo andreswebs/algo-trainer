@@ -1,6 +1,7 @@
 /**
  * The directories of `src/` are layers: a file imports only from its own layer and from the
- * layers listed here.
+ * layers listed here. The list has no cycle, so that each directory can become a Rust module that
+ * depends only on others already ported.
  */
 
 import { test } from 'bun:test';
@@ -9,14 +10,21 @@ import { join } from 'node:path';
 import { readImports } from './helpers/imports.ts';
 
 const ALLOWED: Record<string, readonly string[]> = {
-  cli: ['context.ts', 'config', 'core', 'types', 'utils'],
+  'main.ts': ['cli'],
+  cli: ['context.ts', 'config', 'language', 'problem', 'runner', 'types', 'utils', 'workspace'],
+  'context.ts': ['config', 'utils'],
   config: ['types', 'utils'],
-  core: ['types', 'utils', 'data/problems.generated.ts'],
+  workspace: ['language', 'template', 'types', 'utils'],
+  template: ['language', 'types', 'utils'],
+  runner: ['language', 'types'],
+  language: ['types', 'utils'],
+  problem: ['types', 'utils', 'data/problems.generated.ts'],
   utils: ['types'],
   types: [],
-  'context.ts': ['config', 'types', 'utils'],
-  'main.ts': ['cli', 'config', 'core', 'types', 'utils'],
+  'error.ts': ['utils'],
 };
+
+const ALLOWED_EVERYWHERE = ['error.ts', 'version.ts'];
 
 test('a file in src/ imports only from its own layer and the layers below', async () => {
   const imports = await readImports(join(import.meta.dir, '..', 'src'));
@@ -27,7 +35,10 @@ test('a file in src/ imports only from its own layer and the layers below', asyn
     const target = to.split('/')[0];
     const allowed = ALLOWED[layer] ?? [];
     return (
-      target !== layer && to !== 'version.ts' && !allowed.includes(target) && !allowed.includes(to)
+      target !== layer &&
+      !ALLOWED_EVERYWHERE.includes(to) &&
+      !allowed.includes(target) &&
+      !allowed.includes(to)
     );
   });
 
