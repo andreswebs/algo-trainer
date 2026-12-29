@@ -8,6 +8,7 @@
  */
 
 import { VERSION } from '../version.ts';
+import { now } from './clock.ts';
 
 /**
  * Base error class for all application errors
@@ -134,7 +135,7 @@ export function createErrorContext(
 ): ErrorContext {
   return {
     operation,
-    timestamp: new Date(),
+    timestamp: now(),
     platform: process.platform,
     version: VERSION,
     ...additional,

@@ -87,6 +87,21 @@ algo-trainer challenge easy
 
 The `--seed` flag of `challenge` does the same for a single command, and takes precedence over this variable.
 
+### Reproducible Output
+
+#### `SOURCE_DATE_EPOCH`
+
+**Type:** Non-negative integer, seconds since 1970-01-01 00:00:00 UTC\
+**Default:** none, the system clock is used\
+**Description:** Fixes the current time, so that two runs write identical files. It is a [common convention](https://reproducible-builds.org/docs/source-date-epoch/) and has no `AT_` prefix.
+
+```sh
+export SOURCE_DATE_EPOCH=1767225600
+algo-trainer challenge two-sum
+```
+
+The folder of a problem that you complete a second time has a suffix with the local time. Set `TZ` as well to get the same suffix on every machine. While the time is fixed, a third completion of the same problem fails, because the suffix is already used.
+
 ## Usage Examples
 
 ### Basic Setup

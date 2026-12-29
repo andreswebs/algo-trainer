@@ -14,6 +14,7 @@ import {
   type SupportedLanguage,
   type UserPreferences,
 } from '../types/global.ts';
+import { getFixedTime, SOURCE_DATE_EPOCH } from '../utils/clock.ts';
 import { logger } from '../utils/output.ts';
 import { parseSeed, SEED_FORMAT } from '../utils/seed.ts';
 
@@ -226,6 +227,7 @@ ENVIRONMENT VARIABLES:
     ${ENV_VARS.CONFIG_PATH}       Custom config file path
     ${ENV_VARS.TEMPLATE_STYLE}    Template style (${SUPPORTED_TEMPLATE_STYLES.join(', ')})
     ${ENV_VARS.SEED}              Seed for the random pick of challenge (non-negative integer)
+    ${SOURCE_DATE_EPOCH}    Fixed current time, in seconds since 1970-01-01 UTC
 
 Note: Environment variables take precedence over configuration file settings.
 `.trim();
@@ -265,6 +267,8 @@ export function validateEnvironmentVariables(): void {
       );
     }
   }
+
+  getFixedTime();
 
   const seed = getEnvSeed();
   if (seed !== undefined && parseSeed(seed) === undefined) {

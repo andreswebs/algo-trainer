@@ -47,6 +47,7 @@ import type {
   TemplateConfig,
   UserPreferences,
 } from '../../types/global.ts';
+import { now } from '../../utils/clock.ts';
 import { createErrorContext, WorkspaceError } from '../../utils/errors.ts';
 import { createDirectory, pathExists, writeTextFile } from '../../utils/fs.ts';
 import { LANGUAGES } from '../languages/mod.ts';
@@ -194,14 +195,14 @@ async function buildArtifacts(
     artifacts.push({ path: join(paths.dir, output), name: output, content });
   }
 
-  const now = new Date().toISOString();
+  const timestamp = now().toISOString();
   const metadata: ProblemWorkspaceMetadata = {
     problemId: problem.id,
     slug: problem.slug,
     language,
-    generatedAt: now,
+    generatedAt: timestamp,
     templateStyle,
-    lastModified: now,
+    lastModified: timestamp,
   };
   artifacts.push({
     path: paths.metadataFile,
@@ -404,7 +405,7 @@ export async function updateProblemMetadata(
     const updatedMetadata: ProblemWorkspaceMetadata = {
       ...currentMetadata,
       ...updates,
-      lastModified: new Date().toISOString(),
+      lastModified: now().toISOString(),
     };
 
     // Write updated metadata

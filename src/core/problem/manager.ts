@@ -18,6 +18,7 @@ import type {
   ProblemQueryResult,
   ProblemSortConfig,
 } from '../../types/global.ts';
+import { now } from '../../utils/clock.ts';
 import { createErrorContext, ProblemError } from '../../utils/errors.ts';
 import { pathExists, remove as removeFile, writeTextFile } from '../../utils/fs.ts';
 import { logger } from '../../utils/output.ts';
@@ -210,9 +211,9 @@ export class ProblemManager {
     // 3. Prepare data
     const newProblem = { ...problem };
     if (!newProblem.createdAt) {
-      newProblem.createdAt = new Date();
+      newProblem.createdAt = now();
     }
-    newProblem.updatedAt = new Date();
+    newProblem.updatedAt = now();
 
     // 4. Write to file
     const customPath = this.options.customPath || getCustomProblemsPath();
@@ -305,9 +306,9 @@ export class ProblemManager {
 
       const newProblem = { ...problem };
       if (!newProblem.createdAt) {
-        newProblem.createdAt = new Date();
+        newProblem.createdAt = now();
       }
-      newProblem.updatedAt = new Date();
+      newProblem.updatedAt = now();
 
       const filePath = join(customPath, `${newProblem.slug}.json`);
 
@@ -363,7 +364,7 @@ export class ProblemManager {
     const updatedProblem = {
       ...existing,
       ...updates,
-      updatedAt: new Date(),
+      updatedAt: now(),
     };
 
     // 4. Validate

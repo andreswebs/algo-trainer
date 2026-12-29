@@ -16,6 +16,7 @@ import type {
   TemplateConfig,
   UserPreferences,
 } from '../../types/global.ts';
+import { now } from '../../utils/clock.ts';
 import { createErrorContext, TemplateError } from '../../utils/errors.ts';
 import { pathExists } from '../../utils/fs.ts';
 import { LANGUAGES } from '../languages/mod.ts';
@@ -394,7 +395,7 @@ function buildPlaceholderValues(
     LANGUAGE: config.language,
     TEMPLATE_STYLE: config.style,
     LEETCODE_URL: problem.leetcodeUrl || 'N/A',
-    DATE: new Date().toISOString().split('T')[0], // YYYY-MM-DD format
+    DATE: now().toISOString().split('T')[0], // YYYY-MM-DD format
     ...LANGUAGES[config.language].solutionPlaceholders(signature, problem.harness),
   };
 }

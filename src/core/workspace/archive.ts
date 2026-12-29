@@ -46,6 +46,7 @@
 import { readdir, rename, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { SupportedLanguage } from '../../types/global.ts';
+import { now } from '../../utils/clock.ts';
 import { createErrorContext, WorkspaceError } from '../../utils/errors.ts';
 import { pathExists } from '../../utils/fs.ts';
 import { getArchivedProblemPaths, getProblemPaths } from './files.ts';
@@ -134,13 +135,13 @@ export interface UnarchiveResult {
  * ```
  */
 function generateTimestampSuffix(): string {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const day = String(now.getDate()).padStart(2, '0');
-  const hours = String(now.getHours()).padStart(2, '0');
-  const minutes = String(now.getMinutes()).padStart(2, '0');
-  const seconds = String(now.getSeconds()).padStart(2, '0');
+  const time = now();
+  const year = time.getFullYear();
+  const month = String(time.getMonth() + 1).padStart(2, '0');
+  const day = String(time.getDate()).padStart(2, '0');
+  const hours = String(time.getHours()).padStart(2, '0');
+  const minutes = String(time.getMinutes()).padStart(2, '0');
+  const seconds = String(time.getSeconds()).padStart(2, '0');
 
   return `${year}${month}${day}-${hours}${minutes}${seconds}`;
 }

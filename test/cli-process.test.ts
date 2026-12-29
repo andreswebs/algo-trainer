@@ -21,7 +21,7 @@ import {
   writeFile,
 } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import { ExitCode } from '../src/cli/exit-codes.ts';
 import { DEFAULT_CONFIG } from '../src/config/types.ts';
 import { pathExists } from '../src/utils/fs.ts';
@@ -207,6 +207,55 @@ describe('CLI process', () => {
       }
       fail(['challenge'], ExitCode.USAGE_ERROR, /Invalid AT_SEED: "-1"/, { AT_SEED: '-1' });
       deepStrictEqual(await readdir(cwd), []);
+    });
+  });
+
+  describe('SOURCE_DATE_EPOCH', () => {
+    const env = { SOURCE_DATE_EPOCH: '1767225600', TZ: 'UTC' };
+
+    async function filesOf(root: string): Promise<Record<string, string>> {
+      const entries = await readdir(root, { recursive: true, withFileTypes: true });
+      const files = entries.filter((entry) => entry.isFile());
+      return Object.fromEntries(
+        await Promise.all(
+          files.map(async ({ parentPath, name }) => {
+            const file = join(parentPath, name);
+            return [relative(root, file), await readFile(file, 'utf8')] as const;
+          }),
+        ),
+      );
+    }
+
+    it('makes two runs write identical files', async () => {
+      const [first, second] = [join(tempDir, 'first'), join(tempDir, 'second')];
+      for (const workspace of [first, second]) {
+        succeed(['challenge', 'two-sum'], { ...env, AT_WORKSPACE: workspace });
+      }
+      const files = await filesOf(first);
+      deepStrictEqual(await filesOf(second), files);
+      deepStrictEqual(
+        JSON.parse(files['problems/two-sum/.problem.json']).generatedAt,
+        '2026-01-01T00:00:00.000Z',
+      );
+    });
+
+    it('fixes the name of the second archive of a problem', async () => {
+      for (let i = 0; i < 2; i++) {
+        succeed(['challenge', 'two-sum'], env);
+        succeed(['complete', 'two-sum'], env);
+      }
+      deepStrictEqual((await readdir(join(cwd, 'completed'))).sort(), [
+        'two-sum',
+        'two-sum-20260101-000000',
+      ]);
+    });
+
+    it('rejects a value that is not a non-negative integer', () => {
+      for (const value of ['x', '-1', '1.5', '99999999999999']) {
+        fail(['list'], ExitCode.USAGE_ERROR, new RegExp(`Invalid SOURCE_DATE_EPOCH: "${value}"`), {
+          SOURCE_DATE_EPOCH: value,
+        });
+      }
     });
   });
 
