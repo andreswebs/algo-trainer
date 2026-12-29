@@ -1,0 +1,44 @@
+args = ["run", "clone-graph"]
+exit_code = 0
+needs = ["cmake"]
+stderr_lines = ["ℹ️  PASS — output matches expected.txt (<N>ms)"]
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+args = ["challenge", "clone-graph"]
+
+[[setup]]
+file = "problems/clone-graph/solution.cpp"
+content = '''
+// Clone Graph — https://leetcode.com/problems/clone-graph/
+
+using namespace std;
+
+#ifdef LC_LOCAL
+#include "leetcode.hpp"
+using Node = lc::GraphNode;
+#else
+#define dbg(...)
+#endif
+
+class Solution {
+public:
+    Node* cloneGraph(Node* node) {
+        // TODO: Implement your solution here
+        static unordered_map<Node*, Node*> copies;
+        if (!node) return nullptr;
+        if (copies.contains(node)) return copies[node];
+        Node* copy = copies[node] = new Node(node->val);
+        for (Node* neighbor : node->neighbors) copy->neighbors.push_back(cloneGraph(neighbor));
+        return copy;
+    }
+};
+
+#ifdef LC_LOCAL
+int main(int argc, char **argv) {
+    run(&Solution::cloneGraph, argc, argv);
+}
+#endif
+'''

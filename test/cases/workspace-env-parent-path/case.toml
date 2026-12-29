@@ -1,0 +1,5 @@
+args = ["hint", "two-sum"]
+exit_code = 4
+
+[env]
+AT_WORKSPACE = "<TMP>/../elsewhere"

@@ -5,7 +5,7 @@
  */
 
 import { afterEach, beforeEach, describe, it } from 'bun:test';
-import { deepStrictEqual, match, ok } from 'node:assert/strict';
+import { deepStrictEqual, ok } from 'node:assert/strict';
 import { Logger } from '../../src/utils/output.ts';
 
 // Helper to capture console.error output
@@ -37,6 +37,7 @@ class ConsoleErrorCapture {
   }
 }
 
+// The commands do not use these methods or arguments.
 describe('Logger class', () => {
   let logger: Logger;
   let capture: ConsoleErrorCapture;
@@ -52,36 +53,6 @@ describe('Logger class', () => {
   });
 
   describe('core logging methods', () => {
-    it('should log success messages with emoji', () => {
-      logger.setOptions({ useEmoji: true, useColors: false });
-      logger.success('Test success');
-      ok(capture.getOutput().includes('✅'));
-      ok(capture.getOutput().includes('Test success'));
-    });
-
-    it('should log success messages without emoji', () => {
-      logger.setOptions({ useEmoji: false, useColors: false });
-      logger.success('Test success');
-      ok(capture.getOutput().includes('SUCCESS:'));
-      ok(capture.getOutput().includes('Test success'));
-    });
-
-    it('should log error messages', () => {
-      logger.setOptions({ useEmoji: true, useColors: false });
-      logger.error('Test error');
-      ok(capture.getOutput().includes('❌'));
-      ok(capture.getOutput().includes('Test error'));
-    });
-
-    it('should log error messages with details', () => {
-      logger.setOptions({ useEmoji: true, useColors: false });
-      logger.error('Test error', 'Error details');
-      const output = capture.getOutput();
-      ok(output.includes('❌'));
-      ok(output.includes('Test error'));
-      ok(output.includes('Error details'));
-    });
-
     it('should log error objects', () => {
       logger.setOptions({ useEmoji: true, useColors: false, verbosity: 'normal' });
       const error = new Error('Test error object');
@@ -105,26 +76,6 @@ describe('Logger class', () => {
       const output = capture.getOutput();
       ok(output.includes('Test error without stack'));
       deepStrictEqual(output.includes('at '), false);
-    });
-
-    it('should log warning messages', () => {
-      logger.setOptions({ useEmoji: true, useColors: false });
-      logger.warn('Test warning');
-      ok(capture.getOutput().includes('⚠️'));
-      ok(capture.getOutput().includes('Test warning'));
-    });
-
-    it('should log info messages in normal mode', () => {
-      logger.setOptions({ useEmoji: true, useColors: false, verbosity: 'normal' });
-      logger.info('Test info');
-      ok(capture.getOutput().includes('ℹ️'));
-      ok(capture.getOutput().includes('Test info'));
-    });
-
-    it('should suppress info messages in quiet mode', () => {
-      logger.setOptions({ useEmoji: true, useColors: false, verbosity: 'quiet' });
-      logger.info('Test info');
-      deepStrictEqual(capture.getOutput(), '');
     });
 
     it('should log debug messages in verbose mode', () => {
@@ -161,12 +112,6 @@ describe('Logger class', () => {
   });
 
   describe('plain output methods', () => {
-    it('should log plain messages', () => {
-      logger.setOptions({ useColors: false });
-      logger.log('Plain message');
-      deepStrictEqual(capture.getOutput(), 'Plain message');
-    });
-
     it('should log multiple arguments', () => {
       logger.setOptions({ useColors: false });
       logger.log('Message', 123, true);
@@ -179,30 +124,11 @@ describe('Logger class', () => {
       ok(capture.getOutput().includes('"key"'));
       ok(capture.getOutput().includes('"value"'));
     });
-
-    it('should output newlines', () => {
-      logger.setOptions({ useColors: false });
-      logger.log('Line 1');
-      logger.newline();
-      logger.log('Line 2');
-      const lines = capture.getLines();
-      deepStrictEqual(lines.length, 3);
-      deepStrictEqual(lines[0], 'Line 1');
-      deepStrictEqual(lines[1], '');
-      deepStrictEqual(lines[2], 'Line 2');
-    });
   });
 
   describe('display formatting methods', () => {
     beforeEach(() => {
       logger.setOptions({ useColors: false });
-    });
-
-    it('should format key-value pairs with default width', () => {
-      logger.keyValue('language', 'cpp');
-      const output = capture.getOutput();
-      ok(output.includes('language:'));
-      ok(output.includes('cpp'));
     });
 
     it('should format key-value pairs with custom width', () => {
@@ -212,26 +138,9 @@ describe('Logger class', () => {
       ok(output.includes('ts'));
     });
 
-    it('should format non-string values', () => {
-      logger.keyValue('count', 42);
-      const output = capture.getOutput();
-      ok(output.includes('count:'));
-      ok(output.includes('42'));
-    });
-
-    it('should output section headers', () => {
-      logger.section('Test Section');
-      deepStrictEqual(capture.getOutput(), 'Test Section:');
-    });
-
     it('should output section headers with indent', () => {
       logger.section('Indented', 2);
       deepStrictEqual(capture.getOutput(), '  Indented:');
-    });
-
-    it('should output separator lines', () => {
-      logger.separator(10);
-      deepStrictEqual(capture.getOutput(), '──────────');
     });
 
     it('should output separator lines with custom character', () => {
@@ -248,62 +157,17 @@ describe('Logger class', () => {
       ok(lines.join('\n').includes('Content line 2'));
     });
 
-    it('should output tables with basic columns', () => {
-      const data = [
-        { name: 'Alice', age: 30 },
-        { name: 'Bob', age: 25 },
-      ];
-      logger.table(data, {
-        columns: [
-          { key: 'name', label: 'Name' },
-          { key: 'age', label: 'Age' },
-        ],
-      });
-      const output = capture.getOutput();
-      ok(output.includes('Name'));
-      ok(output.includes('Age'));
-      ok(output.includes('Alice'));
-      ok(output.includes('Bob'));
-      ok(output.includes('30'));
-      ok(output.includes('25'));
-    });
-
     it('should output empty tables gracefully', () => {
       logger.table([], {
         columns: [{ key: 'name', label: 'Name' }],
       });
       deepStrictEqual(capture.getOutput(), '');
     });
-
-    it('should align table columns to the right', () => {
-      const data = [{ num: '1' }];
-      logger.table(data, {
-        columns: [{ key: 'num', label: 'Number', width: 10, align: 'right' }],
-      });
-      const lines = capture.getLines();
-      const dataLine = lines.find((line) => line.includes('1'));
-      ok(dataLine != null);
-      match(dataLine, /\s+1/); // Should have leading spaces
-    });
   });
 
   describe('grouping methods', () => {
     beforeEach(() => {
       logger.setOptions({ useColors: false });
-    });
-
-    it('should indent content within groups', () => {
-      logger.log('Before');
-      logger.group('Group');
-      logger.log('Inside');
-      logger.groupEnd();
-      logger.log('After');
-
-      const lines = capture.getLines();
-      deepStrictEqual(lines[0], 'Before');
-      deepStrictEqual(lines[1], 'Group');
-      deepStrictEqual(lines[2], '  Inside'); // Indented
-      deepStrictEqual(lines[3], 'After');
     });
 
     it('should support nested groups', () => {
@@ -346,22 +210,6 @@ describe('Logger class', () => {
       const lines = capture.getLines();
       deepStrictEqual(lines[0], '  Inside');
       deepStrictEqual(lines[1], 'After');
-    });
-  });
-
-  describe('singleton logger instance', () => {
-    it('should export a singleton logger instance', () => {
-      deepStrictEqual(logger instanceof Logger, true);
-    });
-
-    it('should use the same instance across calls', () => {
-      logger.setOptions({ useColors: false });
-      logger.group();
-      logger.log('Test');
-      logger.groupEnd();
-
-      const lines = capture.getLines();
-      deepStrictEqual(lines[0], '  Test'); // Should be indented from group call
     });
   });
 });

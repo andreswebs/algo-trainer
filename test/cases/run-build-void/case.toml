@@ -1,0 +1,39 @@
+# A method that returns nothing: its first argument is compared.
+args = ["run", "reverse-string"]
+exit_code = 0
+needs = ["cmake"]
+stderr_lines = ["ℹ️  PASS — output matches expected.txt (<N>ms)"]
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+args = ["challenge", "reverse-string"]
+
+[[setup]]
+file = "problems/reverse-string/solution.cpp"
+content = '''
+// Reverse String — https://leetcode.com/problems/reverse-string/
+
+using namespace std;
+
+#ifdef LC_LOCAL
+#include "leetcode.hpp"
+#else
+#define dbg(...)
+#endif
+
+class Solution {
+public:
+    void reverseString(vector<char>& s) {
+        // TODO: Implement your solution here
+        ranges::reverse(s);
+    }
+};
+
+#ifdef LC_LOCAL
+int main(int argc, char **argv) {
+    run(&Solution::reverseString, argc, argv);
+}
+#endif
+'''

@@ -1,0 +1,38 @@
+args = ["run", "reverse-string"]
+exit_code = 1
+needs = ["cmake"]
+stderr_lines = ["❌ FAIL — output does not match expected.txt"]
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+args = ["challenge", "reverse-string"]
+
+[[setup]]
+file = "problems/reverse-string/solution.cpp"
+content = '''
+// Reverse String — https://leetcode.com/problems/reverse-string/
+
+using namespace std;
+
+#ifdef LC_LOCAL
+#include "leetcode.hpp"
+#else
+#define dbg(...)
+#endif
+
+class Solution {
+public:
+    void reverseString(vector<char>& s) {
+        // TODO: Implement your solution here
+        (void)s;
+    }
+};
+
+#ifdef LC_LOCAL
+int main(int argc, char **argv) {
+    run(&Solution::reverseString, argc, argv);
+}
+#endif
+'''

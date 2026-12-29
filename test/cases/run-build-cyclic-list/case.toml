@@ -1,0 +1,44 @@
+args = ["run", "linked-list-cycle"]
+exit_code = 0
+needs = ["cmake"]
+stderr_lines = ["ℹ️  PASS — output matches expected.txt (<N>ms)"]
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+args = ["challenge", "linked-list-cycle"]
+
+[[setup]]
+file = "problems/linked-list-cycle/solution.cpp"
+content = '''
+// Linked List Cycle — https://leetcode.com/problems/linked-list-cycle/
+
+using namespace std;
+
+#ifdef LC_LOCAL
+#include "leetcode.hpp"
+#else
+#define dbg(...)
+#endif
+
+class Solution {
+public:
+    bool hasCycle(ListNode *head) {
+        // TODO: Implement your solution here
+        auto slow = head, fast = head;
+        while (fast && fast->next) {
+            slow = slow->next;
+            fast = fast->next->next;
+            if (slow == fast) return true;
+        }
+        return false;
+    }
+};
+
+#ifdef LC_LOCAL
+int main(int argc, char **argv) {
+    run_as<lc::CyclicList>(&Solution::hasCycle, argc, argv);
+}
+#endif
+'''

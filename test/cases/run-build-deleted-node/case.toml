@@ -1,0 +1,50 @@
+# A node may be deleted, and the returned list may start behind a node on the stack.
+args = ["run", "remove-nth-node-from-end-of-list"]
+exit_code = 0
+needs = ["cmake"]
+stderr_lines = ["ℹ️  PASS — output matches expected.txt (<N>ms)"]
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+args = ["challenge", "remove-nth-node-from-end-of-list"]
+
+[[setup]]
+file = "problems/remove-nth-node-from-end-of-list/solution.cpp"
+content = '''
+// Remove Nth Node From End of List — https://leetcode.com/problems/remove-nth-node-from-end-of-list/
+
+using namespace std;
+
+#ifdef LC_LOCAL
+#include "leetcode.hpp"
+#else
+#define dbg(...)
+#endif
+
+class Solution {
+public:
+    ListNode* removeNthFromEnd(ListNode* head, int n) {
+        // TODO: Implement your solution here
+        ListNode dummy(0, head);
+        ListNode* last = &dummy;
+        ListNode* before = &dummy;
+        while (n-- > 0) last = last->next;
+        while (last->next) {
+            last = last->next;
+            before = before->next;
+        }
+        ListNode* removed = before->next;
+        before->next = removed->next;
+        delete removed;
+        return dummy.next;
+    }
+};
+
+#ifdef LC_LOCAL
+int main(int argc, char **argv) {
+    run(&Solution::removeNthFromEnd, argc, argv);
+}
+#endif
+'''

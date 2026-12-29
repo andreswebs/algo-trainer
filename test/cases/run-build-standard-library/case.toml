@@ -1,0 +1,44 @@
+# The standard library needs no include.
+args = ["run", "two-sum"]
+exit_code = 0
+needs = ["cmake"]
+stderr_lines = ["ℹ️  PASS — output matches expected.txt (<N>ms)"]
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+args = ["challenge", "two-sum"]
+
+[[setup]]
+file = "problems/two-sum/solution.cpp"
+content = '''
+// Two Sum — https://leetcode.com/problems/two-sum/
+
+using namespace std;
+
+#ifdef LC_LOCAL
+#include "leetcode.hpp"
+#else
+#define dbg(...)
+#endif
+
+class Solution {
+public:
+    vector<int> twoSum(vector<int>& nums, int target) {
+        // TODO: Implement your solution here
+        unordered_map<int, int> seen;
+        for (int i = 0; i < static_cast<int>(nums.size()); i++) {
+            if (seen.contains(target - nums[i])) return {seen[target - nums[i]], i};
+            seen[nums[i]] = i;
+        }
+        return {};
+    }
+};
+
+#ifdef LC_LOCAL
+int main(int argc, char **argv) {
+    run(&Solution::twoSum, argc, argv);
+}
+#endif
+'''

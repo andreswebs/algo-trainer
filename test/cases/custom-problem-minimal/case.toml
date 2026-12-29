@@ -1,9 +1,13 @@
+# The files name what the problem does not have.
 args = ["challenge", "add-one"]
 exit_code = 0
+
+[env]
+AT_TEMPLATE_STYLE = "comprehensive"
 
 [[setup]]
 args = ["init"]
 
 [[setup]]
 file = "xdg/data/algo-trainer/problems/add-one.json"
-content = "{\n  \"id\": \"9001\",\n  \"slug\": \"add-one\",\n  \"title\": \"Add One\",\n  \"difficulty\": \"easy\",\n  \"description\": \"Return `n` plus one.\",\n  \"examples\": [{ \"input\": { \"n\": 1 }, \"output\": 2 }],\n  \"constraints\": [],\n  \"hints\": [],\n  \"tags\": [],\n  \"signatures\": {\n    \"cpp\": \"int addOne(int n)\"\n  }\n}\n"
+content = "{\n  \"id\": \"9001\",\n  \"slug\": \"add-one\",\n  \"title\": \"Add One\",\n  \"difficulty\": \"easy\",\n  \"description\": \"Return `n` plus one.\",\n  \"examples\": [\n    {\n      \"input\": {\n        \"n\": 1\n      },\n      \"output\": 2\n    }\n  ],\n  \"signatures\": {\n    \"cpp\": \"int addOne(int n)\"\n  },\n  \"constraints\": [],\n  \"hints\": [],\n  \"tags\": [],\n  \"companies\": []\n}\n"

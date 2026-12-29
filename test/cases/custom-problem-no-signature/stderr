@@ -1,0 +1,14 @@
+ℹ️  Generating files for: 3Sum to 9
+✅ Started challenge: 3Sum to 9
+
+3Sum to 9 [EASY]
+ID: 9001 | Slug: 3sum-to-9
+
+Return `n` plus one.
+
+Examples: 1
+
+ℹ️  Language: cpp
+ℹ️  Template style: minimal
+ℹ️  Problem directory: <TMP>/problems/3sum-to-9
+ℹ️  Created 7 file(s)

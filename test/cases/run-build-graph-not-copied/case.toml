@@ -1,0 +1,39 @@
+args = ["run", "clone-graph"]
+exit_code = 1
+needs = ["cmake"]
+stderr_lines = ["❌ FAIL — output does not match expected.txt"]
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+args = ["challenge", "clone-graph"]
+
+[[setup]]
+file = "problems/clone-graph/solution.cpp"
+content = '''
+// Clone Graph — https://leetcode.com/problems/clone-graph/
+
+using namespace std;
+
+#ifdef LC_LOCAL
+#include "leetcode.hpp"
+using Node = lc::GraphNode;
+#else
+#define dbg(...)
+#endif
+
+class Solution {
+public:
+    Node* cloneGraph(Node* node) {
+        // TODO: Implement your solution here
+        return node;
+    }
+};
+
+#ifdef LC_LOCAL
+int main(int argc, char **argv) {
+    run(&Solution::cloneGraph, argc, argv);
+}
+#endif
+'''

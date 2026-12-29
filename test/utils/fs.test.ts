@@ -13,6 +13,7 @@ import { FileSystemError } from '../../src/error.ts';
 import { listDirectory, pathExists, remove } from '../../src/utils/fs.ts';
 import { assertRejectsWith } from '../helpers/assert.ts';
 
+// The commands do not remove files, and list only the folder of custom problems.
 describe('remove', () => {
   let dir: string;
 

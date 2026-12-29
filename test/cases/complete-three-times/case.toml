@@ -1,0 +1,26 @@
+args = ["complete", "two-sum"]
+exit_code = 0
+absent = ["problems/two-sum"]
+
+[env]
+SOURCE_DATE_EPOCH = "1767225602"
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+args = ["challenge", "two-sum"]
+
+[[setup]]
+args = ["complete", "two-sum"]
+env = { SOURCE_DATE_EPOCH = "1767225600" }
+
+[[setup]]
+args = ["challenge", "two-sum"]
+
+[[setup]]
+args = ["complete", "two-sum"]
+env = { SOURCE_DATE_EPOCH = "1767225601" }
+
+[[setup]]
+args = ["challenge", "two-sum"]

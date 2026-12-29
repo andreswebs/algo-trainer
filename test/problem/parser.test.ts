@@ -6,8 +6,6 @@
 
 import { test } from 'bun:test';
 import { deepStrictEqual } from 'node:assert/strict';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ProblemError } from '../../src/error.ts';
 import {
@@ -58,6 +56,8 @@ const MINIMAL_PROBLEM_JSON: RawProblemJson = {
   ],
 };
 
+// A run shows a problem only through its generated files and one warning for an invalid file, so the
+// parsed values and the separate errors are checked here.
 test('parseProblemFromJson - parses valid complete problem', () => {
   const json = JSON.stringify(VALID_PROBLEM_JSON);
   const problem = parseProblemFromJson(json);
@@ -174,16 +174,6 @@ test('normalizeProblem - handles invalid date strings gracefully', () => {
   deepStrictEqual(problem.metadata?.source, 'test');
 });
 
-test('parseProblemFromFile - parses existing problem file', async () => {
-  const path = join(import.meta.dir, '../..', 'data', 'problems', 'two-sum.json');
-  const problem = await parseProblemFromFile(path);
-
-  deepStrictEqual(problem.id, '1');
-  deepStrictEqual(problem.slug, 'two-sum');
-  deepStrictEqual(problem.title, 'Two Sum');
-  deepStrictEqual(problem.difficulty, 'easy');
-});
-
 test('parseProblemFromFile - throws on non-existent file', async () => {
   const path = join(import.meta.dir, '../..', 'data', 'problems', 'non-existent.json');
 
@@ -194,39 +184,6 @@ test('parseProblemFromFile - throws on non-existent file', async () => {
     ProblemError,
     'Failed to read problem file',
   );
-});
-
-test('parseProblemFromFile - throws on filename-slug mismatch', async () => {
-  const tempDir = await mkdtemp(join(tmpdir(), 'parser-test-'));
-
-  try {
-    const wrongFilename = join(tempDir, 'wrong-name.json');
-    await writeFile(wrongFilename, JSON.stringify(MINIMAL_PROBLEM_JSON));
-
-    await assertRejectsWith(
-      async () => {
-        await parseProblemFromFile(wrongFilename);
-      },
-      ProblemError,
-      'Filename must match slug',
-    );
-  } finally {
-    await rm(tempDir, { recursive: true, force: true });
-  }
-});
-
-test('parseProblemFromFile - accepts matching filename-slug', async () => {
-  const tempDir = await mkdtemp(join(tmpdir(), 'parser-test-'));
-
-  try {
-    const correctFilename = join(tempDir, 'minimal-problem.json');
-    await writeFile(correctFilename, JSON.stringify(MINIMAL_PROBLEM_JSON));
-
-    const problem = await parseProblemFromFile(correctFilename);
-    deepStrictEqual(problem.slug, 'minimal-problem');
-  } finally {
-    await rm(tempDir, { recursive: true, force: true });
-  }
 });
 
 test('parseProblemFromJson - keeps harness, outputOrder and a list of signatures', () => {

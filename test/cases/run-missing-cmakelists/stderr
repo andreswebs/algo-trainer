@@ -1,0 +1,5 @@
+ℹ️  Problem: <TMP>/problems/two-sum
+ℹ️  Language: cpp
+ℹ️  Input: <TMP>/problems/two-sum/input.txt
+❌ Run failed: Missing CMakeLists.txt in <TMP>/problems/two-sum
+❌ Command failed

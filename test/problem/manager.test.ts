@@ -82,70 +82,8 @@ async function createTestProblemsDirectory(problems: RawProblemJson[]): Promise<
   return tempDir;
 }
 
-test('ProblemManager.init - loads database', async () => {
-  const builtInDir = await createTestProblemsDirectory([PROBLEM_1]);
-
-  try {
-    const manager = new ProblemManager({
-      logger: ctx.logger,
-      now: ctx.now,
-      builtInPath: builtInDir,
-      loadCustomProblems: false,
-    });
-
-    await manager.init();
-
-    deepStrictEqual(manager.getById('1')?.slug, 'two-sum');
-  } finally {
-    await rm(builtInDir, { recursive: true, force: true });
-  }
-});
-
-test('ProblemManager.getById', async () => {
-  const builtInDir = await createTestProblemsDirectory([PROBLEM_1, PROBLEM_2]);
-
-  try {
-    const manager = new ProblemManager({
-      logger: ctx.logger,
-      now: ctx.now,
-      builtInPath: builtInDir,
-      loadCustomProblems: false,
-    });
-    await manager.init();
-
-    const problem = manager.getById('1');
-    deepStrictEqual(problem?.title, 'Two Sum');
-
-    const notFound = manager.getById('999');
-    deepStrictEqual(notFound, null);
-  } finally {
-    await rm(builtInDir, { recursive: true, force: true });
-  }
-});
-
-test('ProblemManager.getBySlug', async () => {
-  const builtInDir = await createTestProblemsDirectory([PROBLEM_1, PROBLEM_2]);
-
-  try {
-    const manager = new ProblemManager({
-      logger: ctx.logger,
-      now: ctx.now,
-      builtInPath: builtInDir,
-      loadCustomProblems: false,
-    });
-    await manager.init();
-
-    const problem = manager.getBySlug('two-sum');
-    deepStrictEqual(problem?.title, 'Two Sum');
-
-    const notFound = manager.getBySlug('unknown');
-    deepStrictEqual(notFound, null);
-  } finally {
-    await rm(builtInDir, { recursive: true, force: true });
-  }
-});
-
-test('ProblemManager.list - filters by difficulty', async () => {
+// No command uses these filters, orders and pages, or adds, changes or removes a problem.
+test('ProblemManager.list - filters by all of several tags', async () => {
   const builtInDir = await createTestProblemsDirectory([PROBLEM_1, PROBLEM_2, PROBLEM_3]);
 
   try {
@@ -157,34 +95,6 @@ test('ProblemManager.list - filters by difficulty', async () => {
     });
     await manager.init();
 
-    const result = manager.list({ difficulty: 'easy' });
-    deepStrictEqual(result.total, 2);
-
-    const result2 = manager.list({ difficulty: 'hard' });
-    deepStrictEqual(result2.total, 1);
-    deepStrictEqual(result2.problems[0].slug, 'hard-problem');
-  } finally {
-    await rm(builtInDir, { recursive: true, force: true });
-  }
-});
-
-test('ProblemManager.list - filters by tags (any)', async () => {
-  const builtInDir = await createTestProblemsDirectory([PROBLEM_1, PROBLEM_2, PROBLEM_3]);
-
-  try {
-    const manager = new ProblemManager({
-      logger: ctx.logger,
-      now: ctx.now,
-      builtInPath: builtInDir,
-      loadCustomProblems: false,
-    });
-    await manager.init();
-
-    const result = manager.list({ tags: ['array'] });
-    deepStrictEqual(result.total, 1);
-    deepStrictEqual(result.problems[0].slug, 'two-sum');
-
-    // Test with tagMatchMode 'all'
     const resultAll = manager.list({
       tags: ['array', 'hash-table'],
       tagMatchMode: 'all',
@@ -211,30 +121,6 @@ test('ProblemManager.list - filters by companies', async () => {
     const result = manager.list({ companies: ['Google'] });
     // Should match PROBLEM_1 and PROBLEM_3 which both have Google
     deepStrictEqual(result.total, 2);
-  } finally {
-    await rm(builtInDir, { recursive: true, force: true });
-  }
-});
-
-test('ProblemManager.search - filters by text', async () => {
-  const builtInDir = await createTestProblemsDirectory([PROBLEM_1, PROBLEM_2]);
-
-  try {
-    const manager = new ProblemManager({
-      logger: ctx.logger,
-      now: ctx.now,
-      builtInPath: builtInDir,
-      loadCustomProblems: false,
-    });
-    await manager.init();
-
-    const result = manager.search('reverse');
-    deepStrictEqual(result.length, 1);
-    deepStrictEqual(result[0].slug, 'reverse-string');
-
-    const result2 = manager.search('Sum');
-    deepStrictEqual(result2.length, 1);
-    deepStrictEqual(result2[0].slug, 'two-sum');
   } finally {
     await rm(builtInDir, { recursive: true, force: true });
   }
@@ -288,28 +174,6 @@ test('ProblemManager.list - pagination', async () => {
     const page2 = manager.list({ limit: 2, offset: 2 });
     deepStrictEqual(page2.problems.length, 1);
     deepStrictEqual(page2.hasMore, false);
-  } finally {
-    await rm(builtInDir, { recursive: true, force: true });
-  }
-});
-
-test('ProblemManager.getRandom', async () => {
-  const builtInDir = await createTestProblemsDirectory([PROBLEM_1]);
-
-  try {
-    const manager = new ProblemManager({
-      logger: ctx.logger,
-      now: ctx.now,
-      builtInPath: builtInDir,
-      loadCustomProblems: false,
-    });
-    await manager.init();
-
-    const random = manager.getRandom({ difficulty: 'easy' });
-    deepStrictEqual(random?.slug, 'two-sum');
-
-    const noMatch = manager.getRandom({ tags: ['non-existent'] });
-    deepStrictEqual(noMatch, null);
   } finally {
     await rm(builtInDir, { recursive: true, force: true });
   }
@@ -614,38 +478,6 @@ test('ProblemManager.add - prevents duplicate slugs', async () => {
   } finally {
     await rm(builtInDir, { recursive: true, force: true });
     await rm(customDir, { recursive: true, force: true });
-  }
-});
-
-test('ProblemManager.getRandom - with various filters', async () => {
-  const builtInDir = await createTestProblemsDirectory([PROBLEM_1, PROBLEM_2, PROBLEM_3]);
-
-  try {
-    const manager = new ProblemManager({
-      logger: ctx.logger,
-      now: ctx.now,
-      builtInPath: builtInDir,
-      loadCustomProblems: false,
-    });
-    await manager.init();
-
-    // Test with difficulty filter
-    const easyProblem = manager.getRandom({ difficulty: 'easy' });
-    deepStrictEqual(easyProblem?.difficulty, 'easy');
-
-    // Test with tags filter
-    const graphProblem = manager.getRandom({ tags: ['graph'] });
-    deepStrictEqual(graphProblem?.slug, 'hard-problem');
-
-    // Test with empty results
-    const noMatch = manager.getRandom({ difficulty: 'easy', tags: ['non-existent'] });
-    deepStrictEqual(noMatch, null);
-
-    // Test with multiple filters
-    const filtered = manager.getRandom({ difficulty: 'easy', companies: ['Google'] });
-    deepStrictEqual(filtered?.slug, 'two-sum');
-  } finally {
-    await rm(builtInDir, { recursive: true, force: true });
   }
 });
 

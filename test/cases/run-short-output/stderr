@@ -1,0 +1,18 @@
+ℹ️  Problem: <TMP>/problems/two-sum
+ℹ️  Language: cpp
+ℹ️  Input: <TMP>/problems/two-sum/input.txt
+ℹ️  Skipping build (--no-build)
+❌ FAIL — output does not match expected.txt
+ℹ️  This problem accepts the results in any order.
+--- diff (- expected, + actual) ---
+  1: [0,1]
+- 2: ---
++ 2: 
+- 3: [1,2]
++ 3: 
+- 4: ---
++ 4: 
+- 5: [0,1]
++ 5: 
+  6: 
+❌ Command failed

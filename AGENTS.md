@@ -229,6 +229,8 @@ await ctx.config.updateConfig({ language: 'cpp' });
 
 - Behaviour that a run of the program shows (output, exit code, written files): a case under `test/cases/`. The format is in `test/cases/README.md`.
 - Golden files: `test/golden/<style>/<slug>/` holds the generated directory of every bundled problem. `test/golden.test.ts` compares them. Change them only with `bun run generate-golden`, and review the difference.
+- In-process tests: only for what no run of the program shows, such as a branch that no command reaches, or the many invalid inputs of the parser and the validation. State that reason in the test file. A test that calls a command and checks its result belongs in a case.
+- `test/language/registry.test.ts`, `test/problem/signatures.test.ts` and `test/completions.test.ts` check the data and files of the repository.
 - Location: `test/` directory
 - Naming: `*.test.ts`
 - Framework: `bun:test` (`test`, `describe`, `it`, hooks) with assertions from `node:assert/strict`
@@ -279,7 +281,7 @@ await ctx.config.updateConfig({ language: 'cpp' });
 ### Test Failures
 
 - Check test environment variables
-- Mock file system operations when needed
+- A case that fails after an intended change: record it again with `AT_CASES_UPDATE=1` and review the difference
 
 ## Critical Files
 

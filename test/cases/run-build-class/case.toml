@@ -1,0 +1,70 @@
+args = ["run", "min-stack"]
+exit_code = 0
+needs = ["cmake"]
+stderr_lines = ["ℹ️  PASS — output matches expected.txt (<N>ms)"]
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+args = ["challenge", "min-stack"]
+
+[[setup]]
+file = "problems/min-stack/solution.cpp"
+content = '''
+// Min Stack — https://leetcode.com/problems/min-stack/
+
+using namespace std;
+
+#ifdef LC_LOCAL
+#include "leetcode.hpp"
+#else
+#define dbg(...)
+#endif
+
+class MinStack {
+public:
+    MinStack() {
+        // TODO: Implement your solution here
+        
+    }
+
+    void push(int value) {
+        // TODO: Implement your solution here
+        values.push_back({value, values.empty() ? value : min(value, values.back().second)});
+    }
+
+    void pop() {
+        // TODO: Implement your solution here
+        values.pop_back();
+    }
+
+    int top() {
+        // TODO: Implement your solution here
+        return values.back().first;
+    }
+
+    int getMin() {
+        // TODO: Implement your solution here
+        return values.back().second;
+    }
+
+private:
+    vector<pair<int, int>> values;
+
+public:
+    void unused() {
+    }
+};
+
+#ifdef LC_LOCAL
+int main(int argc, char **argv) {
+    run_design(lc::Design<MinStack()>{}
+        .method("push", &MinStack::push)
+        .method("pop", &MinStack::pop)
+        .method("top", &MinStack::top)
+        .method("getMin", &MinStack::getMin),
+        argc, argv);
+}
+#endif
+'''

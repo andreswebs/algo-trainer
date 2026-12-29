@@ -96,66 +96,7 @@ async function createTestProblemsDirectory(problems: RawProblemJson[]): Promise<
   return tempDir;
 }
 
-test('ProblemDatabase.load - loads problems from directory', async () => {
-  const tempDir = await createTestProblemsDirectory([PROBLEM_1, PROBLEM_2]);
-
-  try {
-    const db = await ProblemDatabase.load({
-      logger: ctx.logger,
-      builtInPath: tempDir,
-      loadCustomProblems: false,
-    });
-
-    deepStrictEqual(db.getAll().length, 2);
-  } finally {
-    await rm(tempDir, { recursive: true, force: true });
-  }
-});
-
-test('ProblemDatabase.load - builds byId index correctly', async () => {
-  const tempDir = await createTestProblemsDirectory([PROBLEM_1, PROBLEM_2]);
-
-  try {
-    const db = await ProblemDatabase.load({
-      logger: ctx.logger,
-      builtInPath: tempDir,
-      loadCustomProblems: false,
-    });
-
-    const problem1 = db.getById('1');
-    const problem2 = db.getById('2');
-    const missing = db.getById('999');
-
-    deepStrictEqual(problem1?.slug, 'two-sum');
-    deepStrictEqual(problem2?.slug, 'reverse-string');
-    deepStrictEqual(missing, null);
-  } finally {
-    await rm(tempDir, { recursive: true, force: true });
-  }
-});
-
-test('ProblemDatabase.load - builds bySlug index correctly', async () => {
-  const tempDir = await createTestProblemsDirectory([PROBLEM_1, PROBLEM_2]);
-
-  try {
-    const db = await ProblemDatabase.load({
-      logger: ctx.logger,
-      builtInPath: tempDir,
-      loadCustomProblems: false,
-    });
-
-    const problem1 = db.getBySlug('two-sum');
-    const problem2 = db.getBySlug('reverse-string');
-    const missing = db.getBySlug('non-existent');
-
-    deepStrictEqual(problem1?.id, '1');
-    deepStrictEqual(problem2?.id, '2');
-    deepStrictEqual(missing, null);
-  } finally {
-    await rm(tempDir, { recursive: true, force: true });
-  }
-});
-
+// The commands load only valid bundled problems, and filter and count without these methods.
 test('ProblemDatabase.load - builds byDifficulty index correctly', async () => {
   const tempDir = await createTestProblemsDirectory([PROBLEM_1, PROBLEM_2, PROBLEM_3, PROBLEM_4]);
 
@@ -459,18 +400,4 @@ test('ProblemDatabase - hasSlug returns correct values', async () => {
   } finally {
     await rm(tempDir, { recursive: true, force: true });
   }
-});
-
-test('ProblemDatabase.load - loads from real data/problems', async () => {
-  const db = await ProblemDatabase.load({
-    logger: ctx.logger,
-    builtInPath: 'data/problems',
-    loadCustomProblems: false,
-  });
-
-  deepStrictEqual(db.getAll().length >= 1, true);
-
-  const twoSum = db.getBySlug('two-sum');
-  deepStrictEqual(twoSum !== null, true);
-  deepStrictEqual(twoSum?.title, 'Two Sum');
 });

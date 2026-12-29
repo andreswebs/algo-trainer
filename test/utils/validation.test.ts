@@ -16,6 +16,7 @@ import {
 // validateSlug tests
 // -----------------------------------------------------------------------------
 
+// A run shows only the warning for a whole custom problem file, so each rule is checked here.
 test('validateSlug - valid kebab-case slugs', () => {
   const validSlugs = [
     'two-sum',

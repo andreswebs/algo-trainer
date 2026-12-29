@@ -1,0 +1,38 @@
+args = ["run", "remove-duplicates-from-sorted-array"]
+exit_code = 0
+needs = ["cmake"]
+stderr_lines = ["ℹ️  PASS — output matches expected.txt (<N>ms)"]
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+args = ["challenge", "remove-duplicates-from-sorted-array"]
+
+[[setup]]
+file = "problems/remove-duplicates-from-sorted-array/solution.cpp"
+content = '''
+// Remove Duplicates from Sorted Array — https://leetcode.com/problems/remove-duplicates-from-sorted-array/
+
+using namespace std;
+
+#ifdef LC_LOCAL
+#include "leetcode.hpp"
+#else
+#define dbg(...)
+#endif
+
+class Solution {
+public:
+    int removeDuplicates(vector<int>& nums) {
+        // TODO: Implement your solution here
+        return static_cast<int>(unique(nums.begin(), nums.end()) - nums.begin());
+    }
+};
+
+#ifdef LC_LOCAL
+int main(int argc, char **argv) {
+    run_in_place(&Solution::removeDuplicates, argc, argv);
+}
+#endif
+'''

@@ -1,0 +1,13 @@
+# The method name comes from the slug when the problem has no signature.
+args = ["challenge", "3sum-to-9"]
+exit_code = 0
+
+[env]
+AT_TEMPLATE_STYLE = "minimal"
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+file = "xdg/data/algo-trainer/problems/3sum-to-9.json"
+content = "{\n  \"id\": \"9001\",\n  \"slug\": \"3sum-to-9\",\n  \"title\": \"3Sum to 9\",\n  \"difficulty\": \"easy\",\n  \"description\": \"Return `n` plus one.\",\n  \"examples\": [\n    {\n      \"input\": {\n        \"n\": 1\n      },\n      \"output\": 2\n    }\n  ]\n}\n"

@@ -16,100 +16,25 @@ import {
 } from '../../src/cli/prompts.ts';
 import { createTestContext } from '../helpers/context.ts';
 
-const ctx = createTestContext();
+// No command passes a default value to these prompts.
+describe.skipIf(isInteractive())('a prompt without a terminal returns the default value', () => {
+  const { input } = createTestContext();
 
-describe('isInteractive', () => {
-  it('should return boolean indicating if terminal is interactive', () => {
-    const result = isInteractive();
-    deepStrictEqual(typeof result, 'boolean');
+  it('of promptText', async () => {
+    deepStrictEqual(await promptText(input, 'Prompt', { defaultValue: 'text' }), 'text');
+  });
+
+  it('of promptSelect', async () => {
+    const selected = await promptSelect(input, 'Choose:', ['a', 'b'], { defaultValue: 'b' });
+    deepStrictEqual(selected, 'b');
+  });
+
+  it('of promptDifficulty', async () => {
+    deepStrictEqual(await promptDifficulty(input, 'medium'), 'medium');
   });
 });
 
-describe('promptText', () => {
-  it('should return default value in non-interactive mode', async () => {
-    // In test environment (usually non-interactive), should return default
-    const result = await promptText(ctx.input, 'Test prompt', {
-      defaultValue: 'test-default',
-    });
-
-    // In non-interactive mode, should return default value
-    if (!isInteractive()) {
-      deepStrictEqual(result, 'test-default');
-    }
-  });
-
-  it('should return null when no default in non-interactive mode', async () => {
-    const result = await promptText(ctx.input, 'Test prompt');
-
-    if (!isInteractive()) {
-      deepStrictEqual(result, null);
-    }
-  });
-});
-
-describe('promptSelect', () => {
-  it('should return default value in non-interactive mode', async () => {
-    const options = ['option1', 'option2', 'option3'];
-    const result = await promptSelect(ctx.input, 'Choose:', options, {
-      defaultValue: 'option2',
-    });
-
-    if (!isInteractive()) {
-      deepStrictEqual(result, 'option2');
-    }
-  });
-
-  it('should return null when no default in non-interactive mode', async () => {
-    const options = ['option1', 'option2', 'option3'];
-    const result = await promptSelect(ctx.input, 'Choose:', options);
-
-    if (!isInteractive()) {
-      deepStrictEqual(result, null);
-    }
-  });
-
-  it('should handle string literal types correctly', async () => {
-    const options = ['easy', 'medium', 'hard'] as const;
-    const result = await promptSelect(ctx.input, 'Choose:', [...options], {
-      defaultValue: 'medium',
-    });
-
-    if (!isInteractive()) {
-      deepStrictEqual(result, 'medium');
-    }
-  });
-});
-
-describe('promptDifficulty', () => {
-  it('should return default difficulty in non-interactive mode', async () => {
-    const result = await promptDifficulty(ctx.input, 'medium');
-
-    if (!isInteractive()) {
-      deepStrictEqual(result, 'medium');
-    }
-  });
-
-  it('should return null when no default in non-interactive mode', async () => {
-    const result = await promptDifficulty(ctx.input);
-
-    if (!isInteractive()) {
-      deepStrictEqual(result, null);
-    }
-  });
-
-  it('should accept valid difficulty values', async () => {
-    const easyResult = await promptDifficulty(ctx.input, 'easy');
-    const mediumResult = await promptDifficulty(ctx.input, 'medium');
-    const hardResult = await promptDifficulty(ctx.input, 'hard');
-
-    if (!isInteractive()) {
-      deepStrictEqual(easyResult, 'easy');
-      deepStrictEqual(mediumResult, 'medium');
-      deepStrictEqual(hardResult, 'hard');
-    }
-  });
-});
-
+// A command reads one line at most, so no case shows the lines after it.
 describe('readLine', () => {
   const script = join(import.meta.dir, '../fixtures', 'read-lines.ts');
   const env = Object.fromEntries(
