@@ -181,50 +181,6 @@ export interface WorkspaceStructure {
 export type ProblemStatus = 'not-started' | 'in-progress' | 'completed' | 'archived';
 
 /**
- * User's progress on a problem
- */
-export interface ProblemProgress {
-  /** Problem identifier */
-  problemId: string;
-  /** Current status */
-  status: ProblemStatus;
-  /** Programming language used */
-  language: SupportedLanguage;
-  /** Number of attempts */
-  attempts: number;
-  /** Time spent on the problem (in minutes) */
-  timeSpent: number;
-  /** When first started */
-  startedAt: Date;
-  /** When completed (if completed) */
-  completedAt?: Date;
-  /** User's notes */
-  notes?: string;
-  /** Hints that were used */
-  hintsUsed: number[];
-  /** Best solution metrics */
-  bestSolution?: SolutionMetrics;
-}
-
-/**
- * Solution performance metrics
- */
-export interface SolutionMetrics {
-  /** Time complexity */
-  timeComplexity?: string;
-  /** Space complexity */
-  spaceComplexity?: string;
-  /** Execution time in milliseconds */
-  executionTime?: number;
-  /** Memory usage in bytes */
-  memoryUsage?: number;
-  /** Test cases passed */
-  testsPassed: number;
-  /** Total test cases */
-  totalTests: number;
-}
-
-/**
  * Template configuration for code generation
  */
 export interface TemplateConfig {

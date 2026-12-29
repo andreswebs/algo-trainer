@@ -47,16 +47,10 @@ export function getConfigPaths(): {
  */
 export function getConfigFilePaths(): {
   main: string;
-  workspace: string;
-  progress: string;
-  cache: string;
 } {
   const paths = getConfigPaths();
 
   return {
     main: joinPath(paths.config, 'config.json'),
-    workspace: joinPath(paths.state, 'workspace.json'),
-    progress: joinPath(paths.data, 'progress.json'),
-    cache: joinPath(paths.cache, 'api-cache.json'),
   };
 }

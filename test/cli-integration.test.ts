@@ -30,7 +30,7 @@ import {
   isWorkspaceInitialized,
   problemExists,
 } from '../src/core/mod.ts';
-import { getFileExtension } from '../src/core/workspace/files.ts';
+import { getSolutionFileName } from '../src/core/workspace/files.ts';
 import type { SupportedLanguage, UserPreferences } from '../src/types/global.ts';
 
 describe('CLI Integration Tests - CLI-051', () => {
@@ -153,7 +153,7 @@ describe('CLI Integration Tests - CLI-051', () => {
       const readmeStat = await stat(readmeFile);
       deepStrictEqual(readmeStat.isFile(), true);
 
-      const solutionFile = join(problemDir, `solution${getFileExtension(config.language)}`);
+      const solutionFile = join(problemDir, getSolutionFileName(config.language));
       const solutionStat = await stat(solutionFile);
       deepStrictEqual(solutionStat.isFile(), true);
     });
@@ -197,7 +197,7 @@ describe('CLI Integration Tests - CLI-051', () => {
       const structure = getWorkspaceStructure(tempDir);
       const problemDir = join(structure.problems, 'two-sum');
 
-      const solutionFile = join(problemDir, `solution${getFileExtension(config.language)}`);
+      const solutionFile = join(problemDir, getSolutionFileName(config.language));
 
       // Modify the file
       await writeFile(solutionFile, '// Modified content');

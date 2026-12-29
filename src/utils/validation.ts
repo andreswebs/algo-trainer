@@ -585,11 +585,3 @@ export function validateOrThrow<T>(
   }
   return value;
 }
-
-/**
- * Combine multiple validation results
- */
-export function combineValidationResults(...results: ValidationResult[]): ValidationResult {
-  const errors = results.flatMap((result) => result.errors);
-  return createValidationResult(errors.length === 0, errors);
-}

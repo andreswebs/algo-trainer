@@ -79,7 +79,6 @@
  * - **initWorkspace** - Create workspace directory structure
  * - **getWorkspaceStructure** - Get workspace paths
  * - **isWorkspaceInitialized** - Check if workspace is set up
- * - **validateWorkspace** - Validate workspace structure
  *
  * ### File Generation
  * - **generateProblemFiles** - Generate solution, README and language files
@@ -93,7 +92,6 @@
  *
  * ### Archive Operations
  * - **archiveProblem** - Move completed problem to archive
- * - **unarchiveProblem** - Restore archived problem
  *
  * ### File Watching
  * - **watchProblemFiles** - Watch problem files for changes

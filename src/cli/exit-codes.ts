@@ -7,20 +7,14 @@
  * @module cli/exit-codes
  */
 
-import { logger } from '../utils/output.ts';
-
 /**
  * Standard exit codes for CLI commands
  *
  * Usage:
  * ```typescript
- * import { ExitCode, exitWithCode } from './exit-codes.ts';
+ * import { ExitCode } from './exit-codes.ts';
  *
- * // Return from command
  * return { success: false, exitCode: ExitCode.WORKSPACE_ERROR };
- *
- * // Or exit immediately
- * exitWithCode(ExitCode.CONFIG_ERROR, 'Configuration file not found');
  * ```
  */
 export const ExitCode = {
@@ -42,9 +36,6 @@ export const ExitCode = {
   /** Problem not found or invalid problem identifier */
   PROBLEM_ERROR: 5,
 
-  /** Network connectivity issues or API errors */
-  NETWORK_ERROR: 6,
-
   /** File permission errors or access denied */
   PERMISSION_ERROR: 7,
 } as const;
@@ -53,30 +44,6 @@ export const ExitCode = {
  * Type for exit code values
  */
 export type ExitCodeValue = (typeof ExitCode)[keyof typeof ExitCode];
-
-/**
- * Exit immediately with the specified exit code and optional message
- *
- * This function logs the error message (if provided) and exits the process.
- * Use this for fatal errors that should immediately terminate the CLI.
- *
- * @param code - Exit code from ExitCode enum
- * @param message - Optional error message to display
- *
- * @example
- * ```typescript
- * if (!await isWorkspaceInitialized(workspace)) {
- *   exitWithCode(ExitCode.WORKSPACE_ERROR, 'Workspace not initialized. Run "algo-trainer init" first.');
- * }
- * ```
- */
-export function exitWithCode(code: ExitCodeValue, message?: string): never {
-  if (message) {
-    // Use stderr for error messages
-    logger.error(message);
-  }
-  process.exit(code);
-}
 
 /**
  * Map error types to exit codes
@@ -108,8 +75,6 @@ export function getExitCodeForError(error: unknown): ExitCodeValue {
         return ExitCode.WORKSPACE_ERROR;
       case 'ProblemError':
         return ExitCode.PROBLEM_ERROR;
-      case 'NetworkError':
-        return ExitCode.NETWORK_ERROR;
       case 'ValidationError':
         return ExitCode.USAGE_ERROR;
       case 'CommandError':
@@ -134,33 +99,4 @@ export function getExitCodeForError(error: unknown): ExitCodeValue {
   }
 
   return ExitCode.GENERAL_ERROR;
-}
-
-/**
- * Get human-readable description for an exit code
- *
- * @param code - Exit code value
- * @returns Description of what the exit code means
- */
-export function getExitCodeDescription(code: ExitCodeValue): string {
-  switch (code) {
-    case ExitCode.SUCCESS:
-      return 'Command completed successfully';
-    case ExitCode.GENERAL_ERROR:
-      return 'General or unexpected error occurred';
-    case ExitCode.USAGE_ERROR:
-      return 'Invalid arguments or incorrect command usage';
-    case ExitCode.CONFIG_ERROR:
-      return 'Configuration file issues or invalid settings';
-    case ExitCode.WORKSPACE_ERROR:
-      return 'Workspace not initialized or invalid structure';
-    case ExitCode.PROBLEM_ERROR:
-      return 'Problem not found or invalid identifier';
-    case ExitCode.NETWORK_ERROR:
-      return 'Network connectivity issues or API errors';
-    case ExitCode.PERMISSION_ERROR:
-      return 'File permission errors or access denied';
-    default:
-      return 'Unknown error';
-  }
 }

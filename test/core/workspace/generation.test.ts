@@ -9,7 +9,7 @@ import { deepStrictEqual, ok } from 'node:assert/strict';
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { getFileExtension, getProblemPaths } from '../../../src/core/workspace/files.ts';
+import { getProblemPaths } from '../../../src/core/workspace/files.ts';
 import {
   type GenerateProblemFilesOptions,
   generateProblemFiles,
@@ -539,9 +539,7 @@ test('generateProblemFiles - file extensions match language', async () => {
 
       const paths = getProblemPaths({ rootDir: workspaceRoot, language }, `test-${language}`);
 
-      // Verify solution file has correct extension using the same logic as the implementation
-      const expectedExt = getFileExtension(language);
-      deepStrictEqual(paths.solutionFile.endsWith(expectedExt), true);
+      deepStrictEqual(await pathExists(paths.solutionFile), true);
     }
   } finally {
     await cleanupTempWorkspace(workspaceRoot);

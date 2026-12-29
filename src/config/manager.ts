@@ -246,17 +246,3 @@ export async function initializeConfig(configPath?: string): Promise<Config> {
   if (configPath) configManager.setConfigPath(configPath);
   return await configManager.load();
 }
-
-/**
- * Get current configuration
- */
-export function getCurrentConfig(): Config {
-  return configManager.getConfig();
-}
-
-/**
- * Update configuration
- */
-export async function updateConfiguration(updates: Partial<Config>): Promise<void> {
-  return await configManager.updateConfig(updates);
-}

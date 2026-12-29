@@ -140,7 +140,6 @@
  * - `initWorkspace(root: string): Promise<void>` - Initialize workspace
  * - `getWorkspaceStructure(root: string): WorkspaceStructure` - Get workspace paths
  * - `isWorkspaceInitialized(root: string): Promise<boolean>` - Check if initialized
- * - `validateWorkspace(root: string): Promise<void>` - Validate workspace
  *
  * #### File Generation
  * - `generateProblemFiles(options: GenerateProblemFilesOptions): Promise<GenerationResult>` - Generate all files
@@ -149,7 +148,6 @@
  *
  * #### Archive Operations
  * - `archiveProblem(options: ArchiveOptions): Promise<ArchiveResult>` - Archive completed problem
- * - `unarchiveProblem(options: UnarchiveOptions): Promise<void>` - Restore archived problem
  *
  * ### Type Imports
  *

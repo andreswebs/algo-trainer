@@ -211,65 +211,6 @@ export async function promptSelect<T extends string>(
 }
 
 /**
- * Prompts user for yes/no confirmation.
- *
- * This is an alias for confirmAction in shared.ts for consistency.
- * Accepts 'y', 'yes', 'Y', 'YES' for confirmation.
- * Accepts 'n', 'no', 'N', 'NO' for rejection.
- *
- * @param message - Confirmation message to display
- * @param defaultValue - Default value if user just presses Enter
- * @returns Promise resolving to true if confirmed, false otherwise
- *
- * @example
- * ```ts
- * const confirmed = await promptConfirm('Overwrite existing files?');
- * if (confirmed) {
- *   // Proceed with overwrite
- * }
- * ```
- */
-export async function promptConfirm(message: string, defaultValue = false): Promise<boolean> {
-  // Check if interactive
-  if (!isInteractive()) {
-    return defaultValue;
-  }
-
-  // Format prompt with default indicator
-  const defaultIndicator = defaultValue ? '[Y/n]' : '[y/N]';
-  const prompt = `${message} ${defaultIndicator}: `;
-
-  // Write prompt to stderr and read one line from stdin
-  const line = await readLine(prompt);
-
-  if (line === null) {
-    // EOF or error, return default
-    return defaultValue;
-  }
-
-  // Parse input
-  const input = line.trim().toLowerCase();
-
-  // Empty input means use default
-  if (input === '') {
-    return defaultValue;
-  }
-
-  // Check for positive confirmation
-  if (input === 'y' || input === 'yes') {
-    return true;
-  }
-
-  // Check for negative confirmation
-  if (input === 'n' || input === 'no') {
-    return false;
-  }
-
-  // Any other input is treated as negative
-  return false;
-}
-
-/**
  * Prompts user to select a difficulty level.
  *
  * Specialized prompt for selecting problem difficulty.

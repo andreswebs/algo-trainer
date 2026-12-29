@@ -8,13 +8,7 @@ import { describe, it } from 'bun:test';
 import { deepStrictEqual } from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
-import {
-  isInteractive,
-  promptConfirm,
-  promptDifficulty,
-  promptSelect,
-  promptText,
-} from '../src/cli/prompts.ts';
+import { isInteractive, promptDifficulty, promptSelect, promptText } from '../src/cli/prompts.ts';
 
 describe('isInteractive', () => {
   it('should return boolean indicating if terminal is interactive', () => {
@@ -74,26 +68,6 @@ describe('promptSelect', () => {
 
     if (!isInteractive()) {
       deepStrictEqual(result, 'medium');
-    }
-  });
-});
-
-describe('promptConfirm', () => {
-  it('should return default value in non-interactive mode', async () => {
-    const resultTrue = await promptConfirm('Confirm?', true);
-    const resultFalse = await promptConfirm('Confirm?', false);
-
-    if (!isInteractive()) {
-      deepStrictEqual(resultTrue, true);
-      deepStrictEqual(resultFalse, false);
-    }
-  });
-
-  it('should default to false when no default specified', async () => {
-    const result = await promptConfirm('Confirm?');
-
-    if (!isInteractive()) {
-      deepStrictEqual(result, false);
     }
   });
 });

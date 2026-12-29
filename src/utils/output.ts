@@ -405,60 +405,10 @@ export function logSuccess(message: string): void {
 }
 
 /**
- * @deprecated Use `logger.error()` instead
- */
-export function logError(message: string, details?: string): void {
-  logger.error(message, details);
-}
-
-/**
- * @deprecated Use `logger.errorObject()` instead
- */
-export function logErrorObject(error: unknown): void {
-  logger.errorObject(error);
-}
-
-/**
- * @deprecated Use `logger.warn()` instead
- */
-export function logWarning(message: string): void {
-  logger.warn(message);
-}
-
-/**
- * @deprecated Use `logger.info()` instead
- */
-export function logInfo(message: string): void {
-  logger.info(message);
-}
-
-/**
- * @deprecated Use `logger.debug()` instead
- */
-export function logDebug(message: string): void {
-  logger.debug(message);
-}
-
-/**
- * @deprecated Use `logger.progress()` instead
- */
-export function logProgress(message: string): void {
-  logger.progress(message);
-}
-
-/**
  * Exit with error message
  */
 export function exitWithError(message: string, code = 1): never {
   logger.error(message);
-  process.exit(code);
-}
-
-/**
- * Exit with error object
- */
-export function exitWithErrorObject(error: unknown, code = 1): never {
-  logger.errorObject(error);
   process.exit(code);
 }
 

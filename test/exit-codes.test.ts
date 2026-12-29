@@ -6,12 +6,11 @@
 
 import { test } from 'bun:test';
 import { deepStrictEqual } from 'node:assert/strict';
-import { ExitCode, getExitCodeDescription, getExitCodeForError } from '../src/cli/exit-codes.ts';
+import { ExitCode, getExitCodeForError } from '../src/cli/exit-codes.ts';
 import {
   CommandError,
   ConfigError,
   FileSystemError,
-  NetworkError,
   ProblemError,
   ValidationError,
   WorkspaceError,
@@ -24,40 +23,7 @@ test('ExitCode - should have all required exit codes', () => {
   deepStrictEqual(ExitCode.CONFIG_ERROR, 3);
   deepStrictEqual(ExitCode.WORKSPACE_ERROR, 4);
   deepStrictEqual(ExitCode.PROBLEM_ERROR, 5);
-  deepStrictEqual(ExitCode.NETWORK_ERROR, 6);
   deepStrictEqual(ExitCode.PERMISSION_ERROR, 7);
-});
-
-test('getExitCodeDescription - should return correct descriptions', () => {
-  deepStrictEqual(getExitCodeDescription(ExitCode.SUCCESS), 'Command completed successfully');
-  deepStrictEqual(
-    getExitCodeDescription(ExitCode.GENERAL_ERROR),
-    'General or unexpected error occurred',
-  );
-  deepStrictEqual(
-    getExitCodeDescription(ExitCode.USAGE_ERROR),
-    'Invalid arguments or incorrect command usage',
-  );
-  deepStrictEqual(
-    getExitCodeDescription(ExitCode.CONFIG_ERROR),
-    'Configuration file issues or invalid settings',
-  );
-  deepStrictEqual(
-    getExitCodeDescription(ExitCode.WORKSPACE_ERROR),
-    'Workspace not initialized or invalid structure',
-  );
-  deepStrictEqual(
-    getExitCodeDescription(ExitCode.PROBLEM_ERROR),
-    'Problem not found or invalid identifier',
-  );
-  deepStrictEqual(
-    getExitCodeDescription(ExitCode.NETWORK_ERROR),
-    'Network connectivity issues or API errors',
-  );
-  deepStrictEqual(
-    getExitCodeDescription(ExitCode.PERMISSION_ERROR),
-    'File permission errors or access denied',
-  );
 });
 
 test('getExitCodeForError - should map ConfigError to CONFIG_ERROR', () => {
@@ -73,11 +39,6 @@ test('getExitCodeForError - should map WorkspaceError to WORKSPACE_ERROR', () =>
 test('getExitCodeForError - should map ProblemError to PROBLEM_ERROR', () => {
   const error = new ProblemError('Problem not found');
   deepStrictEqual(getExitCodeForError(error), ExitCode.PROBLEM_ERROR);
-});
-
-test('getExitCodeForError - should map NetworkError to NETWORK_ERROR', () => {
-  const error = new NetworkError('Connection failed');
-  deepStrictEqual(getExitCodeForError(error), ExitCode.NETWORK_ERROR);
 });
 
 test('getExitCodeForError - should map ValidationError to USAGE_ERROR', () => {

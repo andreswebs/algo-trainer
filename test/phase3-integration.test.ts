@@ -35,7 +35,6 @@ import {
   // Template Rendering (less commonly needed, but available)
   renderTemplate,
   type SupportedLanguage,
-  validateWorkspace,
 } from '../src/core/mod.ts';
 
 type _ExportedTypes = [
@@ -55,7 +54,6 @@ test('PMS-020: Core module exports all required APIs', () => {
   ok(initWorkspace != null);
   ok(getWorkspaceStructure != null);
   ok(isWorkspaceInitialized != null);
-  ok(validateWorkspace != null);
 
   // Verify file generation exports
   ok(generateProblemFiles != null);

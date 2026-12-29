@@ -82,7 +82,6 @@ Available error classes:
 - WorkspaceError
 - ValidationError
 - CommandError
-- NetworkError
 - TemplateError
 
 ## Output Rules
@@ -149,8 +148,7 @@ src/
 │   ├── manager.ts         # ConfigManager class
 │   └── paths.ts           # XDG path utilities
 ├── types/
-│   ├── global.ts          # Core types
-│   └── external.ts        # External API types
+│   └── global.ts          # Core types
 └── utils/
     ├── errors.ts          # Custom error classes
     ├── output.ts          # Logger implementation

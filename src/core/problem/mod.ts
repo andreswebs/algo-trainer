@@ -56,14 +56,12 @@
  * - **ProblemDatabase** - Lower-level database access (usually not needed)
  * - **renderTemplate**, **renderAllTemplates** - Template rendering functions
  * - **normalizeProblem**, **parseProblemFile** - Parsing utilities
- * - **escapeForTemplate** - Template escaping utilities
  * - Types: **Problem**, **ProblemQuery**, **TemplateContext**, etc.
  *
  * @module core/problem
  */
 
 export * from './database.ts';
-export * from './escaping.ts';
 export * from './manager.ts';
 export * from './parser.ts';
 export { renderAllTemplates, renderTemplate } from './templates.ts';

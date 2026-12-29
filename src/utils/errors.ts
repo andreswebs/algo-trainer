@@ -96,15 +96,6 @@ export class CommandError extends AlgoTrainerError {
 }
 
 /**
- * Network/API errors
- */
-export class NetworkError extends AlgoTrainerError {
-  constructor(message: string, context?: Record<string, unknown>) {
-    super(message, 'NETWORK_ERROR', context);
-  }
-}
-
-/**
  * Template generation errors
  */
 export class TemplateError extends AlgoTrainerError {

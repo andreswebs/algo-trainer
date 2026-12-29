@@ -26,7 +26,7 @@
  * ```
  */
 
-import { readFile, stat, writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { getDataRoot } from '../../config/paths.ts';
 import type { WorkspaceStructure } from '../../types/global.ts';
@@ -203,108 +203,6 @@ export async function isWorkspaceInitialized(root: string): Promise<boolean> {
         error instanceof Error ? error.message : String(error)
       }`,
       createErrorContext('isWorkspaceInitialized', {
-        root,
-        error: error instanceof Error ? error.message : String(error),
-      }),
-    );
-  }
-}
-
-/**
- * Validate workspace structure
- *
- * Checks that all required directories exist and are accessible.
- * More thorough than isWorkspaceInitialized - verifies directory permissions.
- *
- * @param root - The root directory of the workspace (can be relative or absolute)
- * @returns Promise that resolves if workspace is valid
- * @throws {ValidationError} If root is invalid
- * @throws {WorkspaceError} If workspace structure is invalid or inaccessible
- *
- * @example
- * ```ts
- * try {
- *   await validateWorkspace('./my-workspace');
- *   console.log('Workspace is valid');
- * } catch (error) {
- *   console.error('Workspace validation failed:', error.message);
- * }
- * ```
- */
-export async function validateWorkspace(root: string): Promise<void> {
-  try {
-    // Get workspace structure (validates root directory)
-    const structure = getWorkspaceStructure(root);
-
-    // Check if all required directories exist
-    const directories = [
-      { path: structure.root, name: 'root' },
-      { path: structure.problems, name: 'problems' },
-      { path: structure.completed, name: 'completed' },
-      { path: structure.templates, name: 'templates' },
-      { path: structure.config, name: 'config' },
-    ];
-
-    const missingDirs: string[] = [];
-
-    for (const { path, name } of directories) {
-      if (!(await pathExists(path))) {
-        missingDirs.push(name);
-      }
-    }
-
-    if (missingDirs.length > 0) {
-      throw new WorkspaceError(
-        `Workspace is not properly initialized. Missing directories: ${missingDirs.join(', ')}`,
-        createErrorContext('validateWorkspace', {
-          root,
-          missingDirectories: missingDirs,
-        }),
-      );
-    }
-
-    // Additional validation: verify directories are actually directories
-    // and are accessible
-    for (const { path, name } of directories) {
-      try {
-        const stats = await stat(path);
-        if (!stats.isDirectory()) {
-          throw new WorkspaceError(
-            `Workspace path exists but is not a directory: ${name}`,
-            createErrorContext('validateWorkspace', {
-              root,
-              invalidPath: path,
-              pathName: name,
-            }),
-          );
-        }
-      } catch (error) {
-        if (error instanceof WorkspaceError) {
-          throw error;
-        }
-        throw new WorkspaceError(
-          `Cannot access workspace directory: ${name}`,
-          createErrorContext('validateWorkspace', {
-            root,
-            directory: name,
-            error: error instanceof Error ? error.message : String(error),
-          }),
-        );
-      }
-    }
-  } catch (error) {
-    // If it's already a WorkspaceError or ValidationError, let it propagate
-    if (
-      error instanceof Error &&
-      (error.name === 'WorkspaceError' || error.name === 'ValidationError')
-    ) {
-      throw error;
-    }
-
-    // Otherwise, wrap in WorkspaceError
-    throw new WorkspaceError(
-      `Failed to validate workspace: ${error instanceof Error ? error.message : String(error)}`,
-      createErrorContext('validateWorkspace', {
         root,
         error: error instanceof Error ? error.message : String(error),
       }),

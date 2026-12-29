@@ -11,11 +11,6 @@
  * - Null byte injection
  * - Invalid characters in paths
  *
- * ## Performance
- *
- * Resolved paths are cached to improve performance for repeated operations.
- * The cache is simple and memory-efficient, suitable for typical CLI usage.
- *
  * @module core/workspace/files
  *
  * @example
@@ -43,17 +38,6 @@ import { createErrorContext, ValidationError } from '../../utils/errors.ts';
 import { LANGUAGES } from '../languages/mod.ts';
 import type { ProblemWorkspacePaths, WorkspacePathConfig, WorkspacePaths } from './types.ts';
 import { WORKSPACE_RULES } from './types.ts';
-
-/**
- * Simple cache for resolved workspace paths to improve performance.
- * Maps root directory to resolved workspace paths.
- */
-const workspacePathCache = new Map<string, WorkspacePaths>();
-
-/**
- * Maximum cache size to prevent unbounded memory growth
- */
-const MAX_CACHE_SIZE = 100;
 
 /**
  * Validates a root directory path for security and correctness
@@ -169,21 +153,9 @@ function validateLanguage(language: SupportedLanguage): void {
 }
 
 /**
- * Clear the workspace path cache
- *
- * Useful for testing or when the filesystem structure changes.
- *
- * @internal
- */
-export function clearWorkspacePathCache(): void {
-  workspacePathCache.clear();
-}
-
-/**
  * Get the main workspace directory structure
  *
  * Returns absolute paths to all key workspace directories.
- * Results are cached for improved performance on repeated calls.
  *
  * @param rootDir - The root directory of the workspace (can be relative or absolute)
  * @returns Object containing absolute paths to key workspace directories
@@ -203,49 +175,13 @@ export function getWorkspacePaths(rootDir: string): WorkspacePaths {
   // Ensure we're working with an absolute path
   const absRoot = resolve(rootDir);
 
-  // Check cache first
-  const cached = workspacePathCache.get(absRoot);
-  if (cached) {
-    return cached;
-  }
-
-  // Create new workspace paths object
-  const paths: WorkspacePaths = {
+  return {
     root: absRoot,
     problems: join(absRoot, WORKSPACE_RULES.dirs.problems),
     completed: join(absRoot, WORKSPACE_RULES.dirs.completed),
     templates: join(absRoot, WORKSPACE_RULES.dirs.templates),
     config: join(absRoot, WORKSPACE_RULES.dirs.config),
   };
-
-  // Cache the result (with size limit to prevent unbounded growth)
-  if (workspacePathCache.size >= MAX_CACHE_SIZE) {
-    // Simple eviction: clear oldest half by insertion order when cache is full
-    const keysToDelete = Array.from(workspacePathCache.keys()).slice(0, MAX_CACHE_SIZE / 2);
-    for (const key of keysToDelete) {
-      workspacePathCache.delete(key);
-    }
-  }
-  workspacePathCache.set(absRoot, paths);
-
-  return paths;
-}
-
-/**
- * Get the file extension for a given language
- *
- * @param language - The programming language
- * @returns The file extension (including the dot)
- * @throws {ValidationError} If the language is not supported
- *
- * @example
- * ```ts
- * getFileExtension('cpp'); // '.cpp'
- * ```
- */
-export function getFileExtension(language: SupportedLanguage): string {
-  validateLanguage(language);
-  return LANGUAGES[language].extension;
 }
 
 /**
@@ -363,48 +299,4 @@ function resolveProblemPaths(
     readmeFile: join(problemDir, WORKSPACE_RULES.files.readme),
     metadataFile: join(problemDir, WORKSPACE_RULES.files.metadata),
   };
-}
-
-/**
- * Check if a path is within the workspace
- *
- * Validates that a given path is inside the workspace boundaries.
- * This is useful for security checks to prevent operations outside
- * the workspace directory.
- *
- * @param workspaceRoot - The workspace root directory (can be relative or absolute)
- * @param path - The path to check (can be relative or absolute)
- * @returns True if the path is inside the workspace, false otherwise
- * @throws {ValidationError} If workspaceRoot is invalid
- *
- * @example
- * ```ts
- * isPathInWorkspace('/workspace', '/workspace/problems/two-sum'); // true
- * isPathInWorkspace('/workspace', '/tmp/other'); // false
- * isPathInWorkspace('/workspace', '/workspace/../etc'); // false
- * ```
- */
-export function isPathInWorkspace(workspaceRoot: string, path: string): boolean {
-  // If workspace root is invalid, we can't determine if path is in workspace
-  validateRootDirectory(workspaceRoot);
-
-  if (typeof path !== 'string' || path.trim().length === 0) {
-    return false;
-  }
-
-  // Check for null bytes in path (security)
-  if (path.includes('\0')) {
-    return false;
-  }
-
-  // Resolve both paths to absolute, normalized paths
-  const absRoot = resolve(workspaceRoot);
-  const absPath = resolve(path);
-
-  // Check if absPath starts with absRoot
-  // Add trailing separator to prevent false positives
-  // (e.g., /workspace should not match /workspace-other)
-  const rootWithSep = absRoot.endsWith('/') ? absRoot : `${absRoot}/`;
-
-  return absPath === absRoot || absPath.startsWith(rootWithSep);
 }

@@ -13,9 +13,8 @@ import {
   getWorkspaceStructure,
   initWorkspace,
   isWorkspaceInitialized,
-  validateWorkspace,
 } from '../src/core/workspace/mod.ts';
-import { ValidationError, WorkspaceError } from '../src/utils/errors.ts';
+import { ValidationError } from '../src/utils/errors.ts';
 import { pathExists, remove } from '../src/utils/fs.ts';
 import { assertRejectsWith } from './helpers/assert.ts';
 
@@ -258,100 +257,6 @@ test('isWorkspaceInitialized - throws ValidationError for invalid root', async (
 });
 
 // =============================================================================
-// validateWorkspace tests
-// =============================================================================
-
-test('validateWorkspace - succeeds for valid workspace', async () => {
-  const tempDir = await createTempDir();
-  try {
-    const workspaceRoot = join(tempDir, 'test-workspace');
-
-    // Initialize workspace
-    await initWorkspace(workspaceRoot);
-
-    // Validate workspace (should not throw)
-    await validateWorkspace(workspaceRoot);
-  } finally {
-    await cleanupTempDir(tempDir);
-  }
-});
-
-test('validateWorkspace - throws WorkspaceError for non-existent workspace', async () => {
-  const tempDir = await createTempDir();
-  try {
-    const workspaceRoot = join(tempDir, 'non-existent-workspace');
-
-    // Validate workspace (should throw)
-    await assertRejectsWith(
-      async () => await validateWorkspace(workspaceRoot),
-      WorkspaceError,
-      'Missing directories',
-    );
-  } finally {
-    await cleanupTempDir(tempDir);
-  }
-});
-
-test('validateWorkspace - throws WorkspaceError for partially initialized workspace', async () => {
-  const tempDir = await createTempDir();
-  try {
-    const workspaceRoot = join(tempDir, 'partial-workspace');
-
-    // Create only root and problems directory
-    await mkdir(workspaceRoot, { recursive: true });
-    await mkdir(join(workspaceRoot, 'problems'));
-
-    // Validate workspace (should throw)
-    await assertRejectsWith(
-      async () => await validateWorkspace(workspaceRoot),
-      WorkspaceError,
-      'Missing directories',
-    );
-  } finally {
-    await cleanupTempDir(tempDir);
-  }
-});
-
-test('validateWorkspace - throws WorkspaceError if path exists but is not a directory', async () => {
-  const tempDir = await createTempDir();
-  try {
-    const workspaceRoot = join(tempDir, 'test-workspace');
-
-    // Create workspace structure
-    await initWorkspace(workspaceRoot);
-
-    // Replace problems directory with a file
-    await remove(join(workspaceRoot, 'problems'), { recursive: true });
-    await writeFile(join(workspaceRoot, 'problems'), 'This is a file, not a directory');
-
-    // Validate workspace (should throw)
-    await assertRejectsWith(
-      async () => await validateWorkspace(workspaceRoot),
-      WorkspaceError,
-      'not a directory',
-    );
-  } finally {
-    await cleanupTempDir(tempDir);
-  }
-});
-
-test('validateWorkspace - throws ValidationError for invalid root', async () => {
-  await assertRejectsWith(
-    async () => await validateWorkspace(''),
-    ValidationError,
-    'cannot be empty',
-  );
-});
-
-test('validateWorkspace - throws ValidationError for path traversal', async () => {
-  await assertRejectsWith(
-    async () => await validateWorkspace('/home/user/../../../etc'),
-    ValidationError,
-    'path traversal',
-  );
-});
-
-// =============================================================================
 // Integration tests
 // =============================================================================
 
@@ -371,10 +276,7 @@ test('integration - complete workspace lifecycle', async () => {
     const afterInitState = await isWorkspaceInitialized(workspaceRoot);
     deepStrictEqual(afterInitState, true);
 
-    // 4. Validate workspace structure
-    await validateWorkspace(workspaceRoot);
-
-    // 5. Get workspace structure and verify paths
+    // 4. Get workspace structure and verify paths
     const structure = getWorkspaceStructure(workspaceRoot);
     deepStrictEqual(await pathExists(structure.root), true);
     deepStrictEqual(await pathExists(structure.problems), true);
@@ -408,9 +310,6 @@ test('integration - workspace can be re-initialized after partial deletion', asy
     // Check state (should be true)
     const finalState = await isWorkspaceInitialized(workspaceRoot);
     deepStrictEqual(finalState, true);
-
-    // Validate workspace
-    await validateWorkspace(workspaceRoot);
   } finally {
     await cleanupTempDir(tempDir);
   }

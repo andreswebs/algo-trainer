@@ -102,7 +102,6 @@ All prompt functions are available from `src/cli/prompts.ts`:
 ```typescript
 import {
   isInteractive,
-  promptConfirm,
   promptDifficulty,
   promptSelect,
   promptText,
@@ -119,9 +118,6 @@ const style = await promptSelect(
   ['minimal', 'documented', 'comprehensive'],
   { defaultValue: 'documented' },
 );
-
-// Yes/no confirmation
-const confirmed = await promptConfirm('Continue?', false);
 
 // Specialized prompts
 const difficulty = await promptDifficulty('medium');

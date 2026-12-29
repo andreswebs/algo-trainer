@@ -192,32 +192,3 @@ test('Output utilities - setOutputOptions should update options', async () => {
     resetOutputOptions();
   }
 });
-
-test('Output utilities - log functions should not throw', async () => {
-  const {
-    logSuccess,
-    logError,
-    logWarning,
-    logInfo,
-    logDebug,
-    setOutputOptions,
-    resetOutputOptions,
-  } = await import('../src/utils/output.ts');
-
-  try {
-    setOutputOptions({
-      useColors: false,
-      useEmoji: false,
-      verbosity: 'verbose',
-    });
-
-    // These should complete without throwing
-    logSuccess('Test success message');
-    logError('Test error message', 'with details');
-    logWarning('Test warning message');
-    logInfo('Test info message');
-    logDebug('Test debug message');
-  } finally {
-    resetOutputOptions();
-  }
-});
