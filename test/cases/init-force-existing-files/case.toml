@@ -1,0 +1,10 @@
+args = ["init", "given", "--force"]
+exit_code = 0
+
+[[setup]]
+file = "given/notes.txt"
+content = "mine\n"
+
+[[setup]]
+file = "given/src/main.js"
+content = "mine too\n"

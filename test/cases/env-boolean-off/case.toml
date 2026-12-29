@@ -1,0 +1,11 @@
+args = ["config", "list", "--json"]
+exit_code = 0
+
+[env]
+AT_VERBOSE = "off"
+AT_NO_COLOR = "0"
+AT_NO_EMOJI = "no"
+
+[[setup]]
+file = "xdg/config/algo-trainer/config.json"
+content = "{\n  \"version\": \"1.0.0\",\n  \"language\": \"cpp\",\n  \"workspace\": \"/configured\",\n  \"companies\": [\n    \"acme\"\n  ],\n  \"preferences\": {\n    \"templateStyle\": \"minimal\",\n    \"useColors\": false,\n    \"useEmoji\": false,\n    \"verbosity\": \"verbose\"\n  }\n}\n"

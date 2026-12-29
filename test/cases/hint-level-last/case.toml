@@ -1,0 +1,5 @@
+args = ["hint", "two-sum", "--level", "3"]
+exit_code = 0
+
+[[setup]]
+args = ["init"]

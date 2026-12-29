@@ -1,0 +1,2 @@
+args = ["list", "--difficulty", "easy", "-d", "hard", "--limit", "2", "-l", "5"]
+exit_code = 0

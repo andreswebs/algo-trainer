@@ -1,0 +1,5 @@
+args = ["config", "list", "--json"]
+exit_code = 0
+
+[env]
+AT_VERBOSE = "yes"

@@ -1,0 +1,12 @@
+ℹ️  No configuration found, creating default configuration
+ℹ️  Configuration saved successfully
+✅ Workspace initialized at: <TMP>/practice
+
+Directory structure:
+  <TMP>/practice/problems/     - Current challenges
+  <TMP>/practice/completed/   - Completed problems
+  <TMP>/practice/templates/   - Code templates
+  <TMP>/practice/config/      - Workspace config
+  <TMP>/practice/AGENTS.md - Tutor guide for AI agents
+ℹ️  Configuration saved successfully
+ℹ️  Configuration updated with new workspace path

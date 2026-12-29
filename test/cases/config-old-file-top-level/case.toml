@@ -1,0 +1,7 @@
+# A removed setting at the top level of the file does not stop the program.
+args = ["config", "set", "workspace", "/w"]
+exit_code = 0
+
+[[setup]]
+file = "xdg/config/algo-trainer/config.json"
+content = "{ \"language\": \"cpp\", \"aiEnabled\": true }\n"

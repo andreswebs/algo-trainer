@@ -1,0 +1,16 @@
+# An empty variable counts as not set.
+args = ["config", "list", "--json"]
+exit_code = 0
+
+[env]
+AT_WORKSPACE = ""
+AT_LANGUAGE = ""
+AT_TEMPLATE_STYLE = ""
+AT_VERBOSE = ""
+AT_QUIET = ""
+AT_NO_COLOR = ""
+AT_NO_EMOJI = ""
+
+[[setup]]
+file = "xdg/config/algo-trainer/config.json"
+content = "{\n  \"version\": \"1.0.0\",\n  \"language\": \"cpp\",\n  \"workspace\": \"/configured\",\n  \"companies\": [\n    \"acme\"\n  ],\n  \"preferences\": {\n    \"templateStyle\": \"minimal\",\n    \"useColors\": false,\n    \"useEmoji\": false,\n    \"verbosity\": \"verbose\"\n  }\n}\n"

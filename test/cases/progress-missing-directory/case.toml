@@ -1,0 +1,6 @@
+args = ["progress"]
+exit_code = 4
+absent = ["none"]
+
+[env]
+AT_WORKSPACE = "<TMP>/none"

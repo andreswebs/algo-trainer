@@ -1,0 +1,8 @@
+# Values from the environment are not written to the file.
+args = ["config", "set", "companies", "acme"]
+exit_code = 0
+
+[env]
+AT_WORKSPACE = "/from-env"
+AT_TEMPLATE_STYLE = "minimal"
+AT_NO_EMOJI = "1"

@@ -1,0 +1,7 @@
+args = ["config", "list", "--json"]
+exit_code = 0
+
+[env]
+AT_VERBOSE = "on"
+AT_NO_COLOR = "YES"
+AT_NO_EMOJI = "true"

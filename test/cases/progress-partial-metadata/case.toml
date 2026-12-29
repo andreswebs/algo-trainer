@@ -1,0 +1,14 @@
+# A folder without a difficulty or without tags still counts in the totals.
+args = ["progress", "--detailed"]
+exit_code = 0
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+file = "problems/a/.problem.json"
+content = "{ \"tags\": [\"array\"] }\n"
+
+[[setup]]
+file = "completed/b/.problem.json"
+content = "{ \"difficulty\": \"hard\" }\n"

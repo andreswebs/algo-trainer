@@ -1,0 +1,16 @@
+ℹ️  Generating files for: Middle of the Linked List
+✅ Started challenge: Middle of the Linked List
+
+Middle of the Linked List [EASY]
+ID: 876 | Slug: middle-of-the-linked-list
+Tags: linked-list, two-pointers, fast-slow-pointers
+
+Given `head`, the first node of a singly linked list, return the middle node. If there are two middl...
+
+Examples: 2
+Hints available: 3
+
+ℹ️  Language: cpp
+ℹ️  Template style: documented
+ℹ️  Problem directory: <TMP>/problems/middle-of-the-linked-list
+ℹ️  Created 7 file(s)

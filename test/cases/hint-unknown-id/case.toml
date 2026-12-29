@@ -1,0 +1,5 @@
+args = ["hint", "999999"]
+exit_code = 5
+
+[[setup]]
+args = ["init"]

@@ -1,0 +1,5 @@
+args = ["challenge", "easy", "-c", "linked-list"]
+exit_code = 0
+
+[[setup]]
+args = ["init"]

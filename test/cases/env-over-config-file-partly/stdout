@@ -1,0 +1,14 @@
+{
+  "language": "cpp",
+  "workspace": "/configured",
+  "companies": [
+    "acme"
+  ],
+  "preferences": {
+    "verbosity": "verbose",
+    "templateStyle": "comprehensive",
+    "useEmoji": false,
+    "useColors": false
+  },
+  "version": "1.0.0"
+}

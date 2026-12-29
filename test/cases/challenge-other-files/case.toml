@@ -1,0 +1,10 @@
+# A file that is not a problem folder stays and does not matter.
+args = ["challenge", "two-sum"]
+exit_code = 0
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+file = "problems/random.txt"
+content = "mine\n"

@@ -1,5 +1,9 @@
+# The clock is one day later than in the setup: without a new hint the metadata is not written again.
 args = ["hint", "two-sum", "--level", "1"]
 exit_code = 0
+
+[env]
+SOURCE_DATE_EPOCH = "1767312000"
 
 [[setup]]
 args = ["init"]

@@ -1,0 +1,5 @@
+args = ["config", "set", "preferences.useEmoji", "1"]
+exit_code = 0
+
+[[setup]]
+args = ["config", "set", "preferences.useEmoji", "false"]

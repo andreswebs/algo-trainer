@@ -136,15 +136,11 @@ algo-trainer challenge two-sum
 To test environment variable configuration:
 
 ```sh
-# Run tests
-bun test ./test/env.test.ts
-
-# Run integration tests
-bun test ./test/env-integration.test.ts
+bun test test/cases.test.ts -t env
 ```
 
 ## Implementation Details
 
 - **Module:** `src/config/env.ts`
 - **Integration:** `src/config/manager.ts`
-- **Tests:** `test/env.test.ts`, `test/env-integration.test.ts`
+- **Tests:** `test/config/env.test.ts`, and the cases under `test/cases/` with `env` in their name

@@ -1,0 +1,20 @@
+args = ["progress"]
+exit_code = 0
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+args = ["challenge", "two-sum"]
+
+[[setup]]
+args = ["complete", "two-sum"]
+
+[[setup]]
+args = ["challenge", "add-two-numbers"]
+
+[[setup]]
+args = ["complete", "add-two-numbers"]
+
+[[setup]]
+args = ["challenge", "min-stack"]

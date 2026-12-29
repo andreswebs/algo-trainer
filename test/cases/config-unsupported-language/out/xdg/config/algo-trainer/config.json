@@ -1,0 +1,12 @@
+{
+  "version": "1.0.0",
+  "language": "python",
+  "workspace": "",
+  "companies": [],
+  "preferences": {
+    "templateStyle": "documented",
+    "useColors": true,
+    "useEmoji": true,
+    "verbosity": "normal"
+  }
+}

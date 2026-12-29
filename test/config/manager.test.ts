@@ -1,184 +1,42 @@
-/**
- * Tests for configuration manager
- *
- * @module test/config/manager
- */
-
-import { test } from 'bun:test';
-import { deepStrictEqual, ok, rejects } from 'node:assert/strict';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { afterEach, beforeEach, describe, it } from 'bun:test';
+import { deepStrictEqual } from 'node:assert/strict';
+import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ExitCode, getExitCodeForError } from '../../src/cli/exit-codes.ts';
 import { ENV_VARS } from '../../src/config/env.ts';
-import { ConfigError } from '../../src/error.ts';
-import { SUPPORTED_LANGUAGES } from '../../src/types/global.ts';
-import { Logger } from '../../src/utils/output.ts';
 import { createTestContext } from '../helpers/context.ts';
 
-interface TestEnv {
-  tempDir: string;
-  cleanup: () => Promise<void>;
-}
+// A run of the program changes the configuration once and ends, so no case reads it afterwards.
+describe('ConfigManager after a change in the same process', () => {
+  let tempDir: string;
 
-async function setupTestEnv(): Promise<TestEnv> {
-  const tempDir = await mkdtemp(join(tmpdir(), 'algo-trainer-test-'));
+  beforeEach(async () => {
+    tempDir = await mkdtemp(join(tmpdir(), 'algo-trainer-'));
+    process.env[ENV_VARS.CONFIG_PATH] = join(tempDir, 'config.json');
+  });
 
-  const xdgKeys = ['XDG_CONFIG_HOME', 'XDG_DATA_HOME', 'XDG_CACHE_HOME', 'XDG_STATE_HOME'];
-  // Clear AT_* vars so the user's shell exports don't override the loaded config.
-  const managedKeys = [...xdgKeys, ...Object.values(ENV_VARS)];
-  const original: Record<string, string | undefined> = {};
-  for (const key of managedKeys) {
-    original[key] = process.env[key];
-    delete process.env[key];
-  }
+  afterEach(async () => {
+    delete process.env[ENV_VARS.CONFIG_PATH];
+    delete process.env[ENV_VARS.TEMPLATE_STYLE];
+    await rm(tempDir, { recursive: true, force: true });
+  });
 
-  process.env.XDG_CONFIG_HOME = `${tempDir}/config`;
-  process.env.XDG_DATA_HOME = `${tempDir}/data`;
-  process.env.XDG_CACHE_HOME = `${tempDir}/cache`;
-  process.env.XDG_STATE_HOME = `${tempDir}/state`;
+  it('returns the new values', async () => {
+    const { config } = createTestContext();
+    await config.load();
+    await config.setLanguage('cpp');
+    await config.updateConfig({ companies: ['acme'] });
 
-  return {
-    tempDir,
-    cleanup: async (): Promise<void> => {
-      for (const key of managedKeys) {
-        const value = original[key];
-        if (value === undefined) {
-          delete process.env[key];
-        } else {
-          process.env[key] = value;
-        }
-      }
-      await rm(tempDir, { recursive: true, force: true });
-    },
-  };
-}
+    deepStrictEqual(config.getConfig().language, 'cpp');
+    deepStrictEqual(config.getConfig().companies, ['acme']);
+  });
 
-test('ConfigManager - should create default config when none exists', async () => {
-  const { cleanup } = await setupTestEnv();
-  try {
-    const manager = createTestContext().config;
-    const config = await manager.load();
-
-    deepStrictEqual(config.language, 'cpp');
-    ok(config.version != null);
-  } finally {
-    await cleanup();
-  }
-});
-
-test('ConfigManager - should load and save a file that still has the removed aiEnabled setting', async () => {
-  const { tempDir, cleanup } = await setupTestEnv();
-  try {
-    const configPath = join(tempDir, 'custom.json');
-    await writeFile(configPath, JSON.stringify({ language: 'cpp', aiEnabled: true }));
-    process.env[ENV_VARS.CONFIG_PATH] = configPath;
-
-    const manager = createTestContext().config;
-    await manager.load();
-    await manager.updateConfig({ workspace: '/w' });
-
-    deepStrictEqual((await createTestContext().config.load()).workspace, '/w');
-  } finally {
-    await cleanup();
-  }
-});
-
-test('ConfigManager - should explain how to fix an unsupported language without touching the file', async () => {
-  const { tempDir, cleanup } = await setupTestEnv();
-  try {
-    const configPath = join(tempDir, 'custom.json');
-    const content = '{ "language":"python",\n  "workspace": "/w" }\n';
-    await writeFile(configPath, content);
-    process.env[ENV_VARS.CONFIG_PATH] = configPath;
-
-    await rejects(createTestContext().config.load(), (error: unknown) => {
-      ok(error instanceof ConfigError);
-      ok(error.message.includes('python'), error.message);
-      ok(error.message.includes(configPath), error.message);
-      ok(error.message.includes(SUPPORTED_LANGUAGES.join(', ')), error.message);
-      ok(!/config (set|reset)/.test(error.message), error.message);
-      deepStrictEqual(getExitCodeForError(error), ExitCode.CONFIG_ERROR);
-      return true;
-    });
-
-    deepStrictEqual(await readFile(configPath, 'utf8'), content);
-  } finally {
-    await cleanup();
-  }
-});
-
-test('ConfigManager - should not persist env overrides on update', async () => {
-  const { tempDir, cleanup } = await setupTestEnv();
-  try {
-    const manager = createTestContext().config;
-    await manager.load();
-
-    process.env[ENV_VARS.WORKSPACE] = '/env/workspace';
-    process.env[ENV_VARS.LANGUAGE] = 'cpp';
-    process.env[ENV_VARS.TEMPLATE_STYLE] = 'minimal';
-    await manager.load();
-
-    await manager.updateConfig({ companies: ['acme'] });
-    await manager.updatePreferences({ useEmoji: false });
-
-    const saved = JSON.parse(await readFile(`${tempDir}/config/algo-trainer/config.json`, 'utf8'));
-    deepStrictEqual(saved.workspace, '');
-    deepStrictEqual(saved.language, 'cpp');
-    deepStrictEqual(saved.preferences.templateStyle, 'documented');
-    deepStrictEqual(saved.companies, ['acme']);
-    deepStrictEqual(saved.preferences.useEmoji, false);
-
-    const effective = manager.getConfig();
-    deepStrictEqual(effective.workspace, '/env/workspace');
-    deepStrictEqual(effective.language, 'cpp');
-    deepStrictEqual(effective.preferences.templateStyle, 'minimal');
-    deepStrictEqual(effective.companies, ['acme']);
-  } finally {
-    await cleanup();
-  }
-});
-
-test('ConfigManager - should keep env override effective after setting same key', async () => {
-  const { tempDir, cleanup } = await setupTestEnv();
-  try {
+  it('still returns the value of the environment for a key that it overrides', async () => {
     process.env[ENV_VARS.TEMPLATE_STYLE] = 'comprehensive';
-    const manager = createTestContext().config;
-    await manager.load();
+    const { config } = createTestContext();
+    await config.load();
+    await config.updatePreferences({ templateStyle: 'minimal' });
 
-    await manager.updatePreferences({ templateStyle: 'minimal' });
-
-    const saved = JSON.parse(await readFile(`${tempDir}/config/algo-trainer/config.json`, 'utf8'));
-    deepStrictEqual(saved.preferences.templateStyle, 'minimal');
-    deepStrictEqual(manager.getConfig().preferences.templateStyle, 'comprehensive');
-  } finally {
-    await cleanup();
-  }
-});
-
-test('ConfigManager - should update configuration', async () => {
-  const { cleanup } = await setupTestEnv();
-  try {
-    const manager = createTestContext().config;
-
-    await manager.load();
-    await manager.setLanguage('cpp');
-    await manager.updateConfig({ companies: ['acme'] });
-
-    const config = manager.getConfig();
-    deepStrictEqual(config.language, 'cpp');
-    deepStrictEqual(config.companies, ['acme']);
-  } finally {
-    await cleanup();
-  }
-});
-
-test('Logger - setOptions should update options', () => {
-  const logger = new Logger();
-  logger.setOptions({ useColors: false, useEmoji: false, verbosity: 'quiet' });
-  deepStrictEqual(logger.getOptions(), {
-    useColors: false,
-    useEmoji: false,
-    verbosity: 'quiet',
+    deepStrictEqual(config.getConfig().preferences.templateStyle, 'comprehensive');
   });
 });

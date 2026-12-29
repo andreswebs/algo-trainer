@@ -1,0 +1,2 @@
+args = ["init", "<TMP>/practice"]
+exit_code = 0

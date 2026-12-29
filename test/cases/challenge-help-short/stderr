@@ -1,0 +1,26 @@
+ℹ️  No configuration found, creating default configuration
+ℹ️  Configuration saved successfully
+algo-trainer challenge - Start a new coding challenge
+
+USAGE:
+    algo-trainer challenge [difficulty]
+    algo-trainer challenge <slug>
+    algo-trainer challenge --random
+
+OPTIONS:
+    -d, --difficulty <level>   Filter by difficulty (easy, medium, hard)
+    -c, --category <cat>       Filter by category
+    -t, --topic <topic>        Filter by topic
+    -l, --language <lang>      Override default language
+    -f, --force                Overwrite existing files
+    --random                   Start random problem (any difficulty)
+    --seed <integer>           Repeat the random pick: the same seed picks the same problem
+    -h, --help                 Show this help message
+
+EXAMPLES:
+    algo-trainer challenge easy                Start an easy random challenge
+    algo-trainer challenge two-sum             Start the "two-sum" problem
+    algo-trainer challenge -d medium           Start a medium difficulty challenge
+    algo-trainer challenge -d hard -c arrays   Start a hard array problem
+    algo-trainer challenge --random            Start any random problem
+

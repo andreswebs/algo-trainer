@@ -1,0 +1,17 @@
+args = ["run", "two-sum", "--no-build", "-e", "<TMP>/files/mine.txt"]
+exit_code = 0
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+args = ["challenge", "two-sum"]
+
+[[setup]]
+file = "problems/two-sum/bin/two-sum"
+content = "#!/bin/sh\nprintf 'hello\\n'\n"
+mode = "755"
+
+[[setup]]
+file = "files/mine.txt"
+content = "hello\n"

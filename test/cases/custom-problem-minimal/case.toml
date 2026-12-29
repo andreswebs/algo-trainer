@@ -1,0 +1,9 @@
+args = ["challenge", "add-one"]
+exit_code = 0
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+file = "xdg/data/algo-trainer/problems/add-one.json"
+content = "{\n  \"id\": \"9001\",\n  \"slug\": \"add-one\",\n  \"title\": \"Add One\",\n  \"difficulty\": \"easy\",\n  \"description\": \"Return `n` plus one.\",\n  \"examples\": [{ \"input\": { \"n\": 1 }, \"output\": 2 }],\n  \"constraints\": [],\n  \"hints\": [],\n  \"tags\": [],\n  \"signatures\": {\n    \"cpp\": \"int addOne(int n)\"\n  }\n}\n"

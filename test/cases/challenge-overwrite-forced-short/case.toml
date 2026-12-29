@@ -1,0 +1,12 @@
+args = ["challenge", "two-sum", "-f"]
+exit_code = 0
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+args = ["challenge", "two-sum"]
+
+[[setup]]
+file = "problems/two-sum/solution.cpp"
+content = "my work\n"
