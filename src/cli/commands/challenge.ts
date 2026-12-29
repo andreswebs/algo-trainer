@@ -28,6 +28,8 @@ import {
 } from '../../types/global.ts';
 import { ProblemError, WorkspaceError } from '../../utils/errors.ts';
 import { logger } from '../../utils/output.ts';
+import { parseSeed, SEED_FORMAT } from '../../utils/seed.ts';
+import { getEnvSeed } from '../env.ts';
 import { ExitCode } from '../exit-codes.ts';
 import { promptDifficulty } from '../prompts.ts';
 import { showCommandHelp } from './help.ts';
@@ -62,6 +64,10 @@ function showHelp(): void {
       {
         flags: '--random',
         description: 'Start random problem (any difficulty)',
+      },
+      {
+        flags: '--seed <integer>',
+        description: 'Repeat the random pick: the same seed picks the same problem',
       },
       { flags: '-h, --help', description: 'Show this help message' },
     ],
@@ -98,6 +104,7 @@ export interface ChallengeOptions {
   language: string | undefined;
   force: boolean;
   random: boolean;
+  seed?: string;
 }
 
 export function extractChallengeOptions(args: Args): ChallengeOptions {
@@ -116,6 +123,7 @@ export function extractChallengeOptions(args: Args): ChallengeOptions {
     language: (args.language || args.l) as string | undefined,
     force: Boolean(args.force || args.f),
     random: Boolean(args.random),
+    seed: args.seed ?? getEnvSeed(),
   };
 }
 
@@ -123,8 +131,9 @@ export async function resolveProblemSelection(
   options: ChallengeOptions,
   manager: {
     getBySlug: (slug: string) => Problem | null;
-    getRandom: (query: ProblemQuery) => Problem | null;
+    getRandom: (query: ProblemQuery, seed?: bigint) => Problem | null;
   },
+  seed?: bigint,
 ): Promise<Problem | null> {
   if (options.slug) {
     const problem = manager.getBySlug(options.slug);
@@ -165,7 +174,7 @@ export async function resolveProblemSelection(
     query.tags = query.tags ? [...query.tags, options.topic] : [options.topic];
   }
 
-  const problem = manager.getRandom(query);
+  const problem = manager.getRandom(query, seed);
   if (!problem) {
     logger.error('No problems found matching the specified filters');
   }
@@ -274,6 +283,13 @@ export async function challengeCommand(args: Args): Promise<CommandResult> {
 
   try {
     const options = extractChallengeOptions(args);
+    const seed = options.seed === undefined ? undefined : parseSeed(options.seed);
+    if (options.seed !== undefined && seed === undefined) {
+      logger.error(`Invalid seed: "${options.seed}"`);
+      logger.info(SEED_FORMAT);
+      return { success: false, exitCode: ExitCode.USAGE_ERROR };
+    }
+
     const config = configManager.getConfig();
     const workspaceRoot = config.workspace || process.cwd();
 
@@ -281,7 +297,7 @@ export async function challengeCommand(args: Args): Promise<CommandResult> {
     await requireWorkspace(workspaceRoot);
     const manager = await requireProblemManager();
 
-    const problem = await resolveProblemSelection(options, manager);
+    const problem = await resolveProblemSelection(options, manager, seed);
     if (!problem) {
       if (
         options.difficulty &&

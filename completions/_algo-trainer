@@ -89,6 +89,7 @@ _algo-trainer_challenge() {
     '(-l --language)'{-l,--language}'[Override default language]:language:(cpp)' \
     '(-f --force)'{-f,--force}'[Overwrite existing files]' \
     '--random[Start random problem (any difficulty)]' \
+    '--seed[Repeat the random pick]:seed (non-negative integer):' \
     '(-h --help)'{-h,--help}'[Show help message]'
 }
 

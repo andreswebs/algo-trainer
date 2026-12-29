@@ -34,6 +34,7 @@ complete -c algo-trainer -n '__fish_seen_subcommand_from challenge' -s t -l topi
 complete -c algo-trainer -n '__fish_seen_subcommand_from challenge' -s l -l language -d 'Override default language' -x -a 'cpp'
 complete -c algo-trainer -n '__fish_seen_subcommand_from challenge' -s f -l force -d 'Overwrite existing files'
 complete -c algo-trainer -n '__fish_seen_subcommand_from challenge' -l random -d 'Start random problem'
+complete -c algo-trainer -n '__fish_seen_subcommand_from challenge' -l seed -d 'Repeat the random pick' -x
 complete -c algo-trainer -n '__fish_seen_subcommand_from challenge' -s h -l help -d 'Show help message'
 
 # complete command options

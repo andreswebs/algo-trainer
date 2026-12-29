@@ -15,6 +15,7 @@ import {
   type UserPreferences,
 } from '../types/global.ts';
 import { logger } from '../utils/output.ts';
+import { parseSeed, SEED_FORMAT } from '../utils/seed.ts';
 
 /**
  * Environment configuration with partial preferences
@@ -43,6 +44,8 @@ export const ENV_VARS = {
   CONFIG_PATH: 'AT_CONFIG_PATH',
   /** Template style (minimal, documented, comprehensive) */
   TEMPLATE_STYLE: 'AT_TEMPLATE_STYLE',
+  /** Seed for the random pick of `challenge` */
+  SEED: 'AT_SEED',
 } as const;
 
 /**
@@ -197,6 +200,13 @@ export function getEnvConfigPath(): string | undefined {
 }
 
 /**
+ * Get the seed for the random pick from the environment, not yet validated
+ */
+export function getEnvSeed(): string | undefined {
+  return process.env[ENV_VARS.SEED]?.trim() || undefined;
+}
+
+/**
  * Get all environment variable documentation
  *
  * Returns a formatted string describing all supported environment variables
@@ -215,6 +225,7 @@ ENVIRONMENT VARIABLES:
     ${ENV_VARS.NO_EMOJI}          Disable emoji in output (1/0, true/false)
     ${ENV_VARS.CONFIG_PATH}       Custom config file path
     ${ENV_VARS.TEMPLATE_STYLE}    Template style (${SUPPORTED_TEMPLATE_STYLES.join(', ')})
+    ${ENV_VARS.SEED}              Seed for the random pick of challenge (non-negative integer)
 
 Note: Environment variables take precedence over configuration file settings.
 `.trim();
@@ -253,6 +264,11 @@ export function validateEnvironmentVariables(): void {
         )}`,
       );
     }
+  }
+
+  const seed = getEnvSeed();
+  if (seed !== undefined && parseSeed(seed) === undefined) {
+    throw new Error(`Invalid ${ENV_VARS.SEED}: "${seed}"\n${SEED_FORMAT}`);
   }
 
   // Validate boolean env vars (verbose, quiet, no_color, no_emoji)

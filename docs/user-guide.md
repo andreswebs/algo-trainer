@@ -108,6 +108,9 @@ algo-trainer challenge hard
 # Start any random problem
 algo-trainer challenge --random
 
+# Repeat a random pick: the same seed picks the same problem
+algo-trainer challenge easy --seed 7
+
 # Use a specific language
 algo-trainer challenge two-sum -l cpp
 

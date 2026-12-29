@@ -21,6 +21,7 @@ import type {
 import { createErrorContext, ProblemError } from '../../utils/errors.ts';
 import { pathExists, remove as removeFile, writeTextFile } from '../../utils/fs.ts';
 import { logger } from '../../utils/output.ts';
+import { seededIndex } from '../../utils/seed.ts';
 import { validateProblem } from '../../utils/validation.ts';
 import { getCustomProblemsPath, ProblemDatabase, type ProblemDatabaseOptions } from './database.ts';
 
@@ -158,15 +159,22 @@ export class ProblemManager {
   }
 
   /**
-   * Get a random problem matching criteria
+   * Get a random problem matching criteria. With a seed, the pick depends only on the seed and
+   * on the matching problems, in the order `list` returns them.
    */
-  getRandom(query: Omit<ProblemQuery, 'limit' | 'offset' | 'sort'> = {}): Problem | null {
+  getRandom(
+    query: Omit<ProblemQuery, 'limit' | 'offset' | 'sort'> = {},
+    seed?: bigint,
+  ): Problem | null {
     // Get all matching problems without pagination
     const result = this.list({ ...query, offset: 0 });
     if (result.problems.length === 0) {
       return null;
     }
-    const randomIndex = Math.floor(Math.random() * result.problems.length);
+    const randomIndex =
+      seed === undefined
+        ? Math.floor(Math.random() * result.problems.length)
+        : seededIndex(seed, result.problems.length);
     return result.problems[randomIndex];
   }
 

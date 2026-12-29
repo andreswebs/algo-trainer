@@ -74,7 +74,7 @@ _algo-trainer_completion() {
     case "$command" in
         challenge)
             # challenge command flags
-            local challenge_flags="--difficulty --category --topic --language --force --random -d -c -t -l -f"
+            local challenge_flags="--difficulty --category --topic --language --force --random --seed -d -c -t -l -f"
 
             # Handle flag values
             case "$prev" in
@@ -90,8 +90,8 @@ _algo-trainer_completion() {
                     COMPREPLY=($(compgen -W "$languages" -- "$cur"))
                     return 0
                     ;;
-                --topic|-t)
-                    # Topics are free-form, no completion
+                --topic|-t|--seed)
+                    # Free-form, no completion
                     return 0
                     ;;
             esac

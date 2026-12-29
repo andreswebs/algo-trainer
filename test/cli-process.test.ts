@@ -10,7 +10,16 @@
 import { afterEach, beforeEach, describe, it } from 'bun:test';
 import { deepStrictEqual, match, ok } from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmod, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
+import {
+  chmod,
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  realpath,
+  rm,
+  writeFile,
+} from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ExitCode } from '../src/cli/exit-codes.ts';
@@ -168,6 +177,36 @@ describe('CLI process', () => {
       await writeFile(solution, 'my work');
       succeed(['challenge', 'two-sum', '--force']);
       deepStrictEqual(await readFile(solution, 'utf8'), original);
+    });
+  });
+
+  describe('challenge with a seed', () => {
+    async function pick(args: string[], env?: Record<string, string>): Promise<string[]> {
+      const workspace = await mkdtemp(join(tempDir, 'workspace-'));
+      succeed(['challenge', ...args], { AT_WORKSPACE: workspace, ...env });
+      return await readdir(join(workspace, 'problems'));
+    }
+
+    it('picks the same problem for the same seed, from the flag or from AT_SEED', async () => {
+      const picked = await pick(['--seed', '7']);
+      deepStrictEqual(await pick(['--seed', '7']), picked);
+      deepStrictEqual(await pick([], { AT_SEED: '7' }), picked);
+      deepStrictEqual(await pick(['--seed', '7'], { AT_SEED: '8' }), picked);
+
+      const others = await Promise.all(['1', '2', '3', '4'].map((seed) => pick(['--seed', seed])));
+      ok(new Set(others.flat()).size > 1);
+    });
+
+    it('ignores the seed when a slug is given', async () => {
+      deepStrictEqual(await pick(['two-sum', '--seed', '7']), ['two-sum']);
+    });
+
+    it('rejects a seed that is not a non-negative integer, and creates nothing', async () => {
+      for (const seed of ['x', '-1', '1.5', '1e3', '', '18446744073709551616']) {
+        fail(['challenge', `--seed=${seed}`], ExitCode.USAGE_ERROR, new RegExp(`"${seed}"`));
+      }
+      fail(['challenge'], ExitCode.USAGE_ERROR, /Invalid AT_SEED: "-1"/, { AT_SEED: '-1' });
+      deepStrictEqual(await readdir(cwd), []);
     });
   });
 

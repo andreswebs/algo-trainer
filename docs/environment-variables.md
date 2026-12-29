@@ -72,6 +72,21 @@ export AT_TEMPLATE_STYLE=minimal
 algo-trainer challenge two-sum
 ```
 
+### Random Pick
+
+#### `AT_SEED`
+
+**Type:** Integer from 0 to 18446744073709551615\
+**Default:** none, each pick is random\
+**Description:** Makes `challenge` repeat its random pick. The same seed, the same filters and the same set of problems give the same problem. It has no effect when a problem slug is given.
+
+```sh
+export AT_SEED=7
+algo-trainer challenge easy
+```
+
+The `--seed` flag of `challenge` does the same for a single command, and takes precedence over this variable.
+
 ## Usage Examples
 
 ### Basic Setup
