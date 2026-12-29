@@ -1,0 +1,9 @@
+args = ["challenge", "two-sum"]
+exit_code = 0
+absent = ["configured/problems/two-sum"]
+
+[env]
+AT_WORKSPACE = "<TMP>/from-env"
+
+[[setup]]
+args = ["init", "configured"]

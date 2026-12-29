@@ -1,0 +1,3 @@
+# --version wins over the command.
+args = ["list", "--version"]
+exit_code = 0

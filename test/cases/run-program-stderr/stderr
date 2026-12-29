@@ -1,0 +1,8 @@
+ℹ️  Problem: <TMP>/problems/two-sum
+ℹ️  Language: cpp
+ℹ️  Input: <TMP>/problems/two-sum/input.txt
+ℹ️  Skipping build (--no-build)
+--- stderr ---
+debugging
+
+ℹ️  PASS — output matches expected.txt (<N>ms)

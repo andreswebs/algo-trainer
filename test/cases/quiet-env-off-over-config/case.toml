@@ -1,0 +1,12 @@
+# The variable wins over the configuration.
+args = ["challenge", "two-sum"]
+exit_code = 0
+
+[env]
+AT_QUIET = "0"
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+args = ["config", "set", "preferences.verbosity", "quiet"]

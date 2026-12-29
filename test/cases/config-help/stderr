@@ -1,0 +1,23 @@
+ℹ️  No configuration found, creating default configuration
+ℹ️  Configuration saved successfully
+algo-trainer config - Manage configuration settings
+
+USAGE:
+    algo-trainer config list
+    algo-trainer config get <key>
+    algo-trainer config set <key> <value>
+    algo-trainer config reset [key]
+
+OPTIONS:
+    --json       Output in JSON format
+    -h, --help   Show this help message
+
+EXAMPLES:
+    algo-trainer config list                         List all configuration values
+    algo-trainer config get language                 Get the language setting
+    algo-trainer config set language cpp             Set default language to C++
+    algo-trainer config set preferences.theme dark   Set theme preference
+    algo-trainer config reset language               Reset language to default
+    algo-trainer config reset                        Reset all settings to defaults
+    algo-trainer config list --json                  Get config as JSON
+

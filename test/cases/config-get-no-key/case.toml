@@ -1,0 +1,2 @@
+args = ["config", "get"]
+exit_code = 2

@@ -1,0 +1,2 @@
+args = ["config", "set", "preferences.useEmoji", "2"]
+exit_code = 3

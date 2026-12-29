@@ -1,0 +1,2 @@
+❌ Unexpected error occurred
+   CONFIG_ERROR: Invalid configuration: language is required (operation: loadConfig, timestamp: Thu Jan 01 2026 00:00:00 GMT+0000 (Coordinated Universal Time), platform: <OS>, version: 0.0.1, path: <TMP>/xdg/config/algo-trainer/config.json)

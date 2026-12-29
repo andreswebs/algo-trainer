@@ -1,0 +1,67 @@
+# An invalid file is skipped with a warning.
+args = ["list", "-t", "custom"]
+exit_code = 0
+
+[[setup]]
+file = "xdg/data/algo-trainer/problems/a-bad.json"
+content = '''
+{
+  "id": "9001",
+  "slug": "add-one",
+  "title": "Add One",
+  "difficulty": "extreme",
+  "description": "Return `n` plus one.",
+  "examples": [
+    {
+      "input": {
+        "n": 1
+      },
+      "output": 2
+    }
+  ],
+  "constraints": [
+    "0 <= n"
+  ],
+  "hints": [
+    "Add one."
+  ],
+  "tags": [
+    "custom"
+  ],
+  "signatures": {
+    "cpp": "int addOne(int n)"
+  }
+}
+'''
+
+[[setup]]
+file = "xdg/data/algo-trainer/problems/add-one.json"
+content = '''
+{
+  "id": "9001",
+  "slug": "add-one",
+  "title": "Add One",
+  "difficulty": "easy",
+  "description": "Return `n` plus one.",
+  "examples": [
+    {
+      "input": {
+        "n": 1
+      },
+      "output": 2
+    }
+  ],
+  "constraints": [
+    "0 <= n"
+  ],
+  "hints": [
+    "Add one."
+  ],
+  "tags": [
+    "custom"
+  ],
+  "signatures": {
+    "cpp": "int addOne(int n)"
+  }
+}
+'''

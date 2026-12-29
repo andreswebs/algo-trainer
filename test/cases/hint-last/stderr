@@ -1,0 +1,12 @@
+
+📝 Two Sum [EASY]
+
+💡 Next Hint (Level 3 of 3):
+
+
+• Hint 3: Solution Strategy
+──────────────────────────────────────────────────
+Use a hash map to store numbers you've seen and their indices.
+
+Progress: ███ (3/3)
+

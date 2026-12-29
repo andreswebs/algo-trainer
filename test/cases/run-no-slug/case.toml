@@ -1,0 +1,9 @@
+# The working directory is not a problem folder.
+args = ["run"]
+exit_code = 4
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+args = ["challenge", "two-sum"]

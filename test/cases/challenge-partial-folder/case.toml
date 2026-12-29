@@ -1,0 +1,10 @@
+# A folder without a solution is filled, and its files are kept.
+args = ["challenge", "two-sum"]
+exit_code = 0
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+file = "problems/two-sum/README.md"
+content = "my notes\n"

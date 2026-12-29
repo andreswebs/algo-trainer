@@ -1,0 +1,8 @@
+args = ["complete", "add-two-numbers"]
+exit_code = 5
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+args = ["challenge", "two-sum"]

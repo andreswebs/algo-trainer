@@ -1,0 +1,6 @@
+# The same problem as challenge-seed-env.
+args = ["challenge", "EASY"]
+exit_code = 0
+
+[[setup]]
+args = ["init"]

@@ -1,0 +1,8 @@
+args = ["init", "-f"]
+exit_code = 0
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+remove = "AGENTS.md"

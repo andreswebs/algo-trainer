@@ -1,0 +1,7 @@
+# challenge takes a slug, not an ID.
+args = ["challenge", "1"]
+exit_code = 5
+absent = ["problems/two-sum"]
+
+[[setup]]
+args = ["init"]

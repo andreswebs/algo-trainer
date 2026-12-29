@@ -1,0 +1,6 @@
+args = ["list", "--limit", "1"]
+exit_code = 0
+absent = ["none"]
+
+[env]
+AT_WORKSPACE = "<TMP>/none"

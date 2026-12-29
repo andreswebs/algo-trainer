@@ -1,0 +1,11 @@
+# The generated solution throws until it is implemented.
+args = ["run", "two-sum"]
+exit_code = 1
+needs = ["cmake"]
+stderr_lines = ["--- stderr ---"]
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+args = ["challenge", "two-sum"]

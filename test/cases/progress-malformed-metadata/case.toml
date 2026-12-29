@@ -1,0 +1,9 @@
+args = ["progress"]
+exit_code = 0
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+file = "completed/a/.problem.json"
+content = "not json"

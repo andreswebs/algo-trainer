@@ -1,0 +1,8 @@
+args = ["challenge", "two-sum"]
+exit_code = 0
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+args = ["config", "set", "preferences.templateStyle", "comprehensive"]

@@ -1,0 +1,12 @@
+# Without a terminal there is no prompt to choose one.
+args = ["complete"]
+exit_code = 2
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+args = ["challenge", "two-sum"]
+
+[[setup]]
+args = ["challenge", "add-two-numbers"]

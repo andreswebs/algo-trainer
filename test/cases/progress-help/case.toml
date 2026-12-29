@@ -1,0 +1,2 @@
+args = ["progress", "--help"]
+exit_code = 0

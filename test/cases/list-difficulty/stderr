@@ -1,0 +1,14 @@
+ℹ️  No configuration found, creating default configuration
+ℹ️  Configuration saved successfully
+
+ID      Difficulty  Title                         
+──────  ──────────  ──────────────────────────────
+84      hard        Largest Rectangle in Histogram
+4       hard        Median of Two Sorted Arrays   
+23      hard        Merge k Sorted Lists          
+76      hard        Minimum Window Substring      
+51      hard        N-Queens                      
+42      hard        Trapping Rain Water           
+212     hard        Word Search II                
+
+Total: 7 problems

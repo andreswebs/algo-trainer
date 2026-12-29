@@ -1,0 +1,7 @@
+# A hint needs no problem folder.
+args = ["hint", "two-sum"]
+exit_code = 0
+absent = ["problems/two-sum"]
+
+[[setup]]
+args = ["init"]

@@ -1,0 +1,12 @@
+ℹ️  Problem: <TMP>/problems/two-sum
+ℹ️  Language: cpp
+ℹ️  Input: <TMP>/problems/two-sum/input.txt
+ℹ️  Skipping build (--no-build)
+❌ Binary exited with code 3 after <N>ms
+--- stderr ---
+oops
+
+--- stdout ---
+partial
+
+❌ Command failed

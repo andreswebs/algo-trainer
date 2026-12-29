@@ -1,0 +1,2 @@
+ERROR: Invalid AT_NO_EMOJI: "maybe"
+Supported values: 1, 0, true, false, yes, no

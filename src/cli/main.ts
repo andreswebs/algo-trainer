@@ -29,8 +29,9 @@ const PARSE_OPTIONS = {
     v: 'version',
   },
   boolean: ['help', 'version', 'verbose', 'quiet'],
-  // `seed` belongs to `challenge`. It is listed here to keep the text as typed.
-  string: ['config', 'seed'],
+  // Without this, text that looks like a number arrives as a number. `_` is the positional
+  // arguments. `seed` belongs to `challenge`, `search` and `s` to `list`.
+  string: ['_', 'config', 'seed', 'search', 's'],
   negatable: ['color', 'emoji', 'build', 'diff'],
   default: {
     verbose: false,

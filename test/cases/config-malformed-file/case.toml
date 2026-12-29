@@ -1,0 +1,8 @@
+# The message holds the text of the JSON parser, so it is not compared.
+args = ["list"]
+exit_code = 3
+stderr_lines = ["❌ Unexpected error occurred"]
+
+[[setup]]
+file = "xdg/config/algo-trainer/config.json"
+content = "{ not json"

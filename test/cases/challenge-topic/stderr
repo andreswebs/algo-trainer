@@ -1,0 +1,16 @@
+ℹ️  Generating files for: Evaluate Reverse Polish Notation
+✅ Started challenge: Evaluate Reverse Polish Notation
+
+Evaluate Reverse Polish Notation [MEDIUM]
+ID: 150 | Slug: evaluate-reverse-polish-notation
+Tags: array, math, stack
+
+You are given an array of strings `tokens` that is an arithmetic expression in Reverse Polish Notati...
+
+Examples: 3
+Hints available: 3
+
+ℹ️  Language: cpp
+ℹ️  Template style: documented
+ℹ️  Problem directory: <TMP>/problems/evaluate-reverse-polish-notation
+ℹ️  Created 7 file(s)

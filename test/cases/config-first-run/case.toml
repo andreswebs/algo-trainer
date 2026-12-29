@@ -1,0 +1,3 @@
+# The first run writes the default configuration.
+args = ["list", "--limit", "1"]
+exit_code = 0

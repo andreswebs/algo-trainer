@@ -1,0 +1,21 @@
+args = ["config", "list"]
+exit_code = 0
+
+[[setup]]
+file = "xdg/config/algo-trainer/config.json"
+content = '''
+{
+  "version": "1.0.0",
+  "language": "cpp",
+  "workspace": "/ws",
+  "companies": ["acme", "globex"],
+  "preferences": {
+    "templateStyle": "minimal",
+    "useColors": true,
+    "useEmoji": true,
+    "verbosity": "verbose",
+    "autoSave": true,
+    "theme": "auto"
+  }
+}
+'''

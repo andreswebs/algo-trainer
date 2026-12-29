@@ -1,0 +1,7 @@
+# Missing values come from the defaults.
+args = ["config", "list", "--json"]
+exit_code = 0
+
+[[setup]]
+file = "xdg/config/algo-trainer/config.json"
+content = "{ \"language\": \"cpp\", \"workspace\": \"/ws\", \"companies\": [], \"preferences\": { \"useEmoji\": false } }\n"

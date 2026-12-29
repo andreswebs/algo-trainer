@@ -1,0 +1,6 @@
+# Without a terminal there is no difficulty prompt: any problem is picked.
+args = ["challenge"]
+exit_code = 0
+
+[[setup]]
+args = ["init"]

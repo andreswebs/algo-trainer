@@ -1,0 +1,15 @@
+ℹ️  No configuration found, creating default configuration
+ℹ️  Configuration saved successfully
+
+ID      Difficulty  Title                           
+──────  ──────────  ────────────────────────────────
+2       medium      Add Two Numbers                 
+141     easy        Linked List Cycle               
+23      hard        Merge k Sorted Lists            
+21      easy        Merge Two Sorted Lists          
+876     easy        Middle of the Linked List       
+234     easy        Palindrome Linked List          
+19      medium      Remove Nth Node From End of List
+206     easy        Reverse Linked List             
+
+Total: 8 problems

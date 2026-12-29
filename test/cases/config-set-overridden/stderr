@@ -1,0 +1,5 @@
+ℹ️  No configuration found, creating default configuration
+ℹ️  Configuration saved successfully
+ℹ️  Configuration saved successfully
+⚠️  preferences.templateStyle is overridden by an environment variable; effective value is comprehensive
+✅ Set preferences.templateStyle = minimal

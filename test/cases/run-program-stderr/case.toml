@@ -1,0 +1,13 @@
+args = ["run", "two-sum", "--no-build"]
+exit_code = 0
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+args = ["challenge", "two-sum"]
+
+[[setup]]
+file = "problems/two-sum/bin/two-sum"
+content = "#!/bin/sh\necho debugging >&2\nprintf '[0,1]\\n---\\n[1,2]\\n---\\n[0,1]\\n'\n"
+mode = "755"

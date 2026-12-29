@@ -1,0 +1,3 @@
+# The same output as config-list.
+args = ["config"]
+exit_code = 0

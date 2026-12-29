@@ -1,0 +1,14 @@
+args = ["hint", "two-sum"]
+exit_code = 0
+
+[env]
+AT_NO_EMOJI = "false"
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+args = ["challenge", "two-sum"]
+
+[[setup]]
+args = ["config", "set", "preferences.useEmoji", "false"]

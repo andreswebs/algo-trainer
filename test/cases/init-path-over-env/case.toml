@@ -1,0 +1,7 @@
+# The argument wins over the variable.
+args = ["init", "given"]
+exit_code = 0
+absent = ["from-env"]
+
+[env]
+AT_WORKSPACE = "<TMP>/from-env"

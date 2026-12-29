@@ -1,0 +1,2 @@
+args = ["config", "set", "preferences.useColors", "maybe"]
+exit_code = 3

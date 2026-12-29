@@ -1,0 +1,16 @@
+ℹ️  Generating files for: Reverse Linked List
+✅ Started challenge: Reverse Linked List
+
+Reverse Linked List [EASY]
+ID: 206 | Slug: reverse-linked-list
+Tags: linked-list, recursion
+
+Given `head`, the first node of a singly linked list, reverse the list and return its new first node...
+
+Examples: 3
+Hints available: 3
+
+ℹ️  Language: cpp
+ℹ️  Template style: documented
+ℹ️  Problem directory: <TMP>/problems/reverse-linked-list
+ℹ️  Created 7 file(s)

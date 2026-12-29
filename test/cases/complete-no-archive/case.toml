@@ -1,0 +1,9 @@
+args = ["complete", "two-sum", "--no-archive"]
+exit_code = 0
+absent = ["completed/two-sum"]
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+args = ["challenge", "two-sum"]

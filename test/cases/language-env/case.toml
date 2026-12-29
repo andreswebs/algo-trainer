@@ -1,0 +1,6 @@
+# Case and surrounding space are ignored.
+args = ["config", "get", "language"]
+exit_code = 0
+
+[env]
+AT_LANGUAGE = " CPP "

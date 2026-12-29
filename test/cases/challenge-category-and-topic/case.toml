@@ -1,0 +1,6 @@
+# A problem with either tag matches.
+args = ["challenge", "-c", "greedy", "-t", "union-find"]
+exit_code = 0
+
+[[setup]]
+args = ["init"]

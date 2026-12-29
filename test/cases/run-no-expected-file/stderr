@@ -1,0 +1,6 @@
+ℹ️  Problem: <TMP>/problems/two-sum
+ℹ️  Language: cpp
+ℹ️  Input: <TMP>/problems/two-sum/input.txt
+ℹ️  Skipping build (--no-build)
+ℹ️  No expected.txt at <TMP>/problems/two-sum/expected.txt — skipping diff. Run with --no-diff to silence this.
+ℹ️  Run completed in <N>ms

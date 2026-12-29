@@ -1,0 +1,2 @@
+args = ["config", "reset", "nope"]
+exit_code = 2

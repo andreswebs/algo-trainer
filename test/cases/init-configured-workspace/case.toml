@@ -1,0 +1,6 @@
+args = ["init"]
+exit_code = 0
+absent = ["problems"]
+
+[[setup]]
+args = ["config", "set", "workspace", "<TMP>/configured"]

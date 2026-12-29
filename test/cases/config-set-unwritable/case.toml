@@ -1,0 +1,9 @@
+args = ["config", "set", "language", "cpp"]
+exit_code = 3
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+chmod = "xdg/config/algo-trainer/config.json"
+mode = "444"

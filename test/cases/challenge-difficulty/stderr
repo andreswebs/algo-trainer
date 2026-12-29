@@ -1,0 +1,16 @@
+ℹ️  Generating files for: Container With Most Water
+✅ Started challenge: Container With Most Water
+
+Container With Most Water [MEDIUM]
+ID: 11 | Slug: container-with-most-water
+Tags: array, two-pointers, greedy
+
+You are given an integer array `height` of length `n`. There are `n` vertical lines drawn such that ...
+
+Examples: 2
+Hints available: 3
+
+ℹ️  Language: cpp
+ℹ️  Template style: documented
+ℹ️  Problem directory: <TMP>/problems/container-with-most-water
+ℹ️  Created 7 file(s)

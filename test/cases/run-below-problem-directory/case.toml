@@ -1,0 +1,14 @@
+args = ["run", "--no-build"]
+cwd = "ws/problems/two-sum/bin"
+exit_code = 0
+
+[[setup]]
+args = ["init", "ws"]
+
+[[setup]]
+args = ["challenge", "two-sum"]
+
+[[setup]]
+file = "ws/problems/two-sum/bin/two-sum"
+content = "#!/bin/sh\nprintf '[0,1]\\n---\\n[1,2]\\n---\\n[0,1]\\n'\nexit 0\n"
+mode = "755"

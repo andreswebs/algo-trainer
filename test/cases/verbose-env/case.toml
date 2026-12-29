@@ -1,0 +1,6 @@
+# AT_VERBOSE raises the message level. It does not turn on the verbose table of list.
+args = ["list", "--limit", "1"]
+exit_code = 0
+
+[env]
+AT_VERBOSE = "1"

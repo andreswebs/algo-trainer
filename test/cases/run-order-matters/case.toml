@@ -1,0 +1,13 @@
+args = ["run", "jump-game", "--no-build"]
+exit_code = 1
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+args = ["challenge", "jump-game"]
+
+[[setup]]
+file = "problems/jump-game/bin/jump-game"
+content = "#!/bin/sh\nprintf 'false\\n'\n"
+mode = "755"

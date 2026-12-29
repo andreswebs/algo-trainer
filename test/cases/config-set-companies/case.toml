@@ -1,0 +1,2 @@
+args = ["config", "set", "companies", "acme, globex,"]
+exit_code = 0

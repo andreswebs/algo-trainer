@@ -1,0 +1,16 @@
+ℹ️  Generating files for: Maximum Depth of Binary Tree
+✅ Started challenge: Maximum Depth of Binary Tree
+
+Maximum Depth of Binary Tree [EASY]
+ID: 104 | Slug: maximum-depth-of-binary-tree
+Tags: tree, depth-first-search, breadth-first-search, binary-tree
+
+Given the `root` of a binary tree, return its maximum depth: the number of nodes on the longest path...
+
+Examples: 2
+Hints available: 3
+
+ℹ️  Language: cpp
+ℹ️  Template style: documented
+ℹ️  Problem directory: <TMP>/problems/maximum-depth-of-binary-tree
+ℹ️  Created 7 file(s)

@@ -1,0 +1,6 @@
+# Output that is not a terminal never has colors, so the setting is what can be seen.
+args = ["config", "get", "preferences.useColors"]
+exit_code = 0
+
+[env]
+AT_NO_COLOR = "1"

@@ -1,0 +1,9 @@
+# The same output as quiet-flag.
+args = ["challenge", "two-sum"]
+exit_code = 0
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+args = ["config", "set", "preferences.verbosity", "quiet"]

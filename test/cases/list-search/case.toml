@@ -1,0 +1,2 @@
+args = ["list", "--search", "two sum"]
+exit_code = 0

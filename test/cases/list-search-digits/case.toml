@@ -1,0 +1,2 @@
+args = ["list", "-s", "2"]
+exit_code = 0

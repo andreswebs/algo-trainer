@@ -1,0 +1,9 @@
+ℹ️  No configuration found, creating default configuration
+ℹ️  Configuration saved successfully
+⚠️  Skipping invalid custom problem: <TMP>/xdg/data/algo-trainer/problems/a-bad.json - Invalid problem data: difficulty must be one of: easy, medium, hard
+
+ID      Difficulty  Title  
+──────  ──────────  ───────
+9001    easy        Add One
+
+Total: 1 problem

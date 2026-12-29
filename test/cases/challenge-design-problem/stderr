@@ -1,0 +1,20 @@
+ℹ️  Generating files for: Min Stack
+✅ Started challenge: Min Stack
+
+Min Stack [MEDIUM]
+ID: 155 | Slug: min-stack
+Tags: stack, design
+
+Design a stack that can also return its smallest element in constant time.
+
+Implement `MinStack`:
+
+-...
+
+Examples: 1
+Hints available: 3
+
+ℹ️  Language: cpp
+ℹ️  Template style: documented
+ℹ️  Problem directory: <TMP>/problems/min-stack
+ℹ️  Created 7 file(s)

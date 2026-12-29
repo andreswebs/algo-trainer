@@ -1,0 +1,6 @@
+# The file gets the new value, not the one from the environment.
+args = ["config", "set", "preferences.templateStyle", "minimal"]
+exit_code = 0
+
+[env]
+AT_TEMPLATE_STYLE = "comprehensive"

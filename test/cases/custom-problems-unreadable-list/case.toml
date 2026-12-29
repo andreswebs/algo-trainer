@@ -1,0 +1,12 @@
+args = ["list"]
+exit_code = 1
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+mkdir = "xdg/data/algo-trainer/problems/"
+
+[[setup]]
+chmod = "xdg/data/algo-trainer/problems/"
+mode = "000"

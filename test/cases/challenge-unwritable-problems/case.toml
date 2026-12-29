@@ -1,0 +1,9 @@
+args = ["challenge", "two-sum"]
+exit_code = 4
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+chmod = "problems"
+mode = "555"

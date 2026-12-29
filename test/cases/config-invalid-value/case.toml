@@ -1,0 +1,21 @@
+args = ["list"]
+exit_code = 3
+
+[[setup]]
+file = "xdg/config/algo-trainer/config.json"
+content = '''
+{
+  "version": "1.0.0",
+  "language": "cpp",
+  "workspace": "",
+  "companies": [],
+  "preferences": {
+    "templateStyle": "documented",
+    "useColors": true,
+    "useEmoji": true,
+    "verbosity": "loud",
+    "autoSave": true,
+    "theme": "auto"
+  }
+}
+'''

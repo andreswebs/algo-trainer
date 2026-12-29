@@ -1,0 +1,5 @@
+ℹ️  No configuration found, creating default configuration
+ℹ️  Configuration saved successfully
+❌ Unknown subcommand: bogus
+ℹ️  Valid subcommands: list, get, set, reset
+❌ Command failed

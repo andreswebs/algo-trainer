@@ -1,0 +1,9 @@
+args = ["challenge", "two-sum"]
+exit_code = 0
+
+[env]
+AT_VERBOSE = "1"
+AT_QUIET = "1"
+
+[[setup]]
+args = ["init"]

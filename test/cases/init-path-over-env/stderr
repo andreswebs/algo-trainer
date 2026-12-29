@@ -1,0 +1,12 @@
+ℹ️  No configuration found, creating default configuration
+ℹ️  Configuration saved successfully
+✅ Workspace initialized at: <TMP>/given
+
+Directory structure:
+  <TMP>/given/problems/     - Current challenges
+  <TMP>/given/completed/   - Completed problems
+  <TMP>/given/templates/   - Code templates
+  <TMP>/given/config/      - Workspace config
+  <TMP>/given/AGENTS.md - Tutor guide for AI agents
+ℹ️  Configuration saved successfully
+ℹ️  Configuration updated with new workspace path

@@ -1,0 +1,2 @@
+❌ Unexpected error occurred
+   CONFIG_ERROR: Unsupported language "python" in <TMP>/xdg/config/algo-trainer/config.json. Edit "language" in that file. Supported values: cpp (operation: loadConfig, timestamp: Thu Jan 01 2026 00:00:00 GMT+0000 (Coordinated Universal Time), platform: <OS>, version: 0.0.1, path: <TMP>/xdg/config/algo-trainer/config.json)

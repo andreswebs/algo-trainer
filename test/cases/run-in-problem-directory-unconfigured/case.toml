@@ -1,0 +1,15 @@
+# init without a path does not record the workspace, so only its root directory works.
+args = ["run", "--no-build"]
+cwd = "problems/two-sum"
+exit_code = 4
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+args = ["challenge", "two-sum"]
+
+[[setup]]
+file = "problems/two-sum/bin/two-sum"
+content = "#!/bin/sh\nprintf '[0,1]\\n---\\n[1,2]\\n---\\n[0,1]\\n'\nexit 0\n"
+mode = "755"

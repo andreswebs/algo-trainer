@@ -1,0 +1,14 @@
+ℹ️  Problem: <TMP>/problems/jump-game
+ℹ️  Language: cpp
+ℹ️  Input: <TMP>/problems/jump-game/input.txt
+ℹ️  Skipping build (--no-build)
+❌ FAIL — output does not match expected.txt
+--- diff (- expected, + actual) ---
+- 1: true
++ 1: false
+- 2: ---
++ 2: 
+- 3: false
++ 3: 
+  4: 
+❌ Command failed

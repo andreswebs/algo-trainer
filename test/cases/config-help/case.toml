@@ -1,0 +1,2 @@
+args = ["config", "--help"]
+exit_code = 0

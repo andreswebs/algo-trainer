@@ -1,0 +1,15 @@
+ℹ️  Current configuration:
+
+  language:            cpp
+  workspace:           /ws
+  companies:           acme, globex
+
+  Preferences:
+    theme:               auto
+    verbosity:           verbose
+    autoSave:            true
+    templateStyle:       minimal
+    useEmoji:            true
+    useColors:           true
+
+  version:             1.0.0

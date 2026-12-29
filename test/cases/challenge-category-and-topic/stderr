@@ -1,0 +1,16 @@
+ℹ️  Generating files for: Meeting Rooms II
+✅ Started challenge: Meeting Rooms II
+
+Meeting Rooms II [MEDIUM]
+ID: 253 | Slug: meeting-rooms-ii
+Tags: array, two-pointers, greedy, sorting, heap, prefix-sum, intervals
+
+Given an array `intervals` of meeting times, where `intervals[i] = [start_i, end_i]`, return the sma...
+
+Examples: 2
+Hints available: 3
+
+ℹ️  Language: cpp
+ℹ️  Template style: documented
+ℹ️  Problem directory: <TMP>/problems/meeting-rooms-ii
+ℹ️  Created 7 file(s)

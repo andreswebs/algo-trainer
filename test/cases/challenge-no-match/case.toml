@@ -1,0 +1,5 @@
+args = ["challenge", "--topic", "no-such-topic"]
+exit_code = 5
+
+[[setup]]
+args = ["init"]

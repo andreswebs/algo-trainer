@@ -1,0 +1,6 @@
+args = ["list"]
+exit_code = 3
+
+[[setup]]
+file = "xdg/config/algo-trainer/config.json"
+content = "{ \"workspace\": \"/ws\" }\n"

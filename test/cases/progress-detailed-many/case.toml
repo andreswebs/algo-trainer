@@ -1,0 +1,9 @@
+args = ["progress", "--detailed"]
+exit_code = 0
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+file = "completed/a/.problem.json"
+content = "{\"problemId\": \"1\", \"slug\": \"a\", \"language\": \"cpp\", \"difficulty\": \"easy\", \"tags\": [\"tag-00\", \"tag-01\", \"tag-02\", \"tag-03\", \"tag-04\", \"tag-05\", \"tag-06\", \"tag-07\", \"tag-08\", \"tag-09\", \"tag-10\", \"tag-11\"]}\n"

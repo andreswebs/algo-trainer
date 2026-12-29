@@ -1,0 +1,9 @@
+# A workspace with a missing directory counts as not initialized.
+args = ["init"]
+exit_code = 0
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+remove = "completed"

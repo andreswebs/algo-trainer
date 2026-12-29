@@ -1,0 +1,9 @@
+args = ["init", "locked/ws"]
+exit_code = 4
+
+[[setup]]
+mkdir = "locked"
+
+[[setup]]
+chmod = "locked"
+mode = "555"

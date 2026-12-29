@@ -1,0 +1,2 @@
+args = ["complete", "--help"]
+exit_code = 0

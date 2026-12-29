@@ -1,0 +1,16 @@
+ℹ️  Generating files for: Longest Repeating Character Replacement
+✅ Started challenge: Longest Repeating Character Replacement
+
+Longest Repeating Character Replacement [MEDIUM]
+ID: 424 | Slug: longest-repeating-character-replacement
+Tags: string, hash-table, sliding-window
+
+You are given a string `s` of uppercase English letters and an integer `k`. You may change at most `...
+
+Examples: 2
+Hints available: 3
+
+ℹ️  Language: cpp
+ℹ️  Template style: documented
+ℹ️  Problem directory: <TMP>/problems/longest-repeating-character-replacement
+ℹ️  Created 7 file(s)

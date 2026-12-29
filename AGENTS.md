@@ -181,7 +181,7 @@ export async function newCommand(args: Args): Promise<CommandResult> {
 
 ### New Problem
 
-Add `src/data/problems/<slug>.json` and run `bun run generate-problems` and `bun run generate-golden`. Beyond the basic fields:
+Add `src/data/problems/<slug>.json` and run `bun run generate-problems` and `bun run generate-golden`. The cases that count or pick problems change too: run `AT_CASES_UPDATE=1 bun test test/cases.test.ts` and review the difference. Beyond the basic fields:
 
 - `signatures`: the method as LeetCode declares it. For a problem that asks for a whole class, a list with the constructor first; its examples have `operations` (names, constructor first) and `arguments` (one list per operation), and an output with `null` for each call that returns nothing.
 - `harness`: needed when a problem takes a list with a cycle, takes a graph, or edits an array in place and returns its length. See `HARNESS_KINDS` in `src/types/global.ts`.

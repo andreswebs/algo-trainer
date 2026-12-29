@@ -1,0 +1,5 @@
+args = ["challenge", "min-stack"]
+exit_code = 0
+
+[[setup]]
+args = ["init"]

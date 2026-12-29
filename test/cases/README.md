@@ -61,4 +61,4 @@ A setup step is one of:
 
 Each case has its own temporary directory, which is also its working directory. The environment holds only `PATH`, `HOME` (`home`), the four `XDG_*_HOME` variables (`xdg/config`, `xdg/data`, `xdg/cache`, `xdg/state`), `TZ=UTC`, `AT_SEED=7`, `SOURCE_DATE_EPOCH=1767225600` (2026-01-01) and the `[env]` of the case.
 
-`<TMP>` stands for the temporary directory, in `case.toml` and in the expected output. Durations such as `12ms` are compared as `<N>ms`.
+`<TMP>` stands for the temporary directory, in `case.toml` and in the expected output. Durations such as `12ms` are compared as `<N>ms`, and the platform in an error message as `platform: <OS>`.

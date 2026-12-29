@@ -1,0 +1,8 @@
+args = ["run", "two-sum", "--no-build"]
+exit_code = 4
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+args = ["challenge", "two-sum"]

@@ -1,0 +1,3 @@
+# Unknown flags are ignored.
+args = ["list", "--limit", "1", "--bogus"]
+exit_code = 0

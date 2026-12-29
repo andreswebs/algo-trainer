@@ -1,0 +1,2 @@
+args = ["list", "-d", "easy", "-t", "array", "-s", "sorted"]
+exit_code = 0

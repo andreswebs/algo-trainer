@@ -1,0 +1,2 @@
+args = ["config", "set", "preferences.templateStyle", "fancy"]
+exit_code = 3

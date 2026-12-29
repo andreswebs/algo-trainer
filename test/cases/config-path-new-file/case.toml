@@ -1,0 +1,3 @@
+args = ["--config", "new/config.json", "list", "--limit", "1"]
+exit_code = 0
+absent = ["xdg/config/algo-trainer/config.json"]

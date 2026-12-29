@@ -1,0 +1,12 @@
+# The next hint is the first one not seen.
+args = ["hint", "two-sum"]
+exit_code = 0
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+args = ["challenge", "two-sum"]
+
+[[setup]]
+args = ["hint", "two-sum", "--level", "2"]

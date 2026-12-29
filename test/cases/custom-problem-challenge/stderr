@@ -1,0 +1,16 @@
+ℹ️  Generating files for: Add One
+✅ Started challenge: Add One
+
+Add One [EASY]
+ID: 9001 | Slug: add-one
+Tags: custom
+
+Return `n` plus one.
+
+Examples: 1
+Hints available: 1
+
+ℹ️  Language: cpp
+ℹ️  Template style: documented
+ℹ️  Problem directory: <TMP>/problems/add-one
+ℹ️  Created 7 file(s)

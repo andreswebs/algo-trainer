@@ -1,0 +1,2 @@
+args = ["config", "set", "workspace", "/some/where"]
+exit_code = 0

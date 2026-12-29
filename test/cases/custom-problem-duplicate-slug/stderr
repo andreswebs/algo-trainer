@@ -1,0 +1,4 @@
+ℹ️  No configuration found, creating default configuration
+ℹ️  Configuration saved successfully
+⚠️  Skipping invalid custom problem: <TMP>/xdg/data/algo-trainer/problems/two-sum.json - Duplicate problem slug: 'two-sum' in <TMP>/xdg/data/algo-trainer/problems/two-sum.json
+ℹ️  No problems found.

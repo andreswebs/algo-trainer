@@ -1,0 +1,2 @@
+args = ["list", "-s", "two sum ii"]
+exit_code = 0

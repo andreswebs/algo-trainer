@@ -118,9 +118,12 @@ async function prepare(root: string, step: SetupStep): Promise<void> {
   }
 }
 
-/** Replaces what differs between two runs: the temporary directory and measured durations. */
+/** Replaces what differs between two runs or two machines. */
 function normalize(text: string, root: string): string {
-  return text.replaceAll(root, '<TMP>').replace(/\b\d+ms\b/g, '<N>ms');
+  return text
+    .replaceAll(root, '<TMP>')
+    .replace(/\b\d+ms\b/g, '<N>ms')
+    .replace(/\bplatform: \w+/g, 'platform: <OS>');
 }
 
 async function listFiles(dir: string): Promise<string[]> {

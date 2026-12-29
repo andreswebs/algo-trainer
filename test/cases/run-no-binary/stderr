@@ -1,0 +1,6 @@
+ℹ️  Problem: <TMP>/problems/two-sum
+ℹ️  Language: cpp
+ℹ️  Input: <TMP>/problems/two-sum/input.txt
+ℹ️  Skipping build (--no-build)
+❌ Run failed: Binary not found at <TMP>/problems/two-sum/bin/two-sum (did you skip --rebuild without an existing build?)
+❌ Command failed

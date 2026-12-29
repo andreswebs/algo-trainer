@@ -1,0 +1,2 @@
+args = ["config", "bogus"]
+exit_code = 2

@@ -1,0 +1,2 @@
+args = ["hint", "--help"]
+exit_code = 0

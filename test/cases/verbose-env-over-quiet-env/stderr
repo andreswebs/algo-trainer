@@ -1,0 +1,17 @@
+⚠️  Warning: Both AT_VERBOSE and AT_QUIET are set. Using AT_VERBOSE.
+ℹ️  Generating files for: Two Sum
+✅ Started challenge: Two Sum
+
+Two Sum [EASY]
+ID: 1 | Slug: two-sum
+Tags: array, hash-table
+
+Given an array of integers `nums` and an integer `target`, return indices of the two numbers such th...
+
+Examples: 3
+Hints available: 3
+
+ℹ️  Language: cpp
+ℹ️  Template style: documented
+ℹ️  Problem directory: <TMP>/problems/two-sum
+ℹ️  Created 7 file(s)

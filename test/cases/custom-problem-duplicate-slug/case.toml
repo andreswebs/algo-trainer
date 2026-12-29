@@ -1,0 +1,34 @@
+args = ["list", "-t", "custom"]
+exit_code = 0
+
+[[setup]]
+file = "xdg/data/algo-trainer/problems/two-sum.json"
+content = '''
+{
+  "id": "9001",
+  "slug": "two-sum",
+  "title": "Add One",
+  "difficulty": "easy",
+  "description": "Return `n` plus one.",
+  "examples": [
+    {
+      "input": {
+        "n": 1
+      },
+      "output": 2
+    }
+  ],
+  "constraints": [
+    "0 <= n"
+  ],
+  "hints": [
+    "Add one."
+  ],
+  "tags": [
+    "custom"
+  ],
+  "signatures": {
+    "cpp": "int addOne(int n)"
+  }
+}
+'''

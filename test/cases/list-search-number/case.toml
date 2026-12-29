@@ -1,0 +1,3 @@
+# The search also covers descriptions and tags.
+args = ["list", "-s", "2D"]
+exit_code = 0

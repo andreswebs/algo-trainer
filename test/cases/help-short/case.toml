@@ -1,0 +1,3 @@
+# The same output as list-help.
+args = ["list", "-h"]
+exit_code = 0

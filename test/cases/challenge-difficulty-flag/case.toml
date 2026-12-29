@@ -1,0 +1,5 @@
+args = ["challenge", "-d", "hard"]
+exit_code = 0
+
+[[setup]]
+args = ["init"]

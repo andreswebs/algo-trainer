@@ -1,0 +1,33 @@
+args = ["run", "two-sum"]
+exit_code = 1
+needs = ["cmake"]
+stderr_lines = ["❌ Build failed:"]
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+args = ["challenge", "two-sum"]
+
+[[setup]]
+file = "problems/two-sum/solution.cpp"
+content = '''
+using namespace std;
+
+#ifdef LC_LOCAL
+#include "leetcode.hpp"
+#endif
+
+class Solution {
+public:
+    vector<int> twoSum(vector<int>& nums, int target) {
+        return nothing;
+    }
+};
+
+#ifdef LC_LOCAL
+int main(int argc, char **argv) {
+    run(&Solution::twoSum, argc, argv);
+}
+#endif
+'''

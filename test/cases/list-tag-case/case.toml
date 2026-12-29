@@ -1,0 +1,3 @@
+# The same output as list-tag.
+args = ["list", "-t", "LINKED-LIST"]
+exit_code = 0

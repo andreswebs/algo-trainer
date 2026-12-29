@@ -1,0 +1,5 @@
+ℹ️  No configuration found, creating default configuration
+ℹ️  Configuration saved successfully
+❌ Key is required for "get" subcommand
+ℹ️  Usage: algo-trainer config get <key>
+❌ Command failed

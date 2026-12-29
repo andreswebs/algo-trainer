@@ -1,0 +1,14 @@
+{
+  "language": "cpp",
+  "workspace": "<TMP>/my/practice",
+  "companies": [],
+  "preferences": {
+    "theme": "auto",
+    "verbosity": "normal",
+    "autoSave": true,
+    "templateStyle": "documented",
+    "useEmoji": true,
+    "useColors": true
+  },
+  "version": "0.0.1"
+}

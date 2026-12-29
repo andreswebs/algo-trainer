@@ -1,0 +1,2 @@
+args = ["config", "get", "language"]
+exit_code = 0

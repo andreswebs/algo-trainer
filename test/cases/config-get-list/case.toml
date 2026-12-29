@@ -1,0 +1,5 @@
+args = ["config", "get", "companies"]
+exit_code = 0
+
+[[setup]]
+args = ["config", "set", "companies", "acme, globex,"]

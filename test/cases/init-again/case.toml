@@ -1,0 +1,5 @@
+args = ["init"]
+exit_code = 0
+
+[[setup]]
+args = ["init"]

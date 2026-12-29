@@ -1,0 +1,2 @@
+args = ["list", "--limit", "1", "--no-color"]
+exit_code = 0

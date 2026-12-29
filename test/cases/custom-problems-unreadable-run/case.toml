@@ -1,0 +1,21 @@
+# The problem is only looked up when the output differs.
+args = ["run", "two-sum", "--no-build"]
+exit_code = 5
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+args = ["challenge", "two-sum"]
+
+[[setup]]
+file = "problems/two-sum/bin/two-sum"
+content = "#!/bin/sh\nprintf '[9]\\n'\nexit 0\n"
+mode = "755"
+
+[[setup]]
+mkdir = "xdg/data/algo-trainer/problems/"
+
+[[setup]]
+chmod = "xdg/data/algo-trainer/problems/"
+mode = "000"

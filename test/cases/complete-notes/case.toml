@@ -1,0 +1,8 @@
+args = ["complete", "two-sum", "--notes", "used a hash map"]
+exit_code = 0
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+args = ["challenge", "two-sum"]

@@ -1,0 +1,8 @@
+✅ Workspace initialized at: <TMP>/configured
+
+Directory structure:
+  <TMP>/configured/problems/     - Current challenges
+  <TMP>/configured/completed/   - Completed problems
+  <TMP>/configured/templates/   - Code templates
+  <TMP>/configured/config/      - Workspace config
+  <TMP>/configured/AGENTS.md - Tutor guide for AI agents

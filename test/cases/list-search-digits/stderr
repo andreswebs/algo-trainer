@@ -1,0 +1,18 @@
+ℹ️  No configuration found, creating default configuration
+ℹ️  Configuration saved successfully
+
+ID      Difficulty  Title                             
+──────  ──────────  ──────────────────────────────────
+70      easy        Climbing Stairs                   
+150     medium      Evaluate Reverse Polish Notation  
+4       hard        Median of Two Sorted Arrays       
+21      easy        Merge Two Sorted Lists            
+496     easy        Next Greater Element I            
+435     medium      Non-overlapping Intervals         
+9       easy        Palindrome Number                 
+304     medium      Range Sum Query 2D - Immutable    
+33      medium      Search in Rotated Sorted Array    
+167     medium      Two Sum II - Input Array Is Sorted
+20      easy        Valid Parentheses                 
+
+Total: 11 problems

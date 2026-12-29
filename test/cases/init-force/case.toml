@@ -1,0 +1,14 @@
+# Existing files are kept.
+args = ["init", "--force"]
+exit_code = 0
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+file = "AGENTS.md"
+content = "my guide\n"
+
+[[setup]]
+file = "problems/two-sum/solution.cpp"
+content = "my work\n"

@@ -1,0 +1,5 @@
+args = ["challenge", "no-such-problem", "--quiet"]
+exit_code = 5
+
+[[setup]]
+args = ["init"]

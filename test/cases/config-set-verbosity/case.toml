@@ -1,0 +1,2 @@
+args = ["config", "set", "preferences.verbosity", "quiet"]
+exit_code = 0

@@ -1,0 +1,2 @@
+args = ["list", "--tag", "linked-list"]
+exit_code = 0

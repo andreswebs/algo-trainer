@@ -1,0 +1,20 @@
+args = ["progress", "--category"]
+exit_code = 0
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+file = "problems/a/.problem.json"
+content = "{\"problemId\": \"1\", \"slug\": \"a\", \"language\": \"cpp\", \"difficulty\": \"easy\", \"tags\": [\"array\", \"string\"]}\n"
+
+[[setup]]
+file = "completed/b/.problem.json"
+content = "{\"problemId\": \"1\", \"slug\": \"b\", \"language\": \"cpp\", \"difficulty\": \"easy\", \"tags\": [\"tree\", \"graph\"]}\n"
+
+[[setup]]
+file = "completed/c/.problem.json"
+content = "{\"problemId\": \"1\", \"slug\": \"c\", \"language\": \"cpp\", \"difficulty\": \"hard\", \"tags\": [\"tree\"]}\n"
+
+[[setup]]
+mkdir = "problems/no-metadata"

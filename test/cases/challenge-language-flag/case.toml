@@ -1,0 +1,5 @@
+args = ["challenge", "two-sum", "--language", "cpp"]
+exit_code = 0
+
+[[setup]]
+args = ["init"]

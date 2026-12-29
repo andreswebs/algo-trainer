@@ -1,0 +1,249 @@
+{
+  "totalProblems": 64,
+  "currentProblems": 1,
+  "completedProblems": 2,
+  "byDifficulty": [
+    {
+      "difficulty": "medium",
+      "current": 0,
+      "completed": 0,
+      "total": 38
+    },
+    {
+      "difficulty": "easy",
+      "current": 1,
+      "completed": 1,
+      "total": 19
+    },
+    {
+      "difficulty": "hard",
+      "current": 0,
+      "completed": 1,
+      "total": 7
+    }
+  ],
+  "byCategory": [
+    {
+      "category": "tree",
+      "current": 0,
+      "completed": 2,
+      "total": 3
+    },
+    {
+      "category": "graph",
+      "current": 0,
+      "completed": 1,
+      "total": 3
+    },
+    {
+      "category": "array",
+      "current": 1,
+      "completed": 0,
+      "total": 42
+    },
+    {
+      "category": "backtracking",
+      "current": 0,
+      "completed": 0,
+      "total": 5
+    },
+    {
+      "category": "binary-search",
+      "current": 0,
+      "completed": 0,
+      "total": 9
+    },
+    {
+      "category": "binary-search-tree",
+      "current": 0,
+      "completed": 0,
+      "total": 1
+    },
+    {
+      "category": "binary-tree",
+      "current": 0,
+      "completed": 0,
+      "total": 3
+    },
+    {
+      "category": "bit-manipulation",
+      "current": 0,
+      "completed": 0,
+      "total": 1
+    },
+    {
+      "category": "breadth-first-search",
+      "current": 0,
+      "completed": 0,
+      "total": 6
+    },
+    {
+      "category": "bucket-sort",
+      "current": 0,
+      "completed": 0,
+      "total": 1
+    },
+    {
+      "category": "counting",
+      "current": 0,
+      "completed": 0,
+      "total": 1
+    },
+    {
+      "category": "depth-first-search",
+      "current": 0,
+      "completed": 0,
+      "total": 6
+    },
+    {
+      "category": "design",
+      "current": 0,
+      "completed": 0,
+      "total": 4
+    },
+    {
+      "category": "divide-and-conquer",
+      "current": 0,
+      "completed": 0,
+      "total": 3
+    },
+    {
+      "category": "dynamic-programming",
+      "current": 0,
+      "completed": 0,
+      "total": 7
+    },
+    {
+      "category": "fast-slow-pointers",
+      "current": 0,
+      "completed": 0,
+      "total": 3
+    },
+    {
+      "category": "greedy",
+      "current": 0,
+      "completed": 0,
+      "total": 4
+    },
+    {
+      "category": "hash-table",
+      "current": 0,
+      "completed": 0,
+      "total": 14
+    },
+    {
+      "category": "heap",
+      "current": 0,
+      "completed": 0,
+      "total": 4
+    },
+    {
+      "category": "intervals",
+      "current": 0,
+      "completed": 0,
+      "total": 4
+    },
+    {
+      "category": "linked-list",
+      "current": 0,
+      "completed": 0,
+      "total": 8
+    },
+    {
+      "category": "math",
+      "current": 0,
+      "completed": 0,
+      "total": 4
+    },
+    {
+      "category": "matrix",
+      "current": 0,
+      "completed": 0,
+      "total": 4
+    },
+    {
+      "category": "memoization",
+      "current": 0,
+      "completed": 0,
+      "total": 1
+    },
+    {
+      "category": "merge-sort",
+      "current": 0,
+      "completed": 0,
+      "total": 1
+    },
+    {
+      "category": "monotonic-stack",
+      "current": 0,
+      "completed": 0,
+      "total": 4
+    },
+    {
+      "category": "prefix-sum",
+      "current": 0,
+      "completed": 0,
+      "total": 7
+    },
+    {
+      "category": "quickselect",
+      "current": 0,
+      "completed": 0,
+      "total": 2
+    },
+    {
+      "category": "recursion",
+      "current": 0,
+      "completed": 0,
+      "total": 4
+    },
+    {
+      "category": "sliding-window",
+      "current": 0,
+      "completed": 0,
+      "total": 5
+    },
+    {
+      "category": "sorting",
+      "current": 0,
+      "completed": 0,
+      "total": 8
+    },
+    {
+      "category": "stack",
+      "current": 0,
+      "completed": 0,
+      "total": 8
+    },
+    {
+      "category": "string",
+      "current": 1,
+      "completed": 0,
+      "total": 10
+    },
+    {
+      "category": "topological-sort",
+      "current": 0,
+      "completed": 0,
+      "total": 1
+    },
+    {
+      "category": "trie",
+      "current": 0,
+      "completed": 0,
+      "total": 3
+    },
+    {
+      "category": "two-pointers",
+      "current": 0,
+      "completed": 0,
+      "total": 11
+    },
+    {
+      "category": "union-find",
+      "current": 0,
+      "completed": 0,
+      "total": 1
+    }
+  ]
+}

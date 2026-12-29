@@ -1,0 +1,37 @@
+args = ["run", "two-sum"]
+exit_code = 0
+needs = ["cmake"]
+stdout_lines = ["[0,1]", "---", "[1,2]"]
+stderr_lines = ["ℹ️  PASS — output matches expected.txt (<N>ms)"]
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+args = ["challenge", "two-sum"]
+
+[[setup]]
+file = "problems/two-sum/solution.cpp"
+content = '''
+using namespace std;
+
+#ifdef LC_LOCAL
+#include "leetcode.hpp"
+#endif
+
+class Solution {
+public:
+    vector<int> twoSum(vector<int>& nums, int target) {
+        for (int i = 0; i < (int)nums.size(); i++)
+            for (int j = i + 1; j < (int)nums.size(); j++)
+                if (nums[i] + nums[j] == target) return {i, j};
+        return {};
+    }
+};
+
+#ifdef LC_LOCAL
+int main(int argc, char **argv) {
+    run(&Solution::twoSum, argc, argv);
+}
+#endif
+'''
