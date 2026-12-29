@@ -1,0 +1,28 @@
+ℹ️  No configuration found, creating default configuration
+ℹ️  Configuration saved successfully
+
+ID      Difficulty  Title                                                  
+──────  ──────────  ───────────────────────────────────────────────────────
+15      medium      3Sum                                                   
+2       medium      Add Two Numbers                                        
+704     easy        Binary Search                                          
+102     medium      Binary Tree Level Order Traversal                      
+70      easy        Climbing Stairs                                        
+133     medium      Clone Graph                                            
+322     medium      Coin Change                                            
+11      medium      Container With Most Water                              
+217     easy        Contains Duplicate                                     
+207     medium      Course Schedule                                        
+739     medium      Daily Temperatures                                     
+150     medium      Evaluate Reverse Polish Notation                       
+34      medium      Find First and Last Position of Element in Sorted Array
+49      medium      Group Anagrams                                         
+198     medium      House Robber                                           
+208     medium      Implement Trie (Prefix Tree)                           
+57      medium      Insert Interval                                        
+55      medium      Jump Game                                              
+875     medium      Koko Eating Bananas                                    
+215     medium      Kth Largest Element in an Array                        
+
+Total: 64 problems
+Showing the first 20. Use --limit 64 to show all.

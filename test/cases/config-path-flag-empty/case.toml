@@ -1,0 +1,2 @@
+args = ["list", "--config="]
+exit_code = 2

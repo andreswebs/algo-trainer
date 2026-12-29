@@ -1,0 +1,6 @@
+# -c is the category, not --config.
+args = ["progress", "-c"]
+exit_code = 0
+
+[[setup]]
+args = ["init"]

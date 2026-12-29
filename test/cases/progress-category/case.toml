@@ -1,0 +1,5 @@
+args = ["progress", "--category"]
+exit_code = 0
+
+[[setup]]
+args = ["init"]

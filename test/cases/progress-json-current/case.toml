@@ -1,0 +1,8 @@
+args = ["progress", "--json"]
+exit_code = 0
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+args = ["challenge", "two-sum"]

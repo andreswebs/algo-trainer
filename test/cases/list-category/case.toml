@@ -1,0 +1,2 @@
+args = ["list", "--category", "array", "--json", "--limit", "3"]
+exit_code = 0

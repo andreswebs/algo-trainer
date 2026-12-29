@@ -1,0 +1,8 @@
+args = ["challenge", "two-sum"]
+exit_code = 0
+
+[env]
+SOURCE_DATE_EPOCH = "86400"
+
+[[setup]]
+args = ["init"]

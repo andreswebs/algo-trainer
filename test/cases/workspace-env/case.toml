@@ -1,0 +1,6 @@
+args = ["init"]
+exit_code = 0
+absent = ["problems"]
+
+[env]
+AT_WORKSPACE = "<TMP>/from-env"

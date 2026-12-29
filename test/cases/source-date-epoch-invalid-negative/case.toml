@@ -1,0 +1,5 @@
+args = ["list"]
+exit_code = 2
+
+[env]
+SOURCE_DATE_EPOCH = "-1"

@@ -1,0 +1,43 @@
+args = ["config", "set", "preferences.useEmoji", "false", "--config", "flag.json"]
+exit_code = 0
+
+[env]
+AT_CONFIG_PATH = "<TMP>/env.json"
+
+[[setup]]
+file = "flag.json"
+content = '''
+{
+  "version": "1.0.0",
+  "language": "cpp",
+  "workspace": "/from-flag",
+  "companies": [],
+  "preferences": {
+    "templateStyle": "documented",
+    "useColors": true,
+    "useEmoji": true,
+    "verbosity": "normal",
+    "autoSave": true,
+    "theme": "auto"
+  }
+}
+'''
+
+[[setup]]
+file = "env.json"
+content = '''
+{
+  "version": "1.0.0",
+  "language": "cpp",
+  "workspace": "/from-env",
+  "companies": [],
+  "preferences": {
+    "templateStyle": "documented",
+    "useColors": true,
+    "useEmoji": true,
+    "verbosity": "normal",
+    "autoSave": true,
+    "theme": "auto"
+  }
+}
+'''

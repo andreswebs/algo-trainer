@@ -1,0 +1,2 @@
+args = ["hint", "two-sum"]
+exit_code = 4

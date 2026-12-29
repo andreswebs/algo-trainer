@@ -1,0 +1,8 @@
+args = ["hint", "two-sum"]
+exit_code = 0
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+args = ["challenge", "two-sum"]

@@ -1,0 +1,2 @@
+args = ["list", "--limit", "1000"]
+exit_code = 0

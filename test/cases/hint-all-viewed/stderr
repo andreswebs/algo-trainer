@@ -1,0 +1,18 @@
+
+📝 Two Sum [EASY]
+
+✨ All hints have been viewed!
+
+
+✓ Hint 1: General Approach
+──────────────────────────────────────────────────
+A brute force approach would check every pair of numbers. Can you do better?
+
+✓ Hint 2: Algorithm/Data Structure
+──────────────────────────────────────────────────
+Think about what information you need to store as you iterate through the array.
+
+✓ Hint 3: Solution Strategy
+──────────────────────────────────────────────────
+Use a hash map to store numbers you've seen and their indices.
+

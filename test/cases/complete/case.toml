@@ -1,0 +1,9 @@
+args = ["complete", "two-sum"]
+exit_code = 0
+absent = ["my workspace/problems/two-sum"]
+
+[[setup]]
+args = ["init", "my workspace"]
+
+[[setup]]
+args = ["challenge", "two-sum"]

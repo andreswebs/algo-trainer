@@ -1,0 +1,2 @@
+❌ Invalid SOURCE_DATE_EPOCH: "1.5"
+Supported values: seconds since 1970-01-01 UTC, as a non-negative integer

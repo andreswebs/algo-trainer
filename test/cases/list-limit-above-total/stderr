@@ -1,0 +1,71 @@
+ℹ️  No configuration found, creating default configuration
+ℹ️  Configuration saved successfully
+
+ID      Difficulty  Title                                                  
+──────  ──────────  ───────────────────────────────────────────────────────
+15      medium      3Sum                                                   
+2       medium      Add Two Numbers                                        
+704     easy        Binary Search                                          
+102     medium      Binary Tree Level Order Traversal                      
+70      easy        Climbing Stairs                                        
+133     medium      Clone Graph                                            
+322     medium      Coin Change                                            
+11      medium      Container With Most Water                              
+217     easy        Contains Duplicate                                     
+207     medium      Course Schedule                                        
+739     medium      Daily Temperatures                                     
+150     medium      Evaluate Reverse Polish Notation                       
+34      medium      Find First and Last Position of Element in Sorted Array
+49      medium      Group Anagrams                                         
+198     medium      House Robber                                           
+208     medium      Implement Trie (Prefix Tree)                           
+57      medium      Insert Interval                                        
+55      medium      Jump Game                                              
+875     medium      Koko Eating Bananas                                    
+215     medium      Kth Largest Element in an Array                        
+84      hard        Largest Rectangle in Histogram                         
+141     easy        Linked List Cycle                                      
+300     medium      Longest Increasing Subsequence                         
+424     medium      Longest Repeating Character Replacement                
+3       medium      Longest Substring Without Repeating Characters         
+720     medium      Longest Word in Dictionary                             
+643     easy        Maximum Average Subarray I                             
+104     easy        Maximum Depth of Binary Tree                           
+325     medium      Maximum Size Subarray Sum Equals k                     
+4       hard        Median of Two Sorted Arrays                            
+253     medium      Meeting Rooms II                                       
+56      medium      Merge Intervals                                        
+23      hard        Merge k Sorted Lists                                   
+21      easy        Merge Two Sorted Lists                                 
+876     easy        Middle of the Linked List                              
+155     medium      Min Stack                                              
+209     medium      Minimum Size Subarray Sum                              
+76      hard        Minimum Window Substring                               
+51      hard        N-Queens                                               
+496     easy        Next Greater Element I                                 
+435     medium      Non-overlapping Intervals                              
+200     medium      Number of Islands                                      
+234     easy        Palindrome Linked List                                 
+9       easy        Palindrome Number                                      
+46      medium      Permutations                                           
+303     easy        Range Sum Query - Immutable                            
+304     medium      Range Sum Query 2D - Immutable                         
+26      easy        Remove Duplicates from Sorted Array                    
+19      medium      Remove Nth Node From End of List                       
+206     easy        Reverse Linked List                                    
+344     easy        Reverse String                                         
+1480    easy        Running Sum of 1d Array                                
+33      medium      Search in Rotated Sorted Array                         
+35      easy        Search Insert Position                                 
+560     medium      Subarray Sum Equals K                                  
+78      medium      Subsets                                                
+347     medium      Top K Frequent Elements                                
+42      hard        Trapping Rain Water                                    
+1       easy        Two Sum                                                
+167     medium      Two Sum II - Input Array Is Sorted                     
+20      easy        Valid Parentheses                                      
+98      medium      Validate Binary Search Tree                            
+79      medium      Word Search                                            
+212     hard        Word Search II                                         
+
+Total: 64 problems

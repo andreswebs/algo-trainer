@@ -1,0 +1,17 @@
+args = ["complete", "two-sum"]
+exit_code = 5
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+file = "problems/two-sum/solution.py"
+content = "my work\n"
+
+[[setup]]
+file = "problems/two-sum/README.md"
+content = "my notes\n"
+
+[[setup]]
+file = "problems/two-sum/.problem.json"
+content = "not json"

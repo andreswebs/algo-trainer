@@ -1,0 +1,14 @@
+{
+  "language": "cpp",
+  "workspace": "/from-flag",
+  "companies": [],
+  "preferences": {
+    "theme": "auto",
+    "verbosity": "normal",
+    "autoSave": true,
+    "templateStyle": "documented",
+    "useEmoji": true,
+    "useColors": true
+  },
+  "version": "1.0.0"
+}

@@ -1,0 +1,6 @@
+# Another problem than challenge-seed-flag.
+args = ["challenge", "easy", "--seed", "8"]
+exit_code = 0
+
+[[setup]]
+args = ["init"]

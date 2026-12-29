@@ -1,0 +1,4 @@
+ℹ️  No configuration found, creating default configuration
+ℹ️  Configuration saved successfully
+❌ Error: Workspace not initialized. Run "algo-trainer init" to create workspace structure.
+❌ Workspace not initialized. Run "algo-trainer init" to create workspace structure.

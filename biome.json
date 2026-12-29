@@ -15,7 +15,8 @@
       "!!**/bin",
       "!!docs/specs/done",
       "!!src/data/templates",
-      "!!test/golden"
+      "!!test/golden",
+      "!!test/cases"
     ]
   },
   "formatter": {

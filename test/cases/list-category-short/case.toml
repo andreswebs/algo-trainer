@@ -1,0 +1,4 @@
+# -c is the category, not --config.
+args = ["list", "-c", "array", "--json", "--limit", "3"]
+exit_code = 0
+absent = ["array"]

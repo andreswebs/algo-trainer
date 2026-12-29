@@ -1,0 +1,11 @@
+args = ["hint", "two-sum"]
+exit_code = 0
+
+[env]
+AT_NO_EMOJI = "0"
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+args = ["challenge", "two-sum"]

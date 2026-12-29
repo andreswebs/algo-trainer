@@ -1,0 +1,3 @@
+args = ["challenge", "--seed="]
+exit_code = 2
+absent = ["problems"]

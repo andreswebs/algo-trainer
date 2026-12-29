@@ -1,0 +1,6 @@
+args = ["challenge", "two-sum", "-l", "cobol"]
+exit_code = 2
+absent = ["problems/two-sum"]
+
+[[setup]]
+args = ["init"]

@@ -4,10 +4,10 @@ import { tmpdir } from 'node:os';
 import { basename, dirname } from 'node:path';
 
 describe('test preload', () => {
-  test('removes every AT_* variable and SOURCE_DATE_EPOCH', () => {
+  test('removes the AT_* settings and SOURCE_DATE_EPOCH', () => {
     deepStrictEqual(
       Object.keys(process.env).filter(
-        (key) => key.startsWith('AT_') || key === 'SOURCE_DATE_EPOCH',
+        (key) => /^AT_(?!TEST_BINARY$|CASES_UPDATE$)/.test(key) || key === 'SOURCE_DATE_EPOCH',
       ),
       [],
     );

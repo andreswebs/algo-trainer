@@ -1,0 +1,9 @@
+# The same problem as challenge-seed-env: the flag wins over AT_SEED.
+args = ["challenge", "easy", "--seed", "7"]
+exit_code = 0
+
+[env]
+AT_SEED = "8"
+
+[[setup]]
+args = ["init"]

@@ -226,6 +226,7 @@ await configManager.updateConfig({ language: 'cpp' });
 
 ## Testing Requirements
 
+- Behaviour that a run of the program shows (output, exit code, written files): a case under `test/cases/`. The format is in `test/cases/README.md`.
 - Golden files: `test/golden/<style>/<slug>/` holds the generated directory of every bundled problem. `test/golden.test.ts` compares them. Change them only with `bun run generate-golden`, and review the difference.
 - Location: `test/` directory
 - Naming: `*.test.ts`

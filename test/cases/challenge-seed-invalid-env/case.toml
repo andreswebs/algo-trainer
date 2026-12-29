@@ -1,0 +1,6 @@
+args = ["challenge"]
+exit_code = 2
+absent = ["problems"]
+
+[env]
+AT_SEED = "-1"

@@ -1,0 +1,6 @@
+# A slug wins over the seed.
+args = ["challenge", "two-sum", "--seed", "7"]
+exit_code = 0
+
+[[setup]]
+args = ["init"]

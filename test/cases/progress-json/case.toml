@@ -1,0 +1,5 @@
+args = ["progress", "--json"]
+exit_code = 0
+
+[[setup]]
+args = ["init"]

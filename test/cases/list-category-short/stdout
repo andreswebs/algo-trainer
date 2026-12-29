@@ -1,0 +1,232 @@
+{
+  "problems": [
+    {
+      "id": "15",
+      "slug": "3sum",
+      "title": "3Sum",
+      "difficulty": "medium",
+      "description": "Given an integer array `nums`, return all the triplets `[nums[i], nums[j], nums[k]]` such that `i != j`, `i != k`, and `j != k`, and `nums[i] + nums[j] + nums[k] == 0`.\n\nNotice that the solution set must not contain duplicate triplets.\n\nReturn the numbers in each triplet, and the triplets themselves, in ascending order: `run` compares your output exactly.",
+      "examples": [
+        {
+          "input": {
+            "nums": [
+              -1,
+              0,
+              1,
+              2,
+              -1,
+              -4
+            ]
+          },
+          "output": [
+            [
+              -1,
+              -1,
+              2
+            ],
+            [
+              -1,
+              0,
+              1
+            ]
+          ],
+          "explanation": "nums[0] + nums[1] + nums[2] = (-1) + 0 + 1 = 0. nums[1] + nums[2] + nums[4] = 0 + 1 + (-1) = 0. nums[0] + nums[3] + nums[4] = (-1) + 2 + (-1) = 0. The distinct triplets are [-1,0,1] and [-1,-1,2]."
+        },
+        {
+          "input": {
+            "nums": [
+              0,
+              1,
+              1
+            ]
+          },
+          "output": []
+        },
+        {
+          "input": {
+            "nums": [
+              0,
+              0,
+              0
+            ]
+          },
+          "output": [
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        }
+      ],
+      "constraints": [
+        "3 <= nums.length <= 3000",
+        "-10^5 <= nums[i] <= 10^5"
+      ],
+      "hints": [
+        "Sort the array first. This makes it easier to skip duplicates and use two pointers.",
+        "For each element, use two pointers to find pairs that sum to the negative of that element.",
+        "Skip duplicate values to avoid duplicate triplets in the result."
+      ],
+      "tags": [
+        "array",
+        "two-pointers",
+        "sorting"
+      ],
+      "companies": [
+        "Amazon",
+        "Facebook",
+        "Microsoft",
+        "Google",
+        "Apple"
+      ],
+      "leetcodeUrl": "https://leetcode.com/problems/3sum/",
+      "signatures": {
+        "cpp": "vector<vector<int>> threeSum(vector<int>& nums)"
+      },
+      "outputOrder": "any-nested",
+      "createdAt": "2024-01-15T10:30:00.000Z",
+      "updatedAt": "2024-06-20T14:45:00.000Z",
+      "metadata": {
+        "source": "leetcode",
+        "sourceId": "15"
+      }
+    },
+    {
+      "id": "704",
+      "slug": "binary-search",
+      "title": "Binary Search",
+      "difficulty": "easy",
+      "description": "Given an array of distinct integers `nums`, sorted in ascending order, and an integer `target`, return the index of `target`, or `-1` if it is not in the array.\n\nThe algorithm must take O(log n) time.",
+      "examples": [
+        {
+          "input": {
+            "nums": [
+              -1,
+              0,
+              3,
+              5,
+              9,
+              12
+            ],
+            "target": 9
+          },
+          "output": 4,
+          "explanation": "9 is at index 4."
+        },
+        {
+          "input": {
+            "nums": [
+              -1,
+              0,
+              3,
+              5,
+              9,
+              12
+            ],
+            "target": 2
+          },
+          "output": -1,
+          "explanation": "2 is not in the array."
+        }
+      ],
+      "constraints": [
+        "1 <= nums.length <= 10^4",
+        "-10^4 < nums[i], target < 10^4",
+        "All the integers in nums are unique.",
+        "nums is sorted in ascending order."
+      ],
+      "hints": [
+        "Compare `target` with the middle element. Which half can you rule out?",
+        "Keep a left and a right bound for the part of the array that can still hold `target`.",
+        "Set `left = mid + 1` or `right = mid - 1`, and stop when `left > right`. Compute the middle as `left + (right - left) / 2` to avoid an overflow."
+      ],
+      "tags": [
+        "array",
+        "binary-search"
+      ],
+      "leetcodeUrl": "https://leetcode.com/problems/binary-search/",
+      "signatures": {
+        "cpp": "int search(vector<int>& nums, int target)"
+      },
+      "createdAt": "2026-12-28T00:00:00.000Z",
+      "updatedAt": "2026-12-28T00:00:00.000Z",
+      "metadata": {
+        "source": "leetcode",
+        "sourceId": "704"
+      }
+    },
+    {
+      "id": "322",
+      "slug": "coin-change",
+      "title": "Coin Change",
+      "difficulty": "medium",
+      "description": "You are given an integer array `coins` representing coins of different denominations and an integer `amount` representing a total amount of money.\n\nReturn the fewest number of coins that you need to make up that amount. If that amount of money cannot be made up by any combination of the coins, return `-1`.\n\nYou may assume that you have an infinite number of each kind of coin.",
+      "examples": [
+        {
+          "input": {
+            "coins": [
+              1,
+              2,
+              5
+            ],
+            "amount": 11
+          },
+          "output": 3,
+          "explanation": "11 = 5 + 5 + 1"
+        },
+        {
+          "input": {
+            "coins": [
+              2
+            ],
+            "amount": 3
+          },
+          "output": -1
+        },
+        {
+          "input": {
+            "coins": [
+              1
+            ],
+            "amount": 0
+          },
+          "output": 0
+        }
+      ],
+      "constraints": [
+        "1 <= coins.length <= 12",
+        "1 <= coins[i] <= 2^31 - 1",
+        "0 <= amount <= 10^4"
+      ],
+      "hints": [
+        "This is a classic dynamic programming problem. Think about what subproblems you need to solve.",
+        "For each amount from 1 to target, compute the minimum coins needed using smaller amounts.",
+        "dp[i] = min(dp[i], dp[i - coin] + 1) for each coin denomination. Start with dp[0] = 0 and every other entry at amount + 1: no answer can be that large, and unlike INT_MAX it does not overflow when you add 1."
+      ],
+      "tags": [
+        "array",
+        "dynamic-programming",
+        "breadth-first-search"
+      ],
+      "companies": [
+        "Amazon",
+        "Microsoft",
+        "Apple",
+        "Goldman Sachs"
+      ],
+      "leetcodeUrl": "https://leetcode.com/problems/coin-change/",
+      "signatures": {
+        "cpp": "int coinChange(vector<int>& coins, int amount)"
+      },
+      "createdAt": "2024-01-15T10:30:00.000Z",
+      "updatedAt": "2024-06-20T14:45:00.000Z",
+      "metadata": {
+        "source": "leetcode",
+        "sourceId": "322"
+      }
+    }
+  ],
+  "total": 42,
+  "hasMore": true
+}

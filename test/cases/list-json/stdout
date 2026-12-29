@@ -1,0 +1,201 @@
+{
+  "problems": [
+    {
+      "id": "15",
+      "slug": "3sum",
+      "title": "3Sum",
+      "difficulty": "medium",
+      "description": "Given an integer array `nums`, return all the triplets `[nums[i], nums[j], nums[k]]` such that `i != j`, `i != k`, and `j != k`, and `nums[i] + nums[j] + nums[k] == 0`.\n\nNotice that the solution set must not contain duplicate triplets.\n\nReturn the numbers in each triplet, and the triplets themselves, in ascending order: `run` compares your output exactly.",
+      "examples": [
+        {
+          "input": {
+            "nums": [
+              -1,
+              0,
+              1,
+              2,
+              -1,
+              -4
+            ]
+          },
+          "output": [
+            [
+              -1,
+              -1,
+              2
+            ],
+            [
+              -1,
+              0,
+              1
+            ]
+          ],
+          "explanation": "nums[0] + nums[1] + nums[2] = (-1) + 0 + 1 = 0. nums[1] + nums[2] + nums[4] = 0 + 1 + (-1) = 0. nums[0] + nums[3] + nums[4] = (-1) + 2 + (-1) = 0. The distinct triplets are [-1,0,1] and [-1,-1,2]."
+        },
+        {
+          "input": {
+            "nums": [
+              0,
+              1,
+              1
+            ]
+          },
+          "output": []
+        },
+        {
+          "input": {
+            "nums": [
+              0,
+              0,
+              0
+            ]
+          },
+          "output": [
+            [
+              0,
+              0,
+              0
+            ]
+          ]
+        }
+      ],
+      "constraints": [
+        "3 <= nums.length <= 3000",
+        "-10^5 <= nums[i] <= 10^5"
+      ],
+      "hints": [
+        "Sort the array first. This makes it easier to skip duplicates and use two pointers.",
+        "For each element, use two pointers to find pairs that sum to the negative of that element.",
+        "Skip duplicate values to avoid duplicate triplets in the result."
+      ],
+      "tags": [
+        "array",
+        "two-pointers",
+        "sorting"
+      ],
+      "companies": [
+        "Amazon",
+        "Facebook",
+        "Microsoft",
+        "Google",
+        "Apple"
+      ],
+      "leetcodeUrl": "https://leetcode.com/problems/3sum/",
+      "signatures": {
+        "cpp": "vector<vector<int>> threeSum(vector<int>& nums)"
+      },
+      "outputOrder": "any-nested",
+      "createdAt": "2024-01-15T10:30:00.000Z",
+      "updatedAt": "2024-06-20T14:45:00.000Z",
+      "metadata": {
+        "source": "leetcode",
+        "sourceId": "15"
+      }
+    },
+    {
+      "id": "2",
+      "slug": "add-two-numbers",
+      "title": "Add Two Numbers",
+      "difficulty": "medium",
+      "description": "You are given two **non-empty** linked lists representing two non-negative integers. The digits are stored in **reverse order**, and each of their nodes contains a single digit. Add the two numbers and return the sum as a linked list.\n\nYou may assume the two numbers do not contain any leading zero, except the number 0 itself.",
+      "examples": [
+        {
+          "input": {
+            "l1": [
+              2,
+              4,
+              3
+            ],
+            "l2": [
+              5,
+              6,
+              4
+            ]
+          },
+          "output": [
+            7,
+            0,
+            8
+          ],
+          "explanation": "342 + 465 = 807."
+        },
+        {
+          "input": {
+            "l1": [
+              0
+            ],
+            "l2": [
+              0
+            ]
+          },
+          "output": [
+            0
+          ]
+        },
+        {
+          "input": {
+            "l1": [
+              9,
+              9,
+              9,
+              9,
+              9,
+              9,
+              9
+            ],
+            "l2": [
+              9,
+              9,
+              9,
+              9
+            ]
+          },
+          "output": [
+            8,
+            9,
+            9,
+            9,
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "constraints": [
+        "The number of nodes in each linked list is in the range [1, 100].",
+        "0 <= Node.val <= 9",
+        "It is guaranteed that the list represents a number that does not have leading zeros."
+      ],
+      "hints": [
+        "Traverse both lists simultaneously, adding corresponding digits.",
+        "Don't forget to handle the carry when the sum is >= 10.",
+        "What happens when the lists have different lengths? When there's a final carry?"
+      ],
+      "tags": [
+        "linked-list",
+        "math",
+        "recursion"
+      ],
+      "companies": [
+        "Amazon",
+        "Microsoft",
+        "Apple",
+        "Facebook",
+        "Google"
+      ],
+      "leetcodeUrl": "https://leetcode.com/problems/add-two-numbers/",
+      "signatures": {
+        "cpp": "ListNode* addTwoNumbers(ListNode* l1, ListNode* l2)"
+      },
+      "createdAt": "2024-01-15T10:30:00.000Z",
+      "updatedAt": "2024-06-20T14:45:00.000Z",
+      "metadata": {
+        "source": "leetcode",
+        "sourceId": "2"
+      }
+    }
+  ],
+  "total": 64,
+  "hasMore": true
+}

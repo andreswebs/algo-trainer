@@ -1,0 +1,16 @@
+ℹ️  No configuration found, creating default configuration
+ℹ️  Configuration saved successfully
+algo-trainer init - Initialize a new workspace
+
+USAGE:
+    algo-trainer init [path]
+
+OPTIONS:
+    -f, --force   Reinitialize existing workspace
+    -h, --help    Show this help message
+
+EXAMPLES:
+    algo-trainer init                 Initialize in current directory
+    algo-trainer init ~/my-practice   Initialize algo-trainer specific path
+    algo-trainer init --force         Reinitialize existing workspace
+

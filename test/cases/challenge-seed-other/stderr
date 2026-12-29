@@ -1,0 +1,18 @@
+ℹ️  Generating files for: Palindrome Number
+✅ Started challenge: Palindrome Number
+
+Palindrome Number [EASY]
+ID: 9 | Slug: palindrome-number
+Tags: math
+
+Given an integer `x`, return `true` if `x` is a palindrome, and `false` otherwise.
+
+An integer is a ...
+
+Examples: 3
+Hints available: 3
+
+ℹ️  Language: cpp
+ℹ️  Template style: documented
+ℹ️  Problem directory: <TMP>/problems/palindrome-number
+ℹ️  Created 7 file(s)
