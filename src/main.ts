@@ -1,3 +1,4 @@
+#!/usr/bin/env bun
 import { main } from './cli/main.ts';
 import { closeInput } from './cli/prompts.ts';
 import { logger } from './utils/output.ts';

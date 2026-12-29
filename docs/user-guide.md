@@ -265,7 +265,7 @@ algo-trainer progress
 algo-trainer progress --detailed
 
 # Progress by category/topic
-algo-trainer progress --by-category
+algo-trainer progress --category
 
 # Get JSON output for scripts
 algo-trainer progress --json
@@ -350,7 +350,7 @@ The only available language is `cpp` (C++), which is also the default.
 algo-trainer config reset language
 
 # Reset entire configuration
-algo-trainer config reset --all
+algo-trainer config reset
 ```
 
 ### Environment Variables
@@ -413,7 +413,7 @@ algo-trainer list -t array -d medium
 algo-trainer challenge <slug>
 
 # Track progress
-algo-trainer progress --by-category
+algo-trainer progress --category
 ```
 
 ### Use Case 3: Interview Preparation
@@ -679,7 +679,7 @@ Every command fails with this error when the configuration file names a language
 
 ```sh
 # Check exit code
-algo-trainer some-command
+algo-trainer challenge no-such-problem
 echo $?
 
 # Enable verbose output
@@ -757,7 +757,8 @@ algo-trainer --version
 | Flag               | Description          | Works With               |
 | ------------------ | -------------------- | ------------------------ |
 | `-d, --difficulty` | Filter by difficulty | challenge, list          |
-| `-t, --tag`        | Filter by tag        | challenge, list          |
+| `-t, --topic`      | Filter by topic      | challenge                |
+| `-t, --tag`        | Filter by tag        | list                     |
 | `-l, --language`   | Override language    | challenge, complete, run |
 | `--force`          | Force overwrite      | challenge, init          |
 | `--json`           | JSON output          | list, progress, config   |

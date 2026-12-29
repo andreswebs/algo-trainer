@@ -2,14 +2,14 @@
 
 set -o errexit -o nounset -o pipefail
 
-if [[ $# -ne 1 ]]; then
-  echo "usage: $0 <path to algo-trainer binary>" >&2
+if [[ $# -lt 1 || $# -gt 2 ]]; then
+  echo "usage: $0 <path to algo-trainer binary> [expected version]" >&2
   exit 2
 fi
 
 BIN="$1"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-VERSION="$(sed -n "s/^export const VERSION = '\(.*\)';$/\1/p" "${SCRIPT_DIR}/../src/version.ts")"
+VERSION="${2:-$(sed -n "s/^export const VERSION = '\(.*\)';$/\1/p" "${SCRIPT_DIR}/../src/version.ts")}"
 
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "${TMP_DIR}"' EXIT
