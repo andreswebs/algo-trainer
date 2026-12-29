@@ -118,7 +118,7 @@ export function resolveFilePath(
  *
  * @throws {WorkspaceError} If the folder was created in an unsupported language
  */
-export async function resolveLanguage(
+export async function resolveRunLanguage(
   problemDir: string,
   explicitLang: SupportedLanguage | undefined,
   defaultLang: SupportedLanguage,
@@ -244,7 +244,7 @@ export async function runCommand(args: Args): Promise<CommandResult> {
       const resolved = await resolveProblemDir(opts.slug, structure.problems);
       problemDir = resolved.dir;
       const defaultLang = configManager.getConfig().language;
-      language = await resolveLanguage(problemDir, explicitLang, defaultLang);
+      language = await resolveRunLanguage(problemDir, explicitLang, defaultLang);
     } catch (err) {
       logger.error(err instanceof Error ? err.message : String(err));
       return { success: false, exitCode: ExitCode.WORKSPACE_ERROR };

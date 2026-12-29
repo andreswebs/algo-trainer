@@ -181,7 +181,7 @@ export async function resolveProblemSelection(
   return problem;
 }
 
-export function resolveLanguage(
+export function resolveChallengeLanguage(
   options: ChallengeOptions,
   configLanguage: SupportedLanguage,
 ): SupportedLanguage | null {
@@ -308,7 +308,7 @@ export async function challengeCommand(args: Args): Promise<CommandResult> {
       return { success: false, exitCode: ExitCode.PROBLEM_ERROR };
     }
 
-    const language = resolveLanguage(options, config.language);
+    const language = resolveChallengeLanguage(options, config.language);
     if (!language) {
       return { success: false, exitCode: ExitCode.USAGE_ERROR };
     }

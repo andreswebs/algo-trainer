@@ -11,7 +11,7 @@ import type { ChallengeOptions } from '../src/cli/commands/challenge.ts';
 import {
   challengeCommand,
   extractChallengeOptions,
-  resolveLanguage,
+  resolveChallengeLanguage,
   resolveProblemSelection,
 } from '../src/cli/commands/challenge.ts';
 import { ExitCode } from '../src/cli/exit-codes.ts';
@@ -324,7 +324,7 @@ describe('resolveProblemSelection', () => {
   });
 });
 
-describe('resolveLanguage', () => {
+describe('resolveChallengeLanguage', () => {
   const baseOptions: ChallengeOptions = {
     slug: undefined,
     difficulty: undefined,
@@ -337,18 +337,18 @@ describe('resolveLanguage', () => {
 
   it('should return language specified in options', () => {
     const options = { ...baseOptions, language: 'cpp' };
-    const lang = resolveLanguage(options, 'cobol' as SupportedLanguage);
+    const lang = resolveChallengeLanguage(options, 'cobol' as SupportedLanguage);
     deepStrictEqual(lang, 'cpp');
   });
 
   it('should return config language when no option is given', () => {
-    const lang = resolveLanguage(baseOptions, 'cpp');
+    const lang = resolveChallengeLanguage(baseOptions, 'cpp');
     deepStrictEqual(lang, 'cpp');
   });
 
   it('should return null for invalid language in options', () => {
     const options = { ...baseOptions, language: 'cobol' };
-    const lang = resolveLanguage(options, 'cpp');
+    const lang = resolveChallengeLanguage(options, 'cpp');
     deepStrictEqual(lang, null);
   });
 });
