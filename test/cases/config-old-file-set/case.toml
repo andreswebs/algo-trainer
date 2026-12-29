@@ -1,0 +1,22 @@
+# The next write drops the two preferences that no longer exist.
+args = ["config", "set", "preferences.templateStyle", "documented"]
+exit_code = 0
+
+[[setup]]
+file = "xdg/config/algo-trainer/config.json"
+content = '''
+{
+  "version": "1.0.0",
+  "language": "cpp",
+  "workspace": "/ws",
+  "companies": [],
+  "preferences": {
+    "theme": "dark",
+    "verbosity": "normal",
+    "autoSave": false,
+    "templateStyle": "minimal",
+    "useEmoji": true,
+    "useColors": true
+  }
+}
+'''

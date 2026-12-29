@@ -49,8 +49,8 @@ function showHelp(): void {
         description: 'Set default language to C++',
       },
       {
-        command: 'algo-trainer config set preferences.theme dark',
-        description: 'Set theme preference',
+        command: 'algo-trainer config set preferences.useEmoji false',
+        description: 'Turn off emoji in the output',
       },
       {
         command: 'algo-trainer config reset language',
@@ -84,9 +84,7 @@ const VALID_KEYS = [
   'language',
   'workspace',
   'companies',
-  'preferences.theme',
   'preferences.verbosity',
-  'preferences.autoSave',
   'preferences.templateStyle',
   'preferences.useEmoji',
   'preferences.useColors',
@@ -123,11 +121,7 @@ function getConfigValue(config: Config, key: string): unknown {
  */
 function parseConfigValue(key: string, value: string): unknown {
   // Boolean values
-  if (
-    key === 'preferences.autoSave' ||
-    key === 'preferences.useEmoji' ||
-    key === 'preferences.useColors'
-  ) {
+  if (key === 'preferences.useEmoji' || key === 'preferences.useColors') {
     const lower = value.toLowerCase();
     if (lower === 'true' || lower === '1' || lower === 'yes') return true;
     if (lower === 'false' || lower === '0' || lower === 'no') return false;
@@ -151,17 +145,6 @@ function parseConfigValue(key: string, value: string): unknown {
       throw new ValidationError(
         `Invalid language: ${value}. Valid options: ${SUPPORTED_LANGUAGES.join(', ')}`,
         { key, value, validOptions: SUPPORTED_LANGUAGES },
-      );
-    }
-    return value;
-  }
-
-  if (key === 'preferences.theme') {
-    const validOptions = ['light', 'dark', 'auto'];
-    if (!validOptions.includes(value)) {
-      throw new ValidationError(
-        `Invalid theme: ${value}. Valid options: ${validOptions.join(', ')}`,
-        { key, value, validOptions },
       );
     }
     return value;
@@ -240,9 +223,7 @@ function configList(json: boolean): CommandResult {
       // Preferences
       logger.section('Preferences', 2);
       logger.group();
-      logger.keyValue('theme', config.preferences.theme, 20);
       logger.keyValue('verbosity', config.preferences.verbosity, 20);
-      logger.keyValue('autoSave', config.preferences.autoSave, 20);
       logger.keyValue('templateStyle', config.preferences.templateStyle, 20);
       logger.keyValue('useEmoji', config.preferences.useEmoji, 20);
       logger.keyValue('useColors', config.preferences.useColors, 20);

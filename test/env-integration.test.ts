@@ -83,9 +83,7 @@ describe('Environment Variable Integration', () => {
           workspace: '/custom/workspace',
           companies: [],
           preferences: {
-            theme: 'dark',
             verbosity: 'verbose',
-            autoSave: true,
             templateStyle: 'minimal',
             useEmoji: true,
             useColors: true,
@@ -115,9 +113,7 @@ describe('Environment Variable Integration', () => {
           workspace: '/custom/workspace',
           companies: [],
           preferences: {
-            theme: 'dark',
             verbosity: 'verbose',
-            autoSave: true,
             templateStyle: 'minimal',
             useEmoji: true,
             useColors: true,
@@ -144,8 +140,6 @@ describe('Environment Variable Integration', () => {
             deepStrictEqual(config.preferences.templateStyle, 'documented'); // From env
 
             // Values not in env use config file
-            deepStrictEqual(config.preferences.theme, 'dark'); // From config file
-            deepStrictEqual(config.preferences.autoSave, true); // From config file
           },
         );
       });
@@ -162,9 +156,7 @@ describe('Environment Variable Integration', () => {
           workspace: '/custom/workspace',
           companies: [],
           preferences: {
-            theme: 'dark',
             verbosity: 'verbose',
-            autoSave: true,
             templateStyle: 'minimal',
             useEmoji: true,
             useColors: true,
@@ -229,9 +221,7 @@ describe('Environment Variable Integration', () => {
           workspace: '/custom/workspace',
           companies: ['Google'],
           preferences: {
-            theme: 'light',
             verbosity: 'quiet',
-            autoSave: false,
             templateStyle: 'documented',
             useEmoji: false,
             useColors: false,

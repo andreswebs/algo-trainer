@@ -54,7 +54,7 @@ complete -c algo-trainer -n '__fish_seen_subcommand_from config' -l json -d 'Out
 complete -c algo-trainer -n '__fish_seen_subcommand_from config' -s h -l help -d 'Show help message'
 
 # config keys for get/set/reset
-set -l config_keys 'language' 'workspace' 'companies' 'preferences.theme' 'preferences.verbosity' 'preferences.autoSave' 'preferences.templateStyle' 'preferences.useEmoji' 'preferences.useColors'
+set -l config_keys 'language' 'workspace' 'companies' 'preferences.verbosity' 'preferences.templateStyle' 'preferences.useEmoji' 'preferences.useColors'
 complete -c algo-trainer -n '__fish_seen_subcommand_from config; and __fish_seen_subcommand_from get' -a "$config_keys" -d 'Configuration key'
 complete -c algo-trainer -n '__fish_seen_subcommand_from config; and __fish_seen_subcommand_from set' -a "$config_keys" -d 'Configuration key'
 complete -c algo-trainer -n '__fish_seen_subcommand_from config; and __fish_seen_subcommand_from reset' -a "$config_keys" -d 'Configuration key'

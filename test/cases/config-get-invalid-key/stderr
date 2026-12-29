@@ -1,5 +1,5 @@
 ℹ️  No configuration found, creating default configuration
 ℹ️  Configuration saved successfully
 ❌ Invalid configuration key: nope
-ℹ️  Valid keys: language, workspace, companies, preferences.theme, preferences.verbosity, preferences.autoSave, preferences.templateStyle, preferences.useEmoji, preferences.useColors
+ℹ️  Valid keys: language, workspace, companies, preferences.verbosity, preferences.templateStyle, preferences.useEmoji, preferences.useColors
 ❌ Command failed

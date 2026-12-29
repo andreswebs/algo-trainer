@@ -3,9 +3,7 @@
   "workspace": "",
   "companies": [],
   "preferences": {
-    "theme": "auto",
     "verbosity": "quiet",
-    "autoSave": true,
     "templateStyle": "documented",
     "useEmoji": true,
     "useColors": true

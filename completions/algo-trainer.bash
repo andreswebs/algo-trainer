@@ -35,7 +35,7 @@ _algo-trainer_completion() {
     local config_subcommands="list get set reset"
 
     # Valid configuration keys
-    local config_keys="language workspace companies preferences.theme preferences.verbosity preferences.autoSave preferences.templateStyle preferences.useEmoji preferences.useColors"
+    local config_keys="language workspace companies preferences.verbosity preferences.templateStyle preferences.useEmoji preferences.useColors"
 
     # Supported languages
     local languages="cpp"
@@ -48,9 +48,6 @@ _algo-trainer_completion() {
 
     # Template styles
     local template_styles="minimal documented comprehensive"
-
-    # Theme options
-    local themes="light dark auto"
 
     # Verbosity levels
     local verbosity_levels="quiet normal verbose"
@@ -152,16 +149,13 @@ _algo-trainer_completion() {
                             language)
                                 COMPREPLY=($(compgen -W "$languages" -- "$cur"))
                                 ;;
-                            preferences.theme)
-                                COMPREPLY=($(compgen -W "$themes" -- "$cur"))
-                                ;;
                             preferences.verbosity)
                                 COMPREPLY=($(compgen -W "$verbosity_levels" -- "$cur"))
                                 ;;
                             preferences.templateStyle)
                                 COMPREPLY=($(compgen -W "$template_styles" -- "$cur"))
                                 ;;
-                            preferences.autoSave|preferences.useEmoji|preferences.useColors)
+                            preferences.useEmoji|preferences.useColors)
                                 COMPREPLY=($(compgen -W "true false yes no 1 0" -- "$cur"))
                                 ;;
                             workspace)

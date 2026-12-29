@@ -119,14 +119,14 @@ test('ConfigManager - should not persist env overrides on update', async () => {
     await manager.load();
 
     await manager.updateConfig({ companies: ['acme'] });
-    await manager.updatePreferences({ theme: 'dark' });
+    await manager.updatePreferences({ useEmoji: false });
 
     const saved = JSON.parse(await readFile(`${tempDir}/config/algo-trainer/config.json`, 'utf8'));
     deepStrictEqual(saved.workspace, '');
     deepStrictEqual(saved.language, 'cpp');
     deepStrictEqual(saved.preferences.templateStyle, 'documented');
     deepStrictEqual(saved.companies, ['acme']);
-    deepStrictEqual(saved.preferences.theme, 'dark');
+    deepStrictEqual(saved.preferences.useEmoji, false);
 
     const effective = manager.getConfig();
     deepStrictEqual(effective.workspace, '/env/workspace');

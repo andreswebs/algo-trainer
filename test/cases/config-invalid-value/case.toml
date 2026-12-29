@@ -13,9 +13,7 @@ content = '''
     "templateStyle": "documented",
     "useColors": true,
     "useEmoji": true,
-    "verbosity": "loud",
-    "autoSave": true,
-    "theme": "auto"
+    "verbosity": "loud"
   }
 }
 '''

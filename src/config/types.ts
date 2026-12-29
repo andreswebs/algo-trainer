@@ -17,9 +17,7 @@ export const DEFAULT_CONFIG: Config = {
   workspace: '',
   companies: [],
   preferences: {
-    theme: 'auto',
     verbosity: 'normal',
-    autoSave: true,
     templateStyle: 'documented',
     useEmoji: true,
     useColors: true,

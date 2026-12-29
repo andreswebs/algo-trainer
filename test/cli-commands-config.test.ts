@@ -116,7 +116,7 @@ describe('configCommand', () => {
 
     it('should get nested preference value', async () => {
       const result = await configCommand({
-        _: ['config', 'get', 'preferences.theme'],
+        _: ['config', 'get', 'preferences.verbosity'],
         json: false,
       });
 
@@ -165,7 +165,7 @@ describe('configCommand', () => {
 
     it('should set boolean value', async () => {
       const result = await configCommand({
-        _: ['config', 'set', 'preferences.autoSave', 'false'],
+        _: ['config', 'set', 'preferences.useColors', 'false'],
         json: false,
       });
 
@@ -175,7 +175,7 @@ describe('configCommand', () => {
 
     it('should set nested preference value', async () => {
       const result = await configCommand({
-        _: ['config', 'set', 'preferences.theme', 'dark'],
+        _: ['config', 'set', 'preferences.verbosity', 'normal'],
         json: false,
       });
 
@@ -233,16 +233,6 @@ describe('configCommand', () => {
       deepStrictEqual(result.exitCode, ExitCode.CONFIG_ERROR);
     });
 
-    it('should fail with invalid theme value', async () => {
-      const result = await configCommand({
-        _: ['config', 'set', 'preferences.theme', 'invalid_theme'],
-        json: false,
-      });
-
-      deepStrictEqual(result.success, false);
-      deepStrictEqual(result.exitCode, ExitCode.CONFIG_ERROR);
-    });
-
     it('should fail with invalid verbosity value', async () => {
       const result = await configCommand({
         _: ['config', 'set', 'preferences.verbosity', 'invalid_verbosity'],
@@ -278,7 +268,7 @@ describe('configCommand', () => {
 
       for (const test of booleanTests) {
         const result = await configCommand({
-          _: ['config', 'set', 'preferences.autoSave', test.value],
+          _: ['config', 'set', 'preferences.useColors', test.value],
           json: false,
         });
         deepStrictEqual(result.success, true, `Failed for value: ${test.value}`);
@@ -287,7 +277,7 @@ describe('configCommand', () => {
 
     it('should fail with invalid boolean value', async () => {
       const result = await configCommand({
-        _: ['config', 'set', 'preferences.autoSave', 'invalid_bool'],
+        _: ['config', 'set', 'preferences.useColors', 'invalid_bool'],
         json: false,
       });
 
@@ -331,7 +321,7 @@ describe('configCommand', () => {
         json: false,
       });
       await configCommand({
-        _: ['config', 'set', 'preferences.theme', 'dark'],
+        _: ['config', 'set', 'preferences.verbosity', 'normal'],
         json: false,
       });
 

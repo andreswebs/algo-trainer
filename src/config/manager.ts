@@ -23,6 +23,15 @@ import { getConfigFilePaths, getConfigPaths } from './paths.ts';
 import { DEFAULT_CONFIG } from './types.ts';
 
 /**
+ * Overlay values on the defaults. Keys that the defaults do not have, such as a setting that an
+ * older version wrote, are left out, so the next save removes them from the file.
+ */
+function overlayKnownKeys<T extends object>(defaults: T, values: Partial<T>): T {
+  const known = Object.entries(values).filter(([key]) => Object.hasOwn(defaults, key));
+  return { ...defaults, ...Object.fromEntries(known) };
+}
+
+/**
  * Configuration manager class
  */
 export class ConfigManager {
@@ -79,14 +88,9 @@ export class ConfigManager {
           );
         }
 
-        // Merge file config with defaults (file config takes precedence)
         mergedConfig = {
-          ...mergedConfig,
-          ...configData,
-          preferences: {
-            ...mergedConfig.preferences,
-            ...configData.preferences,
-          },
+          ...overlayKnownKeys(DEFAULT_CONFIG, configData),
+          preferences: overlayKnownKeys(DEFAULT_CONFIG.preferences, configData.preferences ?? {}),
         };
         this.fileConfig = mergedConfig;
       } else {

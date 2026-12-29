@@ -129,12 +129,8 @@ export interface ProblemMetadata {
  * User preferences configuration
  */
 export interface UserPreferences {
-  /** Color theme preference */
-  theme: 'light' | 'dark' | 'auto';
   /** Output verbosity level */
   verbosity: 'quiet' | 'normal' | 'verbose';
-  /** Whether to auto-save progress */
-  autoSave: boolean;
   /** Code template style preference */
   templateStyle: 'minimal' | 'documented' | 'comprehensive';
   /** Whether to use emoji in output */

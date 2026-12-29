@@ -5,9 +5,7 @@
   companies:           acme, globex
 
   Preferences:
-    theme:               auto
     verbosity:           verbose
-    autoSave:            true
     templateStyle:       minimal
     useEmoji:            true
     useColors:           true

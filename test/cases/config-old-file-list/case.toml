@@ -1,0 +1,22 @@
+# A file from an older version holds two preferences that no longer exist.
+args = ["config", "list", "--json"]
+exit_code = 0
+
+[[setup]]
+file = "xdg/config/algo-trainer/config.json"
+content = '''
+{
+  "version": "1.0.0",
+  "language": "cpp",
+  "workspace": "/ws",
+  "companies": [],
+  "preferences": {
+    "theme": "dark",
+    "verbosity": "normal",
+    "autoSave": false,
+    "templateStyle": "minimal",
+    "useEmoji": true,
+    "useColors": true
+  }
+}
+'''

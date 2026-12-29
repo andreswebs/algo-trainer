@@ -248,11 +248,6 @@ function validateUserPreferences(value: unknown): ValidationResult {
 
   const prefs = value as Record<string, unknown>;
 
-  if ('theme' in prefs) {
-    const themeResult = validateEnum(prefs.theme, 'theme', ['light', 'dark', 'auto']);
-    if (!themeResult.valid) errors.push(...themeResult.errors);
-  }
-
   if ('verbosity' in prefs) {
     const verbosityResult = validateEnum(prefs.verbosity, 'verbosity', [
       'quiet',
@@ -271,7 +266,7 @@ function validateUserPreferences(value: unknown): ValidationResult {
     if (!styleResult.valid) errors.push(...styleResult.errors);
   }
 
-  const booleanFields = ['autoSave', 'useEmoji', 'useColors'];
+  const booleanFields = ['useEmoji', 'useColors'];
   for (const field of booleanFields) {
     if (field in prefs) {
       const result = validateBoolean(prefs[field], field);

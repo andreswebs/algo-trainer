@@ -116,9 +116,7 @@ _algo-trainer_config() {
     language
     workspace
     companies
-    preferences.theme
     preferences.verbosity
-    preferences.autoSave
     preferences.templateStyle
     preferences.useEmoji
     preferences.useColors
@@ -140,16 +138,13 @@ _algo-trainer_config() {
           language)
             _describe -t languages 'languages' languages
             ;;
-          preferences.theme)
-            _values 'theme' 'light' 'dark' 'auto'
-            ;;
           preferences.verbosity)
             _values 'verbosity' 'quiet' 'normal' 'verbose'
             ;;
           preferences.templateStyle)
             _values 'template style' 'minimal' 'documented' 'comprehensive'
             ;;
-          preferences.autoSave|preferences.useEmoji|preferences.useColors)
+          preferences.useEmoji|preferences.useColors)
             _values 'boolean' 'true' 'false'
             ;;
         esac

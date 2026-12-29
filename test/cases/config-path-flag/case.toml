@@ -17,9 +17,7 @@ content = '''
     "templateStyle": "documented",
     "useColors": true,
     "useEmoji": true,
-    "verbosity": "normal",
-    "autoSave": true,
-    "theme": "auto"
+    "verbosity": "normal"
   }
 }
 '''
@@ -36,9 +34,7 @@ content = '''
     "templateStyle": "documented",
     "useColors": true,
     "useEmoji": true,
-    "verbosity": "normal",
-    "autoSave": true,
-    "theme": "auto"
+    "verbosity": "normal"
   }
 }
 '''

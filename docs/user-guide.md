@@ -324,7 +324,7 @@ algo-trainer config list
 # Get specific value
 algo-trainer config get language
 algo-trainer config get workspace
-algo-trainer config get preferences.theme
+algo-trainer config get preferences.verbosity
 ```
 
 ### Update Settings
@@ -334,7 +334,6 @@ algo-trainer config get preferences.theme
 algo-trainer config set language cpp
 
 # Set preferences
-algo-trainer config set preferences.theme dark
 algo-trainer config set preferences.verbosity verbose
 algo-trainer config set preferences.useEmoji false
 ```

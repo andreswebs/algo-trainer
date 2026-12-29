@@ -84,7 +84,6 @@ EXIT CODES:
     3    Config error - Configuration issues
     4    Workspace error - Workspace not initialized or invalid
     5    Problem error - Problem not found or invalid
-    6    Network error - Network or API issues
     7    Permission error - File permission denied
 
 For more information about a specific command, run:

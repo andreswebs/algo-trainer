@@ -1,0 +1,3 @@
+# `theme` was a key once. It fails as any unknown key does.
+args = ["config", "set", "preferences.theme", "dark"]
+exit_code = 2
