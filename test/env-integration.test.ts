@@ -10,8 +10,8 @@ import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ENV_VARS } from '../src/config/env.ts';
-import { ConfigManager } from '../src/config/manager.ts';
 import { writeJsonFile } from '../src/utils/fs.ts';
+import { createTestContext } from './helpers/context.ts';
 
 describe('Environment Variable Integration', () => {
   const withTempConfig = async (
@@ -62,7 +62,7 @@ describe('Environment Variable Integration', () => {
     it('should use defaults when no config file or env vars exist', async () => {
       await withTempConfig(async (configPath) => {
         await withEnv({ [ENV_VARS.CONFIG_PATH]: configPath }, async () => {
-          const manager = new ConfigManager();
+          const manager = createTestContext().config;
           const config = await manager.load();
 
           deepStrictEqual(config.language, 'cpp'); // Default
@@ -92,7 +92,7 @@ describe('Environment Variable Integration', () => {
         });
 
         await withEnv({ [ENV_VARS.CONFIG_PATH]: configPath }, async () => {
-          const manager = new ConfigManager();
+          const manager = createTestContext().config;
           const config = await manager.load();
 
           deepStrictEqual(config.language, 'cpp'); // From config file
@@ -130,7 +130,7 @@ describe('Environment Variable Integration', () => {
             [ENV_VARS.TEMPLATE_STYLE]: 'documented',
           },
           async () => {
-            const manager = new ConfigManager();
+            const manager = createTestContext().config;
             const config = await manager.load();
 
             // Environment variables override config file
@@ -170,7 +170,7 @@ describe('Environment Variable Integration', () => {
             [ENV_VARS.TEMPLATE_STYLE]: 'comprehensive',
           },
           async () => {
-            const manager = new ConfigManager();
+            const manager = createTestContext().config;
             const config = await manager.load();
 
             // Only template style is overridden
@@ -194,7 +194,7 @@ describe('Environment Variable Integration', () => {
             [ENV_VARS.TEMPLATE_STYLE]: 'comprehensive',
           },
           async () => {
-            const manager = new ConfigManager();
+            const manager = createTestContext().config;
             const config = await manager.load();
 
             deepStrictEqual(config.preferences.verbosity, 'verbose');
@@ -230,7 +230,7 @@ describe('Environment Variable Integration', () => {
         });
 
         await withEnv({ [ENV_VARS.CONFIG_PATH]: customConfigPath }, async () => {
-          const manager = new ConfigManager();
+          const manager = createTestContext().config;
           const config = await manager.load();
 
           deepStrictEqual(config.language, 'cpp');

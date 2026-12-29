@@ -10,11 +10,11 @@
 import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
-import { getTemplatesDir } from '../src/config/paths.ts';
+import { resolvePaths } from '../src/config/paths.ts';
 import { ProblemManager } from '../src/core/problem/manager.ts';
 import { generateProblemFiles } from '../src/core/workspace/generation.ts';
 import { writeTextFile } from '../src/utils/fs.ts';
-import { logger } from '../src/utils/output.ts';
+import { Logger } from '../src/utils/output.ts';
 
 export const GOLDEN_DIR = join(import.meta.dir, '..', 'test', 'golden');
 
@@ -23,8 +23,9 @@ export const HARNESS_HEADER = 'leetcode.hpp';
 
 const STYLES = ['minimal', 'documented', 'comprehensive'] as const;
 
-/** 2026-01-01T00:00:00Z */
-const GENERATION_TIME = '1767225600';
+const GENERATION_TIME = '2026-01-01T00:00:00Z';
+
+const logger = new Logger();
 
 /**
  * Read all the files under a directory
@@ -50,13 +51,13 @@ export async function readTree(root: string): Promise<Map<string, string>> {
  * @returns File contents by `<style>/<slug>/<file>`, the harness header included
  */
 export async function generateProblemDirectories(): Promise<Map<string, string>> {
-  const manager = new ProblemManager({ loadCustomProblems: false });
+  const now = (): Date => new Date(GENERATION_TIME);
+  const { templatesDir } = resolvePaths();
+  const manager = new ProblemManager({ logger, now });
   await manager.init();
   const { problems } = manager.list();
 
   const root = await mkdtemp(join(tmpdir(), 'algo-trainer-golden-'));
-  const previousTime = process.env.SOURCE_DATE_EPOCH;
-  process.env.SOURCE_DATE_EPOCH = GENERATION_TIME;
   try {
     const files = new Map<string, string>();
     for (const templateStyle of STYLES) {
@@ -67,7 +68,8 @@ export async function generateProblemDirectories(): Promise<Map<string, string>>
           workspaceRoot,
           language: 'cpp',
           templateStyle,
-          templatesDir: getTemplatesDir(),
+          templatesDir,
+          now,
         });
       }
       for (const [file, content] of await readTree(join(workspaceRoot, 'problems'))) {
@@ -76,11 +78,6 @@ export async function generateProblemDirectories(): Promise<Map<string, string>>
     }
     return files;
   } finally {
-    if (previousTime === undefined) {
-      delete process.env.SOURCE_DATE_EPOCH;
-    } else {
-      process.env.SOURCE_DATE_EPOCH = previousTime;
-    }
     await rm(root, { recursive: true, force: true });
   }
 }

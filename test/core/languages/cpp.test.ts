@@ -14,11 +14,15 @@ import { ProblemManager } from '../../../src/core/mod.ts';
 import { getProblemPaths } from '../../../src/core/workspace/files.ts';
 import { generateProblemFiles } from '../../../src/core/workspace/generation.ts';
 import type { Problem } from '../../../src/types/global.ts';
+import { now } from '../../../src/utils/clock.ts';
+import { createTestContext } from '../../helpers/context.ts';
 import { TEMPLATES_DIR } from '../../helpers/paths.ts';
+
+const ctx = createTestContext();
 
 const BUILD_TIMEOUT_MS = 120_000;
 
-const manager = new ProblemManager({ loadCustomProblems: false });
+const manager = new ProblemManager({ logger: ctx.logger, now: ctx.now, loadCustomProblems: false });
 await manager.init();
 
 const placeholder = 'throw std::runtime_error("Not implemented");';
@@ -55,6 +59,7 @@ async function runSolution(
       language: 'cpp',
       templateStyle: 'minimal',
       templatesDir: TEMPLATES_DIR,
+      now,
     });
 
     const { dir, solutionFile } = getProblemPaths(

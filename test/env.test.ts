@@ -8,6 +8,9 @@ import { describe, it } from 'bun:test';
 import { deepStrictEqual, ok } from 'node:assert/strict';
 import { ENV_VARS, getEnvVarDocumentation, loadEnvConfig } from '../src/config/env.ts';
 import { SUPPORTED_LANGUAGES } from '../src/types/global.ts';
+import { createTestContext } from './helpers/context.ts';
+
+const ctx = createTestContext();
 
 describe('Environment Variable Configuration', () => {
   // Helper to set env vars and clean up. Clears ALL known AT_* vars on entry
@@ -44,35 +47,35 @@ describe('Environment Variable Configuration', () => {
   describe('loadEnvConfig', () => {
     it('should return empty config when no env vars are set', async () => {
       await withEnv({}, () => {
-        const config = loadEnvConfig();
+        const config = loadEnvConfig(ctx.logger);
         deepStrictEqual(config, {});
       });
     });
 
     it('should load workspace from AT_WORKSPACE', async () => {
       await withEnv({ [ENV_VARS.WORKSPACE]: '/home/user/workspace' }, () => {
-        const config = loadEnvConfig();
+        const config = loadEnvConfig(ctx.logger);
         deepStrictEqual(config.workspace, '/home/user/workspace');
       });
     });
 
     it('should trim workspace path', async () => {
       await withEnv({ [ENV_VARS.WORKSPACE]: '  /home/user/workspace  ' }, () => {
-        const config = loadEnvConfig();
+        const config = loadEnvConfig(ctx.logger);
         deepStrictEqual(config.workspace, '/home/user/workspace');
       });
     });
 
     it('should load language from AT_LANGUAGE', async () => {
       await withEnv({ [ENV_VARS.LANGUAGE]: 'cpp' }, () => {
-        const config = loadEnvConfig();
+        const config = loadEnvConfig(ctx.logger);
         deepStrictEqual(config.language, 'cpp');
       });
     });
 
     it('should validate language and ignore invalid values', async () => {
       await withEnv({ [ENV_VARS.LANGUAGE]: 'invalid-language' }, () => {
-        const config = loadEnvConfig();
+        const config = loadEnvConfig(ctx.logger);
         deepStrictEqual(config.language, undefined);
       });
     });
@@ -80,7 +83,7 @@ describe('Environment Variable Configuration', () => {
     it('should load all supported languages', async () => {
       for (const lang of SUPPORTED_LANGUAGES) {
         await withEnv({ [ENV_VARS.LANGUAGE]: lang }, () => {
-          const config = loadEnvConfig();
+          const config = loadEnvConfig(ctx.logger);
           deepStrictEqual(config.language, lang);
         });
       }
@@ -88,14 +91,14 @@ describe('Environment Variable Configuration', () => {
 
     it('should load template style from AT_TEMPLATE_STYLE', async () => {
       await withEnv({ [ENV_VARS.TEMPLATE_STYLE]: 'minimal' }, () => {
-        const config = loadEnvConfig();
+        const config = loadEnvConfig(ctx.logger);
         deepStrictEqual(config.preferences?.templateStyle, 'minimal');
       });
     });
 
     it('should validate template style and ignore invalid values', async () => {
       await withEnv({ [ENV_VARS.TEMPLATE_STYLE]: 'invalid-style' }, () => {
-        const config = loadEnvConfig();
+        const config = loadEnvConfig(ctx.logger);
         deepStrictEqual(config.preferences?.templateStyle, undefined);
       });
     });
@@ -105,7 +108,7 @@ describe('Environment Variable Configuration', () => {
 
       for (const style of styles) {
         await withEnv({ [ENV_VARS.TEMPLATE_STYLE]: style }, () => {
-          const config = loadEnvConfig();
+          const config = loadEnvConfig(ctx.logger);
           deepStrictEqual(config.preferences?.templateStyle, style);
         });
       }
@@ -114,70 +117,70 @@ describe('Environment Variable Configuration', () => {
     describe('Boolean flags', () => {
       it('should parse AT_VERBOSE as boolean', async () => {
         await withEnv({ [ENV_VARS.VERBOSE]: '1' }, () => {
-          const config = loadEnvConfig();
+          const config = loadEnvConfig(ctx.logger);
           deepStrictEqual(config.preferences?.verbosity, 'verbose');
         });
 
         await withEnv({ [ENV_VARS.VERBOSE]: 'true' }, () => {
-          const config = loadEnvConfig();
+          const config = loadEnvConfig(ctx.logger);
           deepStrictEqual(config.preferences?.verbosity, 'verbose');
         });
 
         await withEnv({ [ENV_VARS.VERBOSE]: 'yes' }, () => {
-          const config = loadEnvConfig();
+          const config = loadEnvConfig(ctx.logger);
           deepStrictEqual(config.preferences?.verbosity, 'verbose');
         });
 
         await withEnv({ [ENV_VARS.VERBOSE]: 'on' }, () => {
-          const config = loadEnvConfig();
+          const config = loadEnvConfig(ctx.logger);
           deepStrictEqual(config.preferences?.verbosity, 'verbose');
         });
       });
 
       it('should parse AT_QUIET as boolean', async () => {
         await withEnv({ [ENV_VARS.QUIET]: '1' }, () => {
-          const config = loadEnvConfig();
+          const config = loadEnvConfig(ctx.logger);
           deepStrictEqual(config.preferences?.verbosity, 'quiet');
         });
 
         await withEnv({ [ENV_VARS.QUIET]: 'false' }, () => {
-          const config = loadEnvConfig();
+          const config = loadEnvConfig(ctx.logger);
           deepStrictEqual(config.preferences?.verbosity, 'normal');
         });
       });
 
       it('should parse AT_NO_COLOR as boolean', async () => {
         await withEnv({ [ENV_VARS.NO_COLOR]: '1' }, () => {
-          const config = loadEnvConfig();
+          const config = loadEnvConfig(ctx.logger);
           deepStrictEqual(config.preferences?.useColors, false);
         });
 
         await withEnv({ [ENV_VARS.NO_COLOR]: '0' }, () => {
-          const config = loadEnvConfig();
+          const config = loadEnvConfig(ctx.logger);
           deepStrictEqual(config.preferences?.useColors, true);
         });
       });
 
       it('should parse AT_NO_EMOJI as boolean', async () => {
         await withEnv({ [ENV_VARS.NO_EMOJI]: 'true' }, () => {
-          const config = loadEnvConfig();
+          const config = loadEnvConfig(ctx.logger);
           deepStrictEqual(config.preferences?.useEmoji, false);
         });
 
         await withEnv({ [ENV_VARS.NO_EMOJI]: 'false' }, () => {
-          const config = loadEnvConfig();
+          const config = loadEnvConfig(ctx.logger);
           deepStrictEqual(config.preferences?.useEmoji, true);
         });
       });
 
       it('should be case-insensitive for boolean values', async () => {
         await withEnv({ [ENV_VARS.VERBOSE]: 'TRUE' }, () => {
-          const config = loadEnvConfig();
+          const config = loadEnvConfig(ctx.logger);
           deepStrictEqual(config.preferences?.verbosity, 'verbose');
         });
 
         await withEnv({ [ENV_VARS.NO_COLOR]: 'YES' }, () => {
-          const config = loadEnvConfig();
+          const config = loadEnvConfig(ctx.logger);
           deepStrictEqual(config.preferences?.useColors, false);
         });
       });
@@ -194,7 +197,7 @@ describe('Environment Variable Configuration', () => {
             [ENV_VARS.NO_COLOR]: '0',
           },
           () => {
-            const config = loadEnvConfig();
+            const config = loadEnvConfig(ctx.logger);
             deepStrictEqual(config.workspace, '/home/workspace');
             deepStrictEqual(config.language, 'cpp');
             deepStrictEqual(config.preferences?.templateStyle, 'documented');
@@ -211,7 +214,7 @@ describe('Environment Variable Configuration', () => {
             [ENV_VARS.QUIET]: '1',
           },
           () => {
-            const config = loadEnvConfig();
+            const config = loadEnvConfig(ctx.logger);
             deepStrictEqual(config.preferences?.verbosity, 'verbose');
           },
         );
@@ -221,21 +224,21 @@ describe('Environment Variable Configuration', () => {
     describe('Edge cases', () => {
       it('should handle empty string values', async () => {
         await withEnv({ [ENV_VARS.WORKSPACE]: '' }, () => {
-          const config = loadEnvConfig();
+          const config = loadEnvConfig(ctx.logger);
           deepStrictEqual(config.workspace, undefined);
         });
       });
 
       it('should handle whitespace-only values', async () => {
         await withEnv({ [ENV_VARS.WORKSPACE]: '   ' }, () => {
-          const config = loadEnvConfig();
+          const config = loadEnvConfig(ctx.logger);
           deepStrictEqual(config.workspace, undefined);
         });
       });
 
       it('should ignore invalid boolean values', async () => {
         await withEnv({ [ENV_VARS.VERBOSE]: 'invalid' }, () => {
-          const config = loadEnvConfig();
+          const config = loadEnvConfig(ctx.logger);
           deepStrictEqual(config.preferences?.verbosity, undefined);
         });
       });

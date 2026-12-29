@@ -14,83 +14,110 @@ import { initCommand } from '../src/cli/commands/init.ts';
 import { listCommand } from '../src/cli/commands/list.ts';
 import { progressCommand } from '../src/cli/commands/progress.ts';
 import { ExitCode } from '../src/cli/exit-codes.ts';
+import { createTestContext } from './helpers/context.ts';
+
+const ctx = createTestContext();
 
 describe('Per-command help system', () => {
   it('challenge command should handle --help flag', async () => {
-    const result = await challengeCommand({
-      _: ['challenge'],
-      help: true,
-    });
+    const result = await challengeCommand(
+      {
+        _: ['challenge'],
+        help: true,
+      },
+      ctx,
+    );
 
     deepStrictEqual(result.success, true);
     deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
   });
 
   it('challenge command should handle -h flag', async () => {
-    const result = await challengeCommand({
-      _: ['challenge'],
-      h: true,
-    });
+    const result = await challengeCommand(
+      {
+        _: ['challenge'],
+        h: true,
+      },
+      ctx,
+    );
 
     deepStrictEqual(result.success, true);
     deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
   });
 
   it('complete command should handle --help flag', async () => {
-    const result = await completeCommand({
-      _: ['complete'],
-      help: true,
-    });
+    const result = await completeCommand(
+      {
+        _: ['complete'],
+        help: true,
+      },
+      ctx,
+    );
 
     deepStrictEqual(result.success, true);
     deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
   });
 
   it('config command should handle --help flag', async () => {
-    const result = await configCommand({
-      _: ['config'],
-      help: true,
-    });
+    const result = await configCommand(
+      {
+        _: ['config'],
+        help: true,
+      },
+      ctx,
+    );
 
     deepStrictEqual(result.success, true);
     deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
   });
 
   it('hint command should handle --help flag', async () => {
-    const result = await hintCommand({
-      _: ['hint'],
-      help: true,
-    });
+    const result = await hintCommand(
+      {
+        _: ['hint'],
+        help: true,
+      },
+      ctx,
+    );
 
     deepStrictEqual(result.success, true);
     deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
   });
 
   it('init command should handle --help flag', async () => {
-    const result = await initCommand({
-      _: ['init'],
-      help: true,
-    });
+    const result = await initCommand(
+      {
+        _: ['init'],
+        help: true,
+      },
+      ctx,
+    );
 
     deepStrictEqual(result.success, true);
     deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
   });
 
   it('list command should handle --help flag', async () => {
-    const result = await listCommand({
-      _: ['list'],
-      help: true,
-    });
+    const result = await listCommand(
+      {
+        _: ['list'],
+        help: true,
+      },
+      ctx,
+    );
 
     deepStrictEqual(result.success, true);
     deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
   });
 
   it('progress command should handle --help flag', async () => {
-    const result = await progressCommand({
-      _: ['progress'],
-      help: true,
-    });
+    const result = await progressCommand(
+      {
+        _: ['progress'],
+        help: true,
+      },
+      ctx,
+    );
 
     deepStrictEqual(result.success, true);
     deepStrictEqual(result.exitCode, ExitCode.SUCCESS);

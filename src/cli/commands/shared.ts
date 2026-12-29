@@ -8,12 +8,11 @@
  * @module cli/commands/shared
  */
 
-import { configManager } from '../../config/manager.ts';
-import { getCustomProblemsPath } from '../../config/paths.ts';
+import type { Context } from '../../context.ts';
 import { getWorkspaceStructure, isWorkspaceInitialized, ProblemManager } from '../../core/mod.ts';
 import type { Problem, WorkspaceStructure } from '../../types/global.ts';
 import { createErrorContext, ProblemError, WorkspaceError } from '../../utils/errors.ts';
-import { readLine } from '../prompts.ts';
+import type { LineReader } from '../../utils/input.ts';
 
 /**
  * Validates that the workspace is initialized and returns its structure.
@@ -22,6 +21,7 @@ import { readLine } from '../prompts.ts';
  * initialized with all required subdirectories. If not initialized,
  * it throws a WorkspaceError with helpful instructions.
  *
+ * @param ctx - The context of the command
  * @param workspaceRoot - Optional workspace root path. If not provided, uses config, then the
  *   current directory.
  * @returns Promise resolving to WorkspaceStructure with absolute paths
@@ -30,17 +30,20 @@ import { readLine } from '../prompts.ts';
  * @example
  * ```ts
  * try {
- *   const structure = await requireWorkspace();
+ *   const structure = await requireWorkspace(ctx);
  *   console.log(structure.problems); // /path/to/workspace/problems
  * } catch (error) {
  *   console.error('Workspace not initialized. Run "algo-trainer init" first.');
  * }
  * ```
  */
-export async function requireWorkspace(workspaceRoot?: string): Promise<WorkspaceStructure> {
+export async function requireWorkspace(
+  ctx: Context,
+  workspaceRoot?: string,
+): Promise<WorkspaceStructure> {
   try {
     // Mirrors `init` with no path: an unconfigured workspace means the current directory
-    const root = workspaceRoot || configManager.getConfig().workspace || process.cwd();
+    const root = workspaceRoot || ctx.config.getConfig().workspace || process.cwd();
 
     // Check if root is empty or not provided
     if (!root || root.trim().length === 0) {
@@ -86,6 +89,17 @@ export async function requireWorkspace(workspaceRoot?: string): Promise<Workspac
 }
 
 /**
+ * Create a problem manager that also reads the problems that the user added
+ */
+export function createProblemManager(ctx: Context): ProblemManager {
+  return new ProblemManager({
+    customPath: ctx.paths.customProblemsDir,
+    logger: ctx.logger,
+    now: ctx.now,
+  });
+}
+
+/**
  * Initializes and returns a ProblemManager instance.
  *
  * This function creates a new ProblemManager, initializes it with the problem
@@ -97,13 +111,13 @@ export async function requireWorkspace(workspaceRoot?: string): Promise<Workspac
  *
  * @example
  * ```ts
- * const manager = await requireProblemManager();
+ * const manager = await requireProblemManager(ctx);
  * const problem = manager.getBySlug('two-sum');
  * ```
  */
-export async function requireProblemManager(): Promise<ProblemManager> {
+export async function requireProblemManager(ctx: Context): Promise<ProblemManager> {
   try {
-    const manager = new ProblemManager({ customPath: getCustomProblemsPath() });
+    const manager = createProblemManager(ctx);
     await manager.init();
     return manager;
   } catch (error) {
@@ -132,7 +146,7 @@ export async function requireProblemManager(): Promise<ProblemManager> {
  *
  * @example
  * ```ts
- * const manager = await requireProblemManager();
+ * const manager = await requireProblemManager(ctx);
  *
  * // By slug
  * const problem1 = resolveProblem('two-sum', manager);
@@ -253,13 +267,14 @@ export function formatProblemSummary(
  * Accepts 'n', 'no', 'N', 'NO' for rejection.
  * Any other input is treated as rejection.
  *
+ * @param input - Standard input
  * @param message - Confirmation message to display
  * @param defaultValue - Default value if user just presses Enter (default: false)
  * @returns Promise resolving to true if confirmed, false otherwise
  *
  * @example
  * ```ts
- * const confirmed = await confirmAction('Overwrite existing files?');
+ * const confirmed = await confirmAction(ctx.input, 'Overwrite existing files?');
  * if (confirmed) {
  *   // Proceed with overwrite
  * } else {
@@ -267,13 +282,17 @@ export function formatProblemSummary(
  * }
  * ```
  */
-export async function confirmAction(message: string, defaultValue = false): Promise<boolean> {
+export async function confirmAction(
+  input: LineReader,
+  message: string,
+  defaultValue = false,
+): Promise<boolean> {
   // Format prompt with default indicator
   const defaultIndicator = defaultValue ? '[Y/n]' : '[y/N]';
   const prompt = `${message} ${defaultIndicator}: `;
 
   // Write prompt to stderr and read one line from stdin
-  const line = await readLine(prompt);
+  const line = await input.readLine(prompt);
 
   if (line === null) {
     // EOF or error, return default
@@ -281,20 +300,20 @@ export async function confirmAction(message: string, defaultValue = false): Prom
   }
 
   // Parse input
-  const input = line.trim().toLowerCase();
+  const answer = line.trim().toLowerCase();
 
   // Empty input means use default
-  if (input === '') {
+  if (answer === '') {
     return defaultValue;
   }
 
   // Check for positive confirmation
-  if (input === 'y' || input === 'yes') {
+  if (answer === 'y' || answer === 'yes') {
     return true;
   }
 
   // Check for negative confirmation
-  if (input === 'n' || input === 'no') {
+  if (answer === 'n' || answer === 'no') {
     return false;
   }
 

@@ -11,7 +11,7 @@
 import { readFile, realpath } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import type { Args } from '@std/cli/parse-args';
-import { configManager } from '../../config/manager.ts';
+import type { Context } from '../../context.ts';
 import type { RunResult } from '../../core/languages/types.ts';
 import { readFolderLanguage, unsupportedFolderError } from '../../core/mod.ts';
 import { diffStrings, outputMatches, runSolution } from '../../core/runner.ts';
@@ -23,13 +23,13 @@ import {
   type SupportedLanguage,
 } from '../../types/global.ts';
 import { pathExists } from '../../utils/fs.ts';
-import { logger, outputData } from '../../utils/output.ts';
+import { type Logger, outputData } from '../../utils/output.ts';
 import { ExitCode, getExitCodeForError } from '../exit-codes.ts';
 import { showCommandHelp } from './help.ts';
 import { requireProblemManager, requireWorkspace } from './shared.ts';
 
-function showHelp(): void {
-  showCommandHelp({
+function showHelp(logger: Logger): void {
+  showCommandHelp(logger, {
     name: 'run',
     description: 'Build and run the scaffolded solution; diff against expected.txt',
     usage: [
@@ -170,7 +170,7 @@ async function resolveProblemDir(
   );
 }
 
-function reportRunFailure(result: RunResult): CommandResult {
+function reportRunFailure(logger: Logger, result: RunResult): CommandResult {
   logger.error(`Binary exited with code ${result.exitCode} after ${result.durationMs}ms`);
   if (result.stderr) {
     logger.log('--- stderr ---');
@@ -183,17 +183,19 @@ function reportRunFailure(result: RunResult): CommandResult {
   return { success: false, exitCode: ExitCode.GENERAL_ERROR };
 }
 
-async function readOutputOrder(problemDir: string): Promise<OutputOrder> {
-  const manager = await requireProblemManager();
+async function readOutputOrder(ctx: Context, problemDir: string): Promise<OutputOrder> {
+  const manager = await requireProblemManager(ctx);
   return manager.getBySlug(basename(problemDir))?.outputOrder ?? 'exact';
 }
 
 async function checkDiff(
+  ctx: Context,
   stdout: string,
   expectedFile: string,
   durationMs: number,
   problemDir: string,
 ): Promise<CommandResult> {
+  const { logger } = ctx;
   if (!(await pathExists(expectedFile))) {
     logger.info(
       `No expected.txt at ${expectedFile} — skipping diff. Run with --no-diff to silence this.`,
@@ -208,7 +210,7 @@ async function checkDiff(
     return { success: true, exitCode: ExitCode.SUCCESS };
   }
 
-  const order = await readOutputOrder(problemDir);
+  const order = await readOutputOrder(ctx, problemDir);
   if (outputMatches(expected, stdout, order)) {
     logger.info(`PASS — output matches expected.txt in a different order (${durationMs}ms)`);
     return { success: true, exitCode: ExitCode.SUCCESS };
@@ -221,9 +223,10 @@ async function checkDiff(
   return { success: false, exitCode: ExitCode.GENERAL_ERROR };
 }
 
-export async function runCommand(args: Args): Promise<CommandResult> {
+export async function runCommand(args: Args, ctx: Context): Promise<CommandResult> {
+  const { logger } = ctx;
   if (args.help || args.h) {
-    showHelp();
+    showHelp(logger);
     return { success: true, exitCode: ExitCode.SUCCESS };
   }
 
@@ -236,14 +239,14 @@ export async function runCommand(args: Args): Promise<CommandResult> {
       return { success: false, exitCode: ExitCode.USAGE_ERROR };
     }
 
-    const structure = await requireWorkspace();
+    const structure = await requireWorkspace(ctx);
 
     let problemDir: string;
     let language: SupportedLanguage;
     try {
       const resolved = await resolveProblemDir(opts.slug, structure.problems);
       problemDir = resolved.dir;
-      const defaultLang = configManager.getConfig().language;
+      const defaultLang = ctx.config.getConfig().language;
       language = await resolveRunLanguage(problemDir, explicitLang, defaultLang);
     } catch (err) {
       logger.error(err instanceof Error ? err.message : String(err));
@@ -270,7 +273,7 @@ export async function runCommand(args: Args): Promise<CommandResult> {
       return { success: false, exitCode: ExitCode.GENERAL_ERROR };
     }
 
-    if (result.exitCode !== 0) return reportRunFailure(result);
+    if (result.exitCode !== 0) return reportRunFailure(logger, result);
 
     // Success path: print stdout to stdout for the user / scripting.
     outputData(result.stdout.endsWith('\n') ? result.stdout.slice(0, -1) : result.stdout);
@@ -285,7 +288,7 @@ export async function runCommand(args: Args): Promise<CommandResult> {
     }
 
     const expectedFile = resolveFilePath(opts.expectedPath, join(problemDir, 'expected.txt'), cwd);
-    return await checkDiff(result.stdout, expectedFile, result.durationMs, problemDir);
+    return await checkDiff(ctx, result.stdout, expectedFile, result.durationMs, problemDir);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     logger.error(`Run failed: ${message}`);

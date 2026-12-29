@@ -10,12 +10,10 @@
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Args } from '@std/cli/parse-args';
-import { configManager } from '../../config/manager.ts';
-import { getCustomProblemsPath } from '../../config/paths.ts';
+import type { Context } from '../../context.ts';
 import {
   archiveProblem,
   getWorkspaceStructure,
-  ProblemManager,
   problemExists,
   readFolderLanguage,
   unsupportedFolderError,
@@ -34,14 +32,19 @@ import {
   ProblemError,
   WorkspaceError,
 } from '../../utils/errors.ts';
-import { logger } from '../../utils/output.ts';
+import type { Logger } from '../../utils/output.ts';
 import { ExitCode } from '../exit-codes.ts';
 import { promptSelect, promptText } from '../prompts.ts';
 import { showCommandHelp } from './help.ts';
-import { formatProblemSummary, requireWorkspace, resolveProblem } from './shared.ts';
+import {
+  createProblemManager,
+  formatProblemSummary,
+  requireWorkspace,
+  resolveProblem,
+} from './shared.ts';
 
-function showHelp(): void {
-  showCommandHelp({
+function showHelp(logger: Logger): void {
+  showCommandHelp(logger, {
     name: 'complete',
     description: 'Mark a problem as completed and archive it',
     usage: ['algo-trainer complete <slug>', 'algo-trainer complete'],
@@ -101,12 +104,14 @@ export function extractCompleteOptions(args: Args): CompleteOptions {
  * Throws ProblemError if no problems found, CommandError if no selection made.
  */
 export async function resolveTargetProblem(
+  ctx: Context,
   options: CompleteOptions,
   structure: WorkspaceStructure,
 ): Promise<string> {
+  const { logger } = ctx;
   if (options.problemSlug) {
     try {
-      const manager = new ProblemManager({ customPath: getCustomProblemsPath() });
+      const manager = createProblemManager(ctx);
       await manager.init();
       const problem = resolveProblem(options.problemSlug, manager, structure.root);
       if (problem) {
@@ -145,7 +150,7 @@ export async function resolveTargetProblem(
     return entries[0];
   }
 
-  const selected = await promptSelect('Select problem to complete:', entries);
+  const selected = await promptSelect(ctx.input, 'Select problem to complete:', entries);
   if (!selected) {
     throw new CommandError(
       'No problem selected',
@@ -184,14 +189,16 @@ export async function validateCompletion(
  * Throws on archive failure. Logs outcome to stderr.
  */
 export async function markCompleted(
+  ctx: Context,
   problemSlug: string,
   workspaceRoot: string,
   language: SupportedLanguage,
   noArchive: boolean,
 ): Promise<void> {
+  const { logger, now } = ctx;
   if (!noArchive) {
     logger.info(`Archiving problem: ${problemSlug}`);
-    const archiveResult = await archiveProblem({ workspaceRoot, slug: problemSlug, language });
+    const archiveResult = await archiveProblem({ workspaceRoot, slug: problemSlug, language, now });
     if (!archiveResult.success) {
       throw new Error(`Failed to archive problem: ${archiveResult.error}`);
     }
@@ -211,15 +218,17 @@ export async function markCompleted(
  * Never throws.
  */
 export async function emitCompletionSummary(
+  ctx: Context,
   problemSlug: string,
   notes: string | undefined,
 ): Promise<void> {
+  const { logger } = ctx;
   if (notes) {
     logger.info(`Notes: ${notes}`);
   }
 
   try {
-    const manager = new ProblemManager({ customPath: getCustomProblemsPath() });
+    const manager = createProblemManager(ctx);
     await manager.init();
     const problem = manager.getBySlug(problemSlug);
 
@@ -249,16 +258,17 @@ export async function emitCompletionSummary(
   }
 }
 
-export async function completeCommand(args: Args): Promise<CommandResult> {
+export async function completeCommand(args: Args, ctx: Context): Promise<CommandResult> {
+  const { logger } = ctx;
   if (args.help || args.h) {
-    showHelp();
+    showHelp(logger);
     return { success: true, exitCode: ExitCode.SUCCESS };
   }
 
   try {
     const options = extractCompleteOptions(args);
-    const config = configManager.getConfig();
-    const structure = await requireWorkspace();
+    const config = ctx.config.getConfig();
+    const structure = await requireWorkspace(ctx);
     const language = options.language || config.language;
     if (!isSupportedLanguage(language)) {
       logger.error(`Invalid language: ${language}`);
@@ -266,19 +276,21 @@ export async function completeCommand(args: Args): Promise<CommandResult> {
       return { success: false, exitCode: ExitCode.USAGE_ERROR };
     }
 
-    const problemSlug = await resolveTargetProblem(options, structure);
+    const problemSlug = await resolveTargetProblem(ctx, options, structure);
     await validateCompletion(problemSlug, structure.root, language);
 
     let notes = options.notes;
     if (!notes) {
-      const prompted = await promptText('Add completion notes (optional):', { allowEmpty: true });
+      const prompted = await promptText(ctx.input, 'Add completion notes (optional):', {
+        allowEmpty: true,
+      });
       if (prompted) {
         notes = prompted;
       }
     }
 
-    await markCompleted(problemSlug, structure.root, language, options.noArchive);
-    await emitCompletionSummary(problemSlug, notes);
+    await markCompleted(ctx, problemSlug, structure.root, language, options.noArchive);
+    await emitCompletionSummary(ctx, problemSlug, notes);
 
     return { success: true, exitCode: ExitCode.SUCCESS };
   } catch (error) {

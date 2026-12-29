@@ -7,6 +7,7 @@
  */
 
 import type { Args } from '@std/cli/parse-args';
+import type { Context } from '../context.ts';
 import type { CommandResult } from '../types/global.ts';
 
 export type { Args };
@@ -14,7 +15,7 @@ export type { Args };
 /**
  * Handler function for a CLI command
  */
-export type CommandHandler = (args: Args) => Promise<CommandResult>;
+export type CommandHandler = (args: Args, ctx: Context) => Promise<CommandResult>;
 
 /**
  * CLI command definition

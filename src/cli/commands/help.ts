@@ -6,7 +6,7 @@
  * @module cli/commands/help
  */
 
-import { logger } from '../../utils/output.ts';
+import type { Logger } from '../../utils/output.ts';
 
 export interface CommandHelp {
   name: string;
@@ -19,7 +19,7 @@ export interface CommandHelp {
 /**
  * Format and display command help
  */
-export function showCommandHelp(help: CommandHelp): void {
+export function showCommandHelp(logger: Logger, help: CommandHelp): void {
   // Header
   logger.log(`algo-trainer ${help.name} - ${help.description}`);
   logger.newline();

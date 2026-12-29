@@ -29,6 +29,7 @@
  *   workspaceRoot: '/home/user/workspace',
  *   slug: 'two-sum',
  *   language: 'cpp',
+ *   now,
  * });
  *
  * console.log(result.archivedTo); // /home/user/workspace/completed/two-sum
@@ -37,7 +38,7 @@
 
 import { rename, rm } from 'node:fs/promises';
 import type { SupportedLanguage } from '../../types/global.ts';
-import { now } from '../../utils/clock.ts';
+import type { Clock } from '../../utils/clock.ts';
 import { createErrorContext, WorkspaceError } from '../../utils/errors.ts';
 import { pathExists } from '../../utils/fs.ts';
 import { getArchivedProblemPaths, getProblemPaths } from './files.ts';
@@ -60,6 +61,8 @@ export interface ArchiveProblemOptions {
    * - 'error': Throw error if destination exists
    */
   onCollision?: 'timestamp' | 'overwrite' | 'error';
+  /** Gives the time for a timestamp suffix */
+  now: Clock;
 }
 
 /**
@@ -87,11 +90,10 @@ export interface ArchiveResult {
  *
  * @example
  * ```ts
- * generateTimestampSuffix(); // '20260114-143045'
+ * generateTimestampSuffix(new Date(2026, 0, 14, 14, 30, 45)); // '20260114-143045'
  * ```
  */
-function generateTimestampSuffix(): string {
-  const time = now();
+function generateTimestampSuffix(time: Date): string {
   const year = time.getFullYear();
   const month = String(time.getMonth() + 1).padStart(2, '0');
   const day = String(time.getDate()).padStart(2, '0');
@@ -148,6 +150,7 @@ async function moveDirectory(from: string, to: string): Promise<void> {
  *   workspaceRoot: '/workspace',
  *   slug: 'two-sum',
  *   language: 'cpp',
+ *   now,
  * });
  *
  * // Archive with overwrite
@@ -155,12 +158,13 @@ async function moveDirectory(from: string, to: string): Promise<void> {
  *   workspaceRoot: '/workspace',
  *   slug: 'two-sum',
  *   language: 'cpp',
+ *   now,
  *   onCollision: 'overwrite',
  * });
  * ```
  */
 export async function archiveProblem(options: ArchiveProblemOptions): Promise<ArchiveResult> {
-  const { workspaceRoot, slug, language, onCollision = 'timestamp' } = options;
+  const { workspaceRoot, slug, language, now, onCollision = 'timestamp' } = options;
 
   try {
     // Get source and destination paths
@@ -208,7 +212,7 @@ export async function archiveProblem(options: ArchiveProblemOptions): Promise<Ar
         let attempts = 0;
         const maxAttempts = 100;
         while (attempts < maxAttempts) {
-          const timestamp = generateTimestampSuffix();
+          const timestamp = generateTimestampSuffix(now());
           const slugWithTimestamp = `${slug}-${timestamp}`;
           const destinationWithTimestamp = getArchivedProblemPaths(config, slugWithTimestamp);
           const timestampedExists = await pathExists(destinationWithTimestamp.dir);

@@ -13,17 +13,17 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Args } from '@std/cli/parse-args';
-import { configManager } from '../../config/manager.ts';
+import type { Context } from '../../context.ts';
 import { getWorkspaceStructure, isWorkspaceInitialized } from '../../core/mod.ts';
 import type { CommandResult, Difficulty } from '../../types/global.ts';
 import { pathExists } from '../../utils/fs.ts';
-import { logger, outputData } from '../../utils/output.ts';
+import { type Logger, outputData } from '../../utils/output.ts';
 import { ExitCode } from '../exit-codes.ts';
 import { showCommandHelp } from './help.ts';
 import { requireProblemManager } from './shared.ts';
 
-function showHelp(): void {
-  showCommandHelp({
+function showHelp(logger: Logger): void {
+  showCommandHelp(logger, {
     name: 'progress',
     description: 'View progress stats and completion',
     usage: ['algo-trainer progress [options]'],
@@ -239,9 +239,9 @@ function collectWorkspaceMetadata(
 /**
  * Calculate progress statistics by scanning workspace
  */
-async function calculateProgressStats(workspaceRoot: string): Promise<ProgressStats> {
+async function calculateProgressStats(ctx: Context, workspaceRoot: string): Promise<ProgressStats> {
   const structure = getWorkspaceStructure(workspaceRoot);
-  const manager = await requireProblemManager();
+  const manager = await requireProblemManager(ctx);
 
   const currentSlugs = await scanProblemDirectory(structure.problems);
   const completedSlugs = await scanProblemDirectory(structure.completed);
@@ -274,7 +274,11 @@ async function calculateProgressStats(workspaceRoot: string): Promise<ProgressSt
 /**
  * Display progress statistics as formatted tables
  */
-function displayProgressTable(stats: ProgressStats, options: ProgressOptions): void {
+function displayProgressTable(
+  logger: Logger,
+  stats: ProgressStats,
+  options: ProgressOptions,
+): void {
   logger.newline();
   logger.log('=== Progress Summary ===');
   logger.newline();
@@ -345,10 +349,11 @@ function displayProgressTable(stats: ProgressStats, options: ProgressOptions): v
  * Shows progress statistics including total completion, breakdown by difficulty,
  * and optionally by category. Supports JSON output for scripting.
  */
-export async function progressCommand(args: Args): Promise<CommandResult> {
+export async function progressCommand(args: Args, ctx: Context): Promise<CommandResult> {
+  const { logger } = ctx;
   // Handle help flag
   if (args.help || args.h) {
-    showHelp();
+    showHelp(logger);
     return { success: true, exitCode: ExitCode.SUCCESS };
   }
 
@@ -357,7 +362,7 @@ export async function progressCommand(args: Args): Promise<CommandResult> {
     const options = extractProgressOptions(args);
 
     // Get workspace from config
-    const config = configManager.getConfig();
+    const config = ctx.config.getConfig();
     const workspaceRoot = config.workspace || process.cwd();
 
     // Check if workspace is initialized
@@ -371,7 +376,7 @@ export async function progressCommand(args: Args): Promise<CommandResult> {
     }
 
     // Calculate statistics
-    const stats = await calculateProgressStats(workspaceRoot);
+    const stats = await calculateProgressStats(ctx, workspaceRoot);
 
     // Output results
     if (options.json) {
@@ -379,7 +384,7 @@ export async function progressCommand(args: Args): Promise<CommandResult> {
       outputData(stats);
     } else {
       // Table output
-      displayProgressTable(stats, options);
+      displayProgressTable(logger, stats, options);
     }
 
     return {

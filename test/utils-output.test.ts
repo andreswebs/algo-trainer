@@ -6,7 +6,7 @@
 
 import { afterEach, beforeEach, describe, it } from 'bun:test';
 import { deepStrictEqual, match, ok } from 'node:assert/strict';
-import { Logger, logger, resetOutputOptions, setOutputOptions } from '../src/utils/output.ts';
+import { Logger } from '../src/utils/output.ts';
 
 // Helper to capture console.error output
 class ConsoleErrorCapture {
@@ -38,43 +38,43 @@ class ConsoleErrorCapture {
 }
 
 describe('Logger class', () => {
+  let logger: Logger;
   let capture: ConsoleErrorCapture;
 
   beforeEach(() => {
     capture = new ConsoleErrorCapture();
     capture.start();
-    resetOutputOptions();
+    logger = new Logger();
   });
 
   afterEach(() => {
     capture.stop();
-    resetOutputOptions();
   });
 
   describe('core logging methods', () => {
     it('should log success messages with emoji', () => {
-      setOutputOptions({ useEmoji: true, useColors: false });
+      logger.setOptions({ useEmoji: true, useColors: false });
       logger.success('Test success');
       ok(capture.getOutput().includes('✅'));
       ok(capture.getOutput().includes('Test success'));
     });
 
     it('should log success messages without emoji', () => {
-      setOutputOptions({ useEmoji: false, useColors: false });
+      logger.setOptions({ useEmoji: false, useColors: false });
       logger.success('Test success');
       ok(capture.getOutput().includes('SUCCESS:'));
       ok(capture.getOutput().includes('Test success'));
     });
 
     it('should log error messages', () => {
-      setOutputOptions({ useEmoji: true, useColors: false });
+      logger.setOptions({ useEmoji: true, useColors: false });
       logger.error('Test error');
       ok(capture.getOutput().includes('❌'));
       ok(capture.getOutput().includes('Test error'));
     });
 
     it('should log error messages with details', () => {
-      setOutputOptions({ useEmoji: true, useColors: false });
+      logger.setOptions({ useEmoji: true, useColors: false });
       logger.error('Test error', 'Error details');
       const output = capture.getOutput();
       ok(output.includes('❌'));
@@ -83,14 +83,14 @@ describe('Logger class', () => {
     });
 
     it('should log error objects', () => {
-      setOutputOptions({ useEmoji: true, useColors: false, verbosity: 'normal' });
+      logger.setOptions({ useEmoji: true, useColors: false, verbosity: 'normal' });
       const error = new Error('Test error object');
       logger.errorObject(error);
       ok(capture.getOutput().includes('Test error object'));
     });
 
     it('should include stack trace in verbose mode', () => {
-      setOutputOptions({ useEmoji: true, useColors: false, verbosity: 'verbose' });
+      logger.setOptions({ useEmoji: true, useColors: false, verbosity: 'verbose' });
       const error = new Error('Test error with stack');
       logger.errorObject(error);
       const output = capture.getOutput();
@@ -99,7 +99,7 @@ describe('Logger class', () => {
     });
 
     it('should not include stack trace in normal mode', () => {
-      setOutputOptions({ useEmoji: true, useColors: false, verbosity: 'normal' });
+      logger.setOptions({ useEmoji: true, useColors: false, verbosity: 'normal' });
       const error = new Error('Test error without stack');
       logger.errorObject(error);
       const output = capture.getOutput();
@@ -108,53 +108,53 @@ describe('Logger class', () => {
     });
 
     it('should log warning messages', () => {
-      setOutputOptions({ useEmoji: true, useColors: false });
+      logger.setOptions({ useEmoji: true, useColors: false });
       logger.warn('Test warning');
       ok(capture.getOutput().includes('⚠️'));
       ok(capture.getOutput().includes('Test warning'));
     });
 
     it('should log info messages in normal mode', () => {
-      setOutputOptions({ useEmoji: true, useColors: false, verbosity: 'normal' });
+      logger.setOptions({ useEmoji: true, useColors: false, verbosity: 'normal' });
       logger.info('Test info');
       ok(capture.getOutput().includes('ℹ️'));
       ok(capture.getOutput().includes('Test info'));
     });
 
     it('should suppress info messages in quiet mode', () => {
-      setOutputOptions({ useEmoji: true, useColors: false, verbosity: 'quiet' });
+      logger.setOptions({ useEmoji: true, useColors: false, verbosity: 'quiet' });
       logger.info('Test info');
       deepStrictEqual(capture.getOutput(), '');
     });
 
     it('should log debug messages in verbose mode', () => {
-      setOutputOptions({ useEmoji: true, useColors: false, verbosity: 'verbose' });
+      logger.setOptions({ useEmoji: true, useColors: false, verbosity: 'verbose' });
       logger.debug('Test debug');
       ok(capture.getOutput().includes('🐛'));
       ok(capture.getOutput().includes('Test debug'));
     });
 
     it('should suppress debug messages in normal mode', () => {
-      setOutputOptions({ useEmoji: true, useColors: false, verbosity: 'normal' });
+      logger.setOptions({ useEmoji: true, useColors: false, verbosity: 'normal' });
       logger.debug('Test debug');
       deepStrictEqual(capture.getOutput(), '');
     });
 
     it('should suppress debug messages in quiet mode', () => {
-      setOutputOptions({ useEmoji: true, useColors: false, verbosity: 'quiet' });
+      logger.setOptions({ useEmoji: true, useColors: false, verbosity: 'quiet' });
       logger.debug('Test debug');
       deepStrictEqual(capture.getOutput(), '');
     });
 
     it('should log progress messages in normal mode', () => {
-      setOutputOptions({ useEmoji: true, useColors: false, verbosity: 'normal' });
+      logger.setOptions({ useEmoji: true, useColors: false, verbosity: 'normal' });
       logger.progress('Test progress');
       ok(capture.getOutput().includes('🔄'));
       ok(capture.getOutput().includes('Test progress'));
     });
 
     it('should suppress progress messages in quiet mode', () => {
-      setOutputOptions({ useEmoji: true, useColors: false, verbosity: 'quiet' });
+      logger.setOptions({ useEmoji: true, useColors: false, verbosity: 'quiet' });
       logger.progress('Test progress');
       deepStrictEqual(capture.getOutput(), '');
     });
@@ -162,26 +162,26 @@ describe('Logger class', () => {
 
   describe('plain output methods', () => {
     it('should log plain messages', () => {
-      setOutputOptions({ useColors: false });
+      logger.setOptions({ useColors: false });
       logger.log('Plain message');
       deepStrictEqual(capture.getOutput(), 'Plain message');
     });
 
     it('should log multiple arguments', () => {
-      setOutputOptions({ useColors: false });
+      logger.setOptions({ useColors: false });
       logger.log('Message', 123, true);
       deepStrictEqual(capture.getOutput(), 'Message 123 true');
     });
 
     it('should log objects as JSON', () => {
-      setOutputOptions({ useColors: false });
+      logger.setOptions({ useColors: false });
       logger.log({ key: 'value' });
       ok(capture.getOutput().includes('"key"'));
       ok(capture.getOutput().includes('"value"'));
     });
 
     it('should output newlines', () => {
-      setOutputOptions({ useColors: false });
+      logger.setOptions({ useColors: false });
       logger.log('Line 1');
       logger.newline();
       logger.log('Line 2');
@@ -195,7 +195,7 @@ describe('Logger class', () => {
 
   describe('display formatting methods', () => {
     beforeEach(() => {
-      setOutputOptions({ useColors: false });
+      logger.setOptions({ useColors: false });
     });
 
     it('should format key-value pairs with default width', () => {
@@ -289,7 +289,7 @@ describe('Logger class', () => {
 
   describe('grouping methods', () => {
     beforeEach(() => {
-      setOutputOptions({ useColors: false });
+      logger.setOptions({ useColors: false });
     });
 
     it('should indent content within groups', () => {
@@ -355,7 +355,7 @@ describe('Logger class', () => {
     });
 
     it('should use the same instance across calls', () => {
-      setOutputOptions({ useColors: false });
+      logger.setOptions({ useColors: false });
       logger.group();
       logger.log('Test');
       logger.groupEnd();

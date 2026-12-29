@@ -10,6 +10,7 @@ import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { type ArchiveProblemOptions, archiveProblem } from '../../../src/core/workspace/archive.ts';
+import { now } from '../../../src/utils/clock.ts';
 import { WorkspaceError } from '../../../src/utils/errors.ts';
 import { createDirectory, pathExists } from '../../../src/utils/fs.ts';
 import { assertRejectsWith } from '../../helpers/assert.ts';
@@ -84,6 +85,7 @@ test('archiveProblem - moves problem from problems to completed', async () => {
     await createTestProblem(workspace, 'two-sum');
 
     const options: ArchiveProblemOptions = {
+      now,
       workspaceRoot: workspace,
       slug: 'two-sum',
       language: 'cpp',
@@ -122,6 +124,7 @@ test('archiveProblem - handles collision with timestamp suffix by default', asyn
     await createTestProblem(workspace, 'two-sum', true); // Already archived
 
     const options: ArchiveProblemOptions = {
+      now,
       workspaceRoot: workspace,
       slug: 'two-sum',
       language: 'cpp',
@@ -161,6 +164,7 @@ test('archiveProblem - overwrites when collision strategy is overwrite', async (
     await createTestProblem(workspace, 'two-sum', true); // Already archived
 
     const options: ArchiveProblemOptions = {
+      now,
       workspaceRoot: workspace,
       slug: 'two-sum',
       language: 'cpp',
@@ -195,6 +199,7 @@ test('archiveProblem - throws error when collision strategy is error', async () 
     await createTestProblem(workspace, 'two-sum', true); // Already archived
 
     const options: ArchiveProblemOptions = {
+      now,
       workspaceRoot: workspace,
       slug: 'two-sum',
       language: 'cpp',
@@ -219,6 +224,7 @@ test('archiveProblem - throws error if problem does not exist', async () => {
   const workspace = await createTestWorkspace();
   try {
     const options: ArchiveProblemOptions = {
+      now,
       workspaceRoot: workspace,
       slug: 'nonexistent',
       language: 'cpp',
@@ -245,6 +251,7 @@ test('multiple archive operations with timestamp collision handling', async () =
     for (let i = 0; i < 3; i++) {
       await createTestProblem(workspace, 'two-sum');
       const result = await archiveProblem({
+        now,
         workspaceRoot: workspace,
         slug: 'two-sum',
         language: 'cpp',

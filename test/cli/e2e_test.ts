@@ -26,10 +26,12 @@ import { progressCommand } from '../../src/cli/commands/progress.ts';
 import { ExitCode } from '../../src/cli/exit-codes.ts';
 import type { Args } from '../../src/cli/types.ts';
 import { ENV_VARS } from '../../src/config/env.ts';
-import { configManager } from '../../src/config/manager.ts';
 import { DEFAULT_CONFIG } from '../../src/config/types.ts';
 import { getProblemMetadata, problemExists } from '../../src/core/mod.ts';
 import type { SupportedLanguage } from '../../src/types/global.ts';
+import { createTestContext } from '../helpers/context.ts';
+
+const ctx = createTestContext();
 
 // Store original console methods
 const originalConsoleError = console.error;
@@ -75,7 +77,7 @@ describe('E2E Workflow Tests - CLI-052', () => {
 
   afterEach(async () => {
     restoreConsole();
-    await configManager.updatePreferences(DEFAULT_CONFIG.preferences);
+    await ctx.config.updatePreferences(DEFAULT_CONFIG.preferences);
     // Clean up temporary workspace
     try {
       await rm(tempWorkspace, { recursive: true, force: true });
@@ -94,7 +96,7 @@ describe('E2E Workflow Tests - CLI-052', () => {
       const initArgs: Args = {
         _: ['init', tempWorkspace],
       };
-      const initResult = await initCommand(initArgs);
+      const initResult = await initCommand(initArgs, ctx);
 
       deepStrictEqual(initResult.success, true, 'Init should succeed');
       deepStrictEqual(initResult.exitCode, ExitCode.SUCCESS);
@@ -114,11 +116,11 @@ describe('E2E Workflow Tests - CLI-052', () => {
 
       // Update config to use temp workspace and language
       restoreConsole(); // Don't capture config operations
-      await configManager.load();
-      await configManager.updateConfig({ workspace: tempWorkspace, language: 'cpp' });
+      await ctx.config.load();
+      await ctx.config.updateConfig({ workspace: tempWorkspace, language: 'cpp' });
       setupConsoleCapture(); // Resume capture for command output
 
-      const challengeResult = await challengeCommand(challengeArgs);
+      const challengeResult = await challengeCommand(challengeArgs, ctx);
 
       deepStrictEqual(challengeResult.success, true, 'Challenge should succeed');
       deepStrictEqual(challengeResult.exitCode, ExitCode.SUCCESS);
@@ -139,7 +141,7 @@ describe('E2E Workflow Tests - CLI-052', () => {
         workspace: tempWorkspace,
       };
 
-      const completeResult = await completeCommand(completeArgs);
+      const completeResult = await completeCommand(completeArgs, ctx);
 
       deepStrictEqual(completeResult.success, true, 'Complete should succeed');
       deepStrictEqual(completeResult.exitCode, ExitCode.SUCCESS);
@@ -162,14 +164,14 @@ describe('E2E Workflow Tests - CLI-052', () => {
     it('should handle workspace already initialized gracefully', async () => {
       // Initialize once
       const initArgs1: Args = { _: ['init', tempWorkspace] };
-      const result1 = await initCommand(initArgs1);
+      const result1 = await initCommand(initArgs1, ctx);
       deepStrictEqual(result1.success, true);
 
       setupConsoleCapture();
 
       // Try to initialize again without force flag
       const initArgs2: Args = { _: ['init', tempWorkspace] };
-      const result2 = await initCommand(initArgs2);
+      const result2 = await initCommand(initArgs2, ctx);
 
       deepStrictEqual(result2.success, true, 'Second init should succeed but do nothing');
       deepStrictEqual(result2.exitCode, ExitCode.SUCCESS);
@@ -181,13 +183,13 @@ describe('E2E Workflow Tests - CLI-052', () => {
     it('should reinitialize workspace with --force flag', async () => {
       // Initialize once
       const initArgs1: Args = { _: ['init', tempWorkspace] };
-      await initCommand(initArgs1);
+      await initCommand(initArgs1, ctx);
 
       setupConsoleCapture();
 
       // Initialize again with force flag
       const initArgs2: Args = { _: ['init', tempWorkspace], force: true };
-      const result = await initCommand(initArgs2);
+      const result = await initCommand(initArgs2, ctx);
 
       deepStrictEqual(result.success, true);
       deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
@@ -200,16 +202,16 @@ describe('E2E Workflow Tests - CLI-052', () => {
   describe('Workflow 2: Configuration (config set -> verify in challenge)', () => {
     it('should respect template style configuration in challenge generation', async () => {
       // Initialize workspace
-      await initCommand({ _: ['init', tempWorkspace] });
+      await initCommand({ _: ['init', tempWorkspace] }, ctx);
 
       // Set the template style directly via config update
       restoreConsole();
-      await configManager.load();
-      await configManager.updateConfig({ workspace: tempWorkspace, language: 'cpp' });
-      await configManager.updatePreferences({ templateStyle: 'minimal' });
+      await ctx.config.load();
+      await ctx.config.updateConfig({ workspace: tempWorkspace, language: 'cpp' });
+      await ctx.config.updatePreferences({ templateStyle: 'minimal' });
 
       // Verify configuration was updated
-      const config = configManager.getConfig();
+      const config = ctx.config.getConfig();
       deepStrictEqual(config.preferences.templateStyle, 'minimal');
 
       setupConsoleCapture();
@@ -219,7 +221,7 @@ describe('E2E Workflow Tests - CLI-052', () => {
         _: ['challenge', 'two-sum'],
         workspace: tempWorkspace,
       };
-      const challengeResult = await challengeCommand(challengeArgs);
+      const challengeResult = await challengeCommand(challengeArgs, ctx);
 
       deepStrictEqual(challengeResult.success, true);
       deepStrictEqual(challengeResult.exitCode, ExitCode.SUCCESS);
@@ -238,12 +240,12 @@ describe('E2E Workflow Tests - CLI-052', () => {
 
     it('should allow CLI argument to override config language', async () => {
       // Initialize workspace
-      await initCommand({ _: ['init', tempWorkspace] });
-      await configManager.load();
-      await configManager.updateConfig({ workspace: tempWorkspace });
+      await initCommand({ _: ['init', tempWorkspace] }, ctx);
+      await ctx.config.load();
+      await ctx.config.updateConfig({ workspace: tempWorkspace });
       // Not a supported language, so the challenge only succeeds if the argument wins
-      const getConfig = spyOn(configManager, 'getConfig').mockReturnValue({
-        ...configManager.getConfig(),
+      const getConfig = spyOn(ctx.config, 'getConfig').mockReturnValue({
+        ...ctx.config.getConfig(),
         language: 'cobol' as SupportedLanguage,
       });
 
@@ -255,7 +257,7 @@ describe('E2E Workflow Tests - CLI-052', () => {
         language: 'cpp',
       };
       try {
-        const result = await challengeCommand(challengeArgs);
+        const result = await challengeCommand(challengeArgs, ctx);
 
         deepStrictEqual(result.success, true);
         deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
@@ -269,14 +271,14 @@ describe('E2E Workflow Tests - CLI-052', () => {
 
     it('should list and get configuration values', async () => {
       // Load config
-      await configManager.load();
-      await configManager.updateConfig({ workspace: tempWorkspace, language: 'cpp' });
+      await ctx.config.load();
+      await ctx.config.updateConfig({ workspace: tempWorkspace, language: 'cpp' });
 
       setupConsoleCapture();
 
       // List all config
       const listArgs: Args = { _: ['config', 'list'] };
-      const listResult = await configCommand(listArgs);
+      const listResult = await configCommand(listArgs, ctx);
 
       deepStrictEqual(listResult.success, true);
       deepStrictEqual(listResult.exitCode, ExitCode.SUCCESS);
@@ -289,7 +291,7 @@ describe('E2E Workflow Tests - CLI-052', () => {
 
       // Get specific config value
       const getArgs: Args = { _: ['config', 'get', 'language'] };
-      const getResult = await configCommand(getArgs);
+      const getResult = await configCommand(getArgs, ctx);
 
       deepStrictEqual(getResult.success, true);
       deepStrictEqual(getResult.exitCode, ExitCode.SUCCESS);
@@ -302,28 +304,31 @@ describe('E2E Workflow Tests - CLI-052', () => {
   describe('Workflow 3: Progress Tracking (complete multiple -> progress)', () => {
     it('should track progress across multiple completed problems', async () => {
       // Initialize workspace
-      await initCommand({ _: ['init', tempWorkspace] });
-      await configManager.load();
-      await configManager.updateConfig({ workspace: tempWorkspace });
+      await initCommand({ _: ['init', tempWorkspace] }, ctx);
+      await ctx.config.load();
+      await ctx.config.updateConfig({ workspace: tempWorkspace });
 
       // Start and complete first problem
       setupConsoleCapture();
-      await challengeCommand({ _: ['challenge', 'two-sum'], workspace: tempWorkspace });
+      await challengeCommand({ _: ['challenge', 'two-sum'], workspace: tempWorkspace }, ctx);
 
       setupConsoleCapture();
-      await completeCommand({ _: ['complete', 'two-sum'], workspace: tempWorkspace });
+      await completeCommand({ _: ['complete', 'two-sum'], workspace: tempWorkspace }, ctx);
 
       // Start and complete second problem
       setupConsoleCapture();
-      await challengeCommand({ _: ['challenge', 'add-two-numbers'], workspace: tempWorkspace });
+      await challengeCommand(
+        { _: ['challenge', 'add-two-numbers'], workspace: tempWorkspace },
+        ctx,
+      );
 
       setupConsoleCapture();
-      await completeCommand({ _: ['complete', 'add-two-numbers'], workspace: tempWorkspace });
+      await completeCommand({ _: ['complete', 'add-two-numbers'], workspace: tempWorkspace }, ctx);
 
       // Check progress
       setupConsoleCapture();
       const progressArgs: Args = { _: ['progress'] };
-      const progressResult = await progressCommand(progressArgs);
+      const progressResult = await progressCommand(progressArgs, ctx);
 
       deepStrictEqual(progressResult.success, true, 'Progress command should succeed');
       deepStrictEqual(progressResult.exitCode, ExitCode.SUCCESS);
@@ -337,14 +342,14 @@ describe('E2E Workflow Tests - CLI-052', () => {
 
     it('should show progress when no problems completed', async () => {
       // Initialize workspace with no problems
-      await initCommand({ _: ['init', tempWorkspace] });
-      await configManager.load();
-      await configManager.updateConfig({ workspace: tempWorkspace });
+      await initCommand({ _: ['init', tempWorkspace] }, ctx);
+      await ctx.config.load();
+      await ctx.config.updateConfig({ workspace: tempWorkspace });
 
       setupConsoleCapture();
 
       const progressArgs: Args = { _: ['progress'] };
-      const result = await progressCommand(progressArgs);
+      const result = await progressCommand(progressArgs, ctx);
 
       deepStrictEqual(result.success, true);
       deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
@@ -356,16 +361,16 @@ describe('E2E Workflow Tests - CLI-052', () => {
 
     it('should show current problems in progress', async () => {
       // Initialize and start a problem without completing
-      await initCommand({ _: ['init', tempWorkspace] });
-      await configManager.load();
-      await configManager.updateConfig({ workspace: tempWorkspace });
+      await initCommand({ _: ['init', tempWorkspace] }, ctx);
+      await ctx.config.load();
+      await ctx.config.updateConfig({ workspace: tempWorkspace });
 
       setupConsoleCapture();
-      await challengeCommand({ _: ['challenge', 'two-sum'], workspace: tempWorkspace });
+      await challengeCommand({ _: ['challenge', 'two-sum'], workspace: tempWorkspace }, ctx);
 
       setupConsoleCapture();
       const progressArgs: Args = { _: ['progress'] };
-      const result = await progressCommand(progressArgs);
+      const result = await progressCommand(progressArgs, ctx);
 
       deepStrictEqual(result.success, true);
       deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
@@ -388,7 +393,7 @@ describe('E2E Workflow Tests - CLI-052', () => {
 
       // Note: The command might auto-initialize or return an error
       // We're testing that it handles this gracefully
-      const result = await challengeCommand(challengeArgs);
+      const result = await challengeCommand(challengeArgs, ctx);
 
       // Should either succeed (auto-init) or fail with proper error
       if (!result.success) {
@@ -407,9 +412,9 @@ describe('E2E Workflow Tests - CLI-052', () => {
 
     it('should handle completing non-existent problem gracefully', async () => {
       // Initialize workspace but don't create any problems
-      await initCommand({ _: ['init', tempWorkspace] });
-      await configManager.load();
-      await configManager.updateConfig({ workspace: tempWorkspace });
+      await initCommand({ _: ['init', tempWorkspace] }, ctx);
+      await ctx.config.load();
+      await ctx.config.updateConfig({ workspace: tempWorkspace });
 
       setupConsoleCapture();
 
@@ -418,7 +423,7 @@ describe('E2E Workflow Tests - CLI-052', () => {
         workspace: tempWorkspace,
       };
 
-      const result = await completeCommand(completeArgs);
+      const result = await completeCommand(completeArgs, ctx);
 
       // Should fail with appropriate error
       deepStrictEqual(result.success, false, 'Should fail for non-existent problem');
@@ -430,12 +435,12 @@ describe('E2E Workflow Tests - CLI-052', () => {
 
     it('should handle overwriting existing problem files with --force', async () => {
       // Initialize and create a problem
-      await initCommand({ _: ['init', tempWorkspace] });
-      await configManager.load();
-      await configManager.updateConfig({ workspace: tempWorkspace });
+      await initCommand({ _: ['init', tempWorkspace] }, ctx);
+      await ctx.config.load();
+      await ctx.config.updateConfig({ workspace: tempWorkspace });
 
       setupConsoleCapture();
-      await challengeCommand({ _: ['challenge', 'two-sum'], workspace: tempWorkspace });
+      await challengeCommand({ _: ['challenge', 'two-sum'], workspace: tempWorkspace }, ctx);
 
       const output1 = getCapturedOutput();
       ok(output1.toLowerCase().includes('two sum'));
@@ -446,11 +451,14 @@ describe('E2E Workflow Tests - CLI-052', () => {
 
       // Try with force flag to overwrite
       setupConsoleCapture();
-      const result2 = await challengeCommand({
-        _: ['challenge', 'two-sum'],
-        workspace: tempWorkspace,
-        force: true,
-      });
+      const result2 = await challengeCommand(
+        {
+          _: ['challenge', 'two-sum'],
+          workspace: tempWorkspace,
+          force: true,
+        },
+        ctx,
+      );
 
       deepStrictEqual(result2.success, true, 'Should succeed with force flag');
       deepStrictEqual(result2.exitCode, ExitCode.SUCCESS);
@@ -460,8 +468,8 @@ describe('E2E Workflow Tests - CLI-052', () => {
     });
 
     it('should handle invalid configuration values gracefully', async () => {
-      await configManager.load();
-      await configManager.updateConfig({ workspace: tempWorkspace });
+      await ctx.config.load();
+      await ctx.config.updateConfig({ workspace: tempWorkspace });
 
       setupConsoleCapture();
 
@@ -470,7 +478,7 @@ describe('E2E Workflow Tests - CLI-052', () => {
         _: ['config', 'set', 'language', 'invalid-language'],
       };
 
-      const result = await configCommand(configArgs);
+      const result = await configCommand(configArgs, ctx);
 
       // Should fail with appropriate error
       deepStrictEqual(result.success, false, 'Should fail for invalid language');
@@ -482,9 +490,9 @@ describe('E2E Workflow Tests - CLI-052', () => {
 
     it('should handle missing problem identifier in complete command', async () => {
       // Initialize workspace
-      await initCommand({ _: ['init', tempWorkspace] });
-      await configManager.load();
-      await configManager.updateConfig({ workspace: tempWorkspace });
+      await initCommand({ _: ['init', tempWorkspace] }, ctx);
+      await ctx.config.load();
+      await ctx.config.updateConfig({ workspace: tempWorkspace });
 
       setupConsoleCapture();
 
@@ -494,7 +502,7 @@ describe('E2E Workflow Tests - CLI-052', () => {
         workspace: tempWorkspace,
       };
 
-      const result = await completeCommand(completeArgs);
+      const result = await completeCommand(completeArgs, ctx);
 
       // Should either prompt for selection or fail gracefully
       // Since we're in non-interactive mode, it should fail
@@ -509,9 +517,9 @@ describe('E2E Workflow Tests - CLI-052', () => {
 
     it('should handle corrupted workspace structure recovery', async () => {
       // Initialize workspace
-      await initCommand({ _: ['init', tempWorkspace] });
-      await configManager.load();
-      await configManager.updateConfig({ workspace: tempWorkspace });
+      await initCommand({ _: ['init', tempWorkspace] }, ctx);
+      await ctx.config.load();
+      await ctx.config.updateConfig({ workspace: tempWorkspace });
 
       // Delete a required directory to corrupt workspace
       const problemsDir = join(tempWorkspace, 'problems');
@@ -525,7 +533,7 @@ describe('E2E Workflow Tests - CLI-052', () => {
         workspace: tempWorkspace,
       };
 
-      const result = await challengeCommand(challengeArgs);
+      const result = await challengeCommand(challengeArgs, ctx);
 
       // Command should handle the missing directory
       // Either by recreating it or by returning an appropriate error
@@ -541,58 +549,70 @@ describe('E2E Workflow Tests - CLI-052', () => {
   describe('Integration: Complex Multi-Step Workflows', () => {
     it('should support a realistic practice session workflow', async () => {
       // 1. Initialize workspace
-      const initResult = await initCommand({ _: ['init', tempWorkspace] });
+      const initResult = await initCommand({ _: ['init', tempWorkspace] }, ctx);
       deepStrictEqual(initResult.success, true);
 
-      await configManager.load();
-      await configManager.updateConfig({ workspace: tempWorkspace, language: 'cpp' });
+      await ctx.config.load();
+      await ctx.config.updateConfig({ workspace: tempWorkspace, language: 'cpp' });
 
       // 2. Configure preferences
       setupConsoleCapture();
-      await configCommand({ _: ['config', 'set', 'preferences.templateStyle', 'minimal'] });
-      const config = configManager.getConfig();
+      await configCommand({ _: ['config', 'set', 'preferences.templateStyle', 'minimal'] }, ctx);
+      const config = ctx.config.getConfig();
       deepStrictEqual(config.preferences.templateStyle, 'minimal');
 
       // 3. Start first challenge
       setupConsoleCapture();
-      const challenge1 = await challengeCommand({
-        _: ['challenge', 'two-sum'],
-        workspace: tempWorkspace,
-      });
+      const challenge1 = await challengeCommand(
+        {
+          _: ['challenge', 'two-sum'],
+          workspace: tempWorkspace,
+        },
+        ctx,
+      );
       deepStrictEqual(challenge1.success, true);
 
       // 4. Complete first challenge
       setupConsoleCapture();
-      const complete1 = await completeCommand({
-        _: ['complete', 'two-sum'],
-        workspace: tempWorkspace,
-      });
+      const complete1 = await completeCommand(
+        {
+          _: ['complete', 'two-sum'],
+          workspace: tempWorkspace,
+        },
+        ctx,
+      );
       deepStrictEqual(complete1.success, true);
 
       // 5. Start second challenge
       setupConsoleCapture();
-      const challenge2 = await challengeCommand({
-        _: ['challenge', 'add-two-numbers'],
-        workspace: tempWorkspace,
-      });
+      const challenge2 = await challengeCommand(
+        {
+          _: ['challenge', 'add-two-numbers'],
+          workspace: tempWorkspace,
+        },
+        ctx,
+      );
       deepStrictEqual(challenge2.success, true);
 
       // 6. Check progress
       setupConsoleCapture();
-      const progress = await progressCommand({ _: ['progress'] });
+      const progress = await progressCommand({ _: ['progress'] }, ctx);
       deepStrictEqual(progress.success, true);
 
       // 7. Complete second challenge
       setupConsoleCapture();
-      const complete2 = await completeCommand({
-        _: ['complete', 'add-two-numbers'],
-        workspace: tempWorkspace,
-      });
+      const complete2 = await completeCommand(
+        {
+          _: ['complete', 'add-two-numbers'],
+          workspace: tempWorkspace,
+        },
+        ctx,
+      );
       deepStrictEqual(complete2.success, true);
 
       // 8. Final progress check
       setupConsoleCapture();
-      const finalProgress = await progressCommand({ _: ['progress'] });
+      const finalProgress = await progressCommand({ _: ['progress'] }, ctx);
       deepStrictEqual(finalProgress.success, true);
 
       const output = getCapturedOutput();
@@ -601,37 +621,46 @@ describe('E2E Workflow Tests - CLI-052', () => {
 
     it('should handle mixed success and failure commands gracefully', async () => {
       // Initialize
-      await initCommand({ _: ['init', tempWorkspace] });
-      await configManager.load();
-      await configManager.updateConfig({ workspace: tempWorkspace });
+      await initCommand({ _: ['init', tempWorkspace] }, ctx);
+      await ctx.config.load();
+      await ctx.config.updateConfig({ workspace: tempWorkspace });
 
       // Success: Start valid challenge
       setupConsoleCapture();
-      const goodChallenge = await challengeCommand({
-        _: ['challenge', 'two-sum'],
-        workspace: tempWorkspace,
-      });
+      const goodChallenge = await challengeCommand(
+        {
+          _: ['challenge', 'two-sum'],
+          workspace: tempWorkspace,
+        },
+        ctx,
+      );
       deepStrictEqual(goodChallenge.success, true);
 
       // Failure: Try to complete non-existent problem
       setupConsoleCapture();
-      const badComplete = await completeCommand({
-        _: ['complete', 'non-existent'],
-        workspace: tempWorkspace,
-      });
+      const badComplete = await completeCommand(
+        {
+          _: ['complete', 'non-existent'],
+          workspace: tempWorkspace,
+        },
+        ctx,
+      );
       deepStrictEqual(badComplete.success, false);
 
       // Success: Check progress (should still work despite previous error)
       setupConsoleCapture();
-      const progress = await progressCommand({ _: ['progress'] });
+      const progress = await progressCommand({ _: ['progress'] }, ctx);
       deepStrictEqual(progress.success, true);
 
       // Success: Complete the valid problem
       setupConsoleCapture();
-      const goodComplete = await completeCommand({
-        _: ['complete', 'two-sum'],
-        workspace: tempWorkspace,
-      });
+      const goodComplete = await completeCommand(
+        {
+          _: ['complete', 'two-sum'],
+          workspace: tempWorkspace,
+        },
+        ctx,
+      );
       deepStrictEqual(goodComplete.success, true);
     });
   });

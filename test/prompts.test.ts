@@ -9,6 +9,9 @@ import { deepStrictEqual } from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { isInteractive, promptDifficulty, promptSelect, promptText } from '../src/cli/prompts.ts';
+import { createTestContext } from './helpers/context.ts';
+
+const ctx = createTestContext();
 
 describe('isInteractive', () => {
   it('should return boolean indicating if terminal is interactive', () => {
@@ -20,7 +23,7 @@ describe('isInteractive', () => {
 describe('promptText', () => {
   it('should return default value in non-interactive mode', async () => {
     // In test environment (usually non-interactive), should return default
-    const result = await promptText('Test prompt', {
+    const result = await promptText(ctx.input, 'Test prompt', {
       defaultValue: 'test-default',
     });
 
@@ -31,7 +34,7 @@ describe('promptText', () => {
   });
 
   it('should return null when no default in non-interactive mode', async () => {
-    const result = await promptText('Test prompt');
+    const result = await promptText(ctx.input, 'Test prompt');
 
     if (!isInteractive()) {
       deepStrictEqual(result, null);
@@ -42,7 +45,7 @@ describe('promptText', () => {
 describe('promptSelect', () => {
   it('should return default value in non-interactive mode', async () => {
     const options = ['option1', 'option2', 'option3'];
-    const result = await promptSelect('Choose:', options, {
+    const result = await promptSelect(ctx.input, 'Choose:', options, {
       defaultValue: 'option2',
     });
 
@@ -53,7 +56,7 @@ describe('promptSelect', () => {
 
   it('should return null when no default in non-interactive mode', async () => {
     const options = ['option1', 'option2', 'option3'];
-    const result = await promptSelect('Choose:', options);
+    const result = await promptSelect(ctx.input, 'Choose:', options);
 
     if (!isInteractive()) {
       deepStrictEqual(result, null);
@@ -62,7 +65,7 @@ describe('promptSelect', () => {
 
   it('should handle string literal types correctly', async () => {
     const options = ['easy', 'medium', 'hard'] as const;
-    const result = await promptSelect('Choose:', [...options], {
+    const result = await promptSelect(ctx.input, 'Choose:', [...options], {
       defaultValue: 'medium',
     });
 
@@ -74,7 +77,7 @@ describe('promptSelect', () => {
 
 describe('promptDifficulty', () => {
   it('should return default difficulty in non-interactive mode', async () => {
-    const result = await promptDifficulty('medium');
+    const result = await promptDifficulty(ctx.input, 'medium');
 
     if (!isInteractive()) {
       deepStrictEqual(result, 'medium');
@@ -82,7 +85,7 @@ describe('promptDifficulty', () => {
   });
 
   it('should return null when no default in non-interactive mode', async () => {
-    const result = await promptDifficulty();
+    const result = await promptDifficulty(ctx.input);
 
     if (!isInteractive()) {
       deepStrictEqual(result, null);
@@ -90,9 +93,9 @@ describe('promptDifficulty', () => {
   });
 
   it('should accept valid difficulty values', async () => {
-    const easyResult = await promptDifficulty('easy');
-    const mediumResult = await promptDifficulty('medium');
-    const hardResult = await promptDifficulty('hard');
+    const easyResult = await promptDifficulty(ctx.input, 'easy');
+    const mediumResult = await promptDifficulty(ctx.input, 'medium');
+    const hardResult = await promptDifficulty(ctx.input, 'hard');
 
     if (!isInteractive()) {
       deepStrictEqual(easyResult, 'easy');

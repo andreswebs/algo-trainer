@@ -107,20 +107,23 @@ import {
   promptText,
 } from './cli/prompts.ts';
 
+// `ctx` is the Context that every command receives
+
 // Check if terminal is interactive
 if (isInteractive()) {
-  const name = await promptText('Enter your name:');
+  const name = await promptText(ctx.input, 'Enter your name:');
 }
 
 // Select from options
 const style = await promptSelect(
+  ctx.input,
   'Choose template style:',
   ['minimal', 'documented', 'comprehensive'],
   { defaultValue: 'documented' },
 );
 
 // Specialized prompts
-const difficulty = await promptDifficulty('medium');
+const difficulty = await promptDifficulty(ctx.input, 'medium');
 ```
 
 ### Integration Pattern

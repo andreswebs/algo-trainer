@@ -8,14 +8,15 @@
  */
 
 import type { Args } from '@std/cli/parse-args';
+import type { Context } from '../../context.ts';
 import type { CommandResult, Difficulty, ProblemQuery } from '../../types/global.ts';
-import { logger, outputData } from '../../utils/output.ts';
+import { type Logger, outputData } from '../../utils/output.ts';
 import { ExitCode } from '../exit-codes.ts';
 import { showCommandHelp } from './help.ts';
 import { requireProblemManager } from './shared.ts';
 
-function showHelp(): void {
-  showCommandHelp({
+function showHelp(logger: Logger): void {
+  showCommandHelp(logger, {
     name: 'list',
     description: 'List and filter available problems',
     usage: ['algo-trainer list [options]'],
@@ -120,6 +121,7 @@ export function extractListOptions(args: Args): ListOptions {
  * Display problems as a table
  */
 function displayProblemsTable(
+  logger: Logger,
   problems: Array<{
     id: string;
     difficulty: string;
@@ -183,10 +185,11 @@ function displayProblemsTable(
  * Lists problems with optional filtering by difficulty, category, and search text.
  * Supports JSON output and verbose mode for detailed information.
  */
-export async function listCommand(args: Args): Promise<CommandResult> {
+export async function listCommand(args: Args, ctx: Context): Promise<CommandResult> {
+  const { logger } = ctx;
   // Handle help flag
   if (args.help || args.h) {
-    showHelp();
+    showHelp(logger);
     return { success: true, exitCode: ExitCode.SUCCESS };
   }
 
@@ -195,7 +198,7 @@ export async function listCommand(args: Args): Promise<CommandResult> {
     const options = extractListOptions(args);
 
     // Initialize problem manager
-    const manager = await requireProblemManager();
+    const manager = await requireProblemManager(ctx);
 
     // Build query
     const query: ProblemQuery = {
@@ -236,7 +239,10 @@ export async function listCommand(args: Args): Promise<CommandResult> {
       });
     } else {
       // Table output
-      displayProblemsTable(result.problems, { verbose: options.verbose, total: result.total });
+      displayProblemsTable(logger, result.problems, {
+        verbose: options.verbose,
+        total: result.total,
+      });
     }
 
     return {

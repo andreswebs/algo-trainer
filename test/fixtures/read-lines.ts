@@ -1,8 +1,9 @@
-import { closeInput, readLine } from '../../src/cli/prompts.ts';
+import { LineReader } from '../../src/utils/input.ts';
 
+const input = new LineReader();
 const results: (string | null)[] = [];
 for (let i = 0; i < 5; i++) {
-  results.push(await readLine(''));
+  results.push(await input.readLine(''));
 }
-closeInput();
+input.close();
 process.stdout.write(JSON.stringify(results));

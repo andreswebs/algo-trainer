@@ -11,9 +11,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ExitCode, getExitCodeForError } from '../src/cli/exit-codes.ts';
 import { ENV_VARS } from '../src/config/env.ts';
-import { ConfigManager } from '../src/config/manager.ts';
 import { SUPPORTED_LANGUAGES } from '../src/types/global.ts';
 import { ConfigError } from '../src/utils/errors.ts';
+import { Logger } from '../src/utils/output.ts';
+import { createTestContext } from './helpers/context.ts';
 
 interface TestEnv {
   tempDir: string;
@@ -56,7 +57,7 @@ async function setupTestEnv(): Promise<TestEnv> {
 test('ConfigManager - should create default config when none exists', async () => {
   const { cleanup } = await setupTestEnv();
   try {
-    const manager = new ConfigManager();
+    const manager = createTestContext().config;
     const config = await manager.load();
 
     deepStrictEqual(config.language, 'cpp');
@@ -73,11 +74,11 @@ test('ConfigManager - should load and save a file that still has the removed aiE
     await writeFile(configPath, JSON.stringify({ language: 'cpp', aiEnabled: true }));
     process.env[ENV_VARS.CONFIG_PATH] = configPath;
 
-    const manager = new ConfigManager();
+    const manager = createTestContext().config;
     await manager.load();
     await manager.updateConfig({ workspace: '/w' });
 
-    deepStrictEqual((await new ConfigManager().load()).workspace, '/w');
+    deepStrictEqual((await createTestContext().config.load()).workspace, '/w');
   } finally {
     await cleanup();
   }
@@ -91,7 +92,7 @@ test('ConfigManager - should explain how to fix an unsupported language without 
     await writeFile(configPath, content);
     process.env[ENV_VARS.CONFIG_PATH] = configPath;
 
-    await rejects(new ConfigManager().load(), (error: unknown) => {
+    await rejects(createTestContext().config.load(), (error: unknown) => {
       ok(error instanceof ConfigError);
       ok(error.message.includes('python'), error.message);
       ok(error.message.includes(configPath), error.message);
@@ -110,7 +111,7 @@ test('ConfigManager - should explain how to fix an unsupported language without 
 test('ConfigManager - should not persist env overrides on update', async () => {
   const { tempDir, cleanup } = await setupTestEnv();
   try {
-    const manager = new ConfigManager();
+    const manager = createTestContext().config;
     await manager.load();
 
     process.env[ENV_VARS.WORKSPACE] = '/env/workspace';
@@ -142,7 +143,7 @@ test('ConfigManager - should keep env override effective after setting same key'
   const { tempDir, cleanup } = await setupTestEnv();
   try {
     process.env[ENV_VARS.TEMPLATE_STYLE] = 'comprehensive';
-    const manager = new ConfigManager();
+    const manager = createTestContext().config;
     await manager.load();
 
     await manager.updatePreferences({ templateStyle: 'minimal' });
@@ -158,7 +159,7 @@ test('ConfigManager - should keep env override effective after setting same key'
 test('ConfigManager - should update configuration', async () => {
   const { cleanup } = await setupTestEnv();
   try {
-    const manager = new ConfigManager();
+    const manager = createTestContext().config;
 
     await manager.load();
     await manager.setLanguage('cpp');
@@ -172,23 +173,12 @@ test('ConfigManager - should update configuration', async () => {
   }
 });
 
-test('Output utilities - setOutputOptions should update options', async () => {
-  const { setOutputOptions, getOutputOptions, resetOutputOptions } = await import(
-    '../src/utils/output.ts'
-  );
-
-  try {
-    setOutputOptions({
-      useColors: false,
-      useEmoji: false,
-      verbosity: 'quiet',
-    });
-
-    const options = getOutputOptions();
-    deepStrictEqual(options.useColors, false);
-    deepStrictEqual(options.useEmoji, false);
-    deepStrictEqual(options.verbosity, 'quiet');
-  } finally {
-    resetOutputOptions();
-  }
+test('Logger - setOptions should update options', () => {
+  const logger = new Logger();
+  logger.setOptions({ useColors: false, useEmoji: false, verbosity: 'quiet' });
+  deepStrictEqual(logger.getOptions(), {
+    useColors: false,
+    useEmoji: false,
+    verbosity: 'quiet',
+  });
 });

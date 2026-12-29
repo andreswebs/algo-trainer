@@ -16,6 +16,7 @@ import {
   type TemplateContext,
 } from '../../../src/core/problem/templates.ts';
 import { type Problem, SUPPORTED_LANGUAGES } from '../../../src/types/global.ts';
+import { now } from '../../../src/utils/clock.ts';
 import { TEMPLATES_DIR } from '../../helpers/paths.ts';
 
 // Test problem with comprehensive data
@@ -61,6 +62,7 @@ test('renderTemplate - renders C++ minimal solution template', async () => {
       includeExample: false,
     },
     templatesDir: TEMPLATES_DIR,
+    now,
   };
 
   const rendered = await renderTemplate(context, 'solution');
@@ -92,6 +94,7 @@ for (const { name, override, method } of [
           includeExample: false,
         },
         templatesDir: TEMPLATES_DIR,
+        now,
       },
       'solution',
     );
@@ -112,6 +115,7 @@ test('renderTemplate - renders C++ minimal readme template', async () => {
       includeExample: false,
     },
     templatesDir: TEMPLATES_DIR,
+    now,
   };
 
   const rendered = await renderTemplate(context, 'readme');
@@ -137,6 +141,7 @@ test('renderTemplate - renders C++ comprehensive solution template', async () =>
       includeExample: false,
     },
     templatesDir: TEMPLATES_DIR,
+    now,
   };
 
   const rendered = await renderTemplate(context, 'solution');
@@ -159,6 +164,7 @@ test('renderAllTemplates - renders all C++ minimal templates', async () => {
       includeExample: false,
     },
     templatesDir: TEMPLATES_DIR,
+    now,
   };
 
   const { solution, readme } = await renderAllTemplates(context);
@@ -195,6 +201,7 @@ test('renderTemplate - handles problem without optional fields', async () => {
       includeExample: false,
     },
     templatesDir: TEMPLATES_DIR,
+    now,
   };
 
   const rendered = await renderTemplate(context, 'readme');
@@ -217,6 +224,7 @@ test('renderTemplate - uses custom placeholders when provided', async () => {
       includeExample: false,
     },
     templatesDir: TEMPLATES_DIR,
+    now,
     customPlaceholders: {
       DATE: '2025-01-14',
     },
@@ -240,6 +248,7 @@ test('renderAllTemplates - works for all supported languages (minimal style)', a
         includeExample: false,
       },
       templatesDir: TEMPLATES_DIR,
+      now,
     };
 
     const { solution, readme } = await renderAllTemplates(context);

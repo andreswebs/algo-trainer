@@ -15,11 +15,10 @@ import {
   type UserPreferences,
 } from '../types/global.ts';
 import { ConfigError, createErrorContext } from '../utils/errors.ts';
-import { createDirectory, pathExists, readJsonFile, writeJsonFile } from '../utils/fs.ts';
-import { logger } from '../utils/output.ts';
+import { pathExists, readJsonFile, writeJsonFile } from '../utils/fs.ts';
+import type { Logger } from '../utils/output.ts';
 import { validateConfig, validateOrThrow } from '../utils/validation.ts';
-import { type EnvConfig, getEnvConfigPath, loadEnvConfig } from './env.ts';
-import { getConfigFilePaths, getConfigPaths } from './paths.ts';
+import { type EnvConfig, loadEnvConfig } from './env.ts';
 import { DEFAULT_CONFIG } from './types.ts';
 
 /**
@@ -39,19 +38,15 @@ export class ConfigManager {
   // Only the file layer is persisted; env overrides apply in memory on top of it.
   private fileConfig: Config | null = null;
   private envConfig: EnvConfig = {};
-  private configPath: string;
-
-  constructor() {
-    // Allow environment variable to override config path
-    this.configPath = getEnvConfigPath() ?? getConfigFilePaths().main;
-  }
 
   /**
-   * Use another configuration file. Takes effect on the next load.
+   * @param configPath - The configuration file, created on the first load when it is missing
+   * @param logger - Receives messages about loading and saving
    */
-  setConfigPath(configPath: string): void {
-    this.configPath = configPath;
-  }
+  constructor(
+    private readonly configPath: string,
+    private readonly logger: Logger,
+  ) {}
 
   /**
    * Load configuration from file
@@ -94,12 +89,12 @@ export class ConfigManager {
         };
         this.fileConfig = mergedConfig;
       } else {
-        logger.info('No configuration found, creating default configuration');
+        this.logger.info('No configuration found, creating default configuration');
         this.fileConfig = mergedConfig;
         await this.save();
       }
 
-      this.envConfig = loadEnvConfig();
+      this.envConfig = loadEnvConfig(this.logger);
       this.applyEnv();
       return this.getConfig();
     } catch (error) {
@@ -143,10 +138,6 @@ export class ConfigManager {
     }
 
     try {
-      // Ensure config directory exists
-      const configPaths = getConfigPaths();
-      await createDirectory(configPaths.config);
-
       validateOrThrow(this.fileConfig, validateConfig, 'configuration');
 
       await writeJsonFile(this.configPath, this.fileConfig, {
@@ -155,7 +146,7 @@ export class ConfigManager {
         indent: 2,
       });
 
-      logger.info('Configuration saved successfully');
+      this.logger.info('Configuration saved successfully');
     } catch (error) {
       if (error instanceof ConfigError) {
         throw error;
@@ -232,21 +223,6 @@ export class ConfigManager {
     this.fileConfig = { ...DEFAULT_CONFIG };
     this.applyEnv();
     await this.save();
-    logger.info('Configuration reset to defaults');
+    this.logger.info('Configuration reset to defaults');
   }
-}
-
-/**
- * Global configuration manager instance
- */
-export const configManager = new ConfigManager();
-
-/**
- * Initialize configuration system
- *
- * @param configPath - Configuration file to use instead of the default or AT_CONFIG_PATH
- */
-export async function initializeConfig(configPath?: string): Promise<Config> {
-  if (configPath) configManager.setConfigPath(configPath);
-  return await configManager.load();
 }

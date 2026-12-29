@@ -10,9 +10,13 @@ import { deepStrictEqual, ok } from 'node:assert/strict';
 import { ProblemManager } from '../../../src/core/mod.ts';
 import { renderExtraTemplate, renderTemplate } from '../../../src/core/problem/templates.ts';
 import { SUPPORTED_LANGUAGES } from '../../../src/types/global.ts';
+import { now } from '../../../src/utils/clock.ts';
+import { createTestContext } from '../../helpers/context.ts';
 import { TEMPLATES_DIR } from '../../helpers/paths.ts';
 
-const manager = new ProblemManager({ loadCustomProblems: false });
+const ctx = createTestContext();
+
+const manager = new ProblemManager({ logger: ctx.logger, now: ctx.now, loadCustomProblems: false });
 await manager.init();
 
 /** Counts the parameters of a C++ method. */
@@ -41,6 +45,7 @@ for (const problem of manager.list().problems) {
               includeExample: false,
             },
             templatesDir: TEMPLATES_DIR,
+            now,
           },
           'solution',
         );
@@ -88,6 +93,7 @@ for (const problem of manager.list().problems) {
         includeExample: false,
       },
       templatesDir: TEMPLATES_DIR,
+      now,
     } as const;
     for (const file of ['input.tpl', 'expected.tpl']) {
       ok((await renderExtraTemplate(context, file)).trim(), file);

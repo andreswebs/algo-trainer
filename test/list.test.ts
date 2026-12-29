@@ -9,6 +9,9 @@ import { deepStrictEqual } from 'node:assert/strict';
 import { extractListOptions, listCommand } from '../src/cli/commands/list.ts';
 import { ExitCode } from '../src/cli/exit-codes.ts';
 import type { Args } from '../src/cli/types.ts';
+import { createTestContext } from './helpers/context.ts';
+
+const ctx = createTestContext();
 
 describe('extractListOptions', () => {
   it('should extract default options', () => {
@@ -156,7 +159,7 @@ describe('listCommand', () => {
   });
 
   it('should list all problems with default options', async () => {
-    const result = await listCommand({ _: ['list'] });
+    const result = await listCommand({ _: ['list'] }, ctx);
 
     deepStrictEqual(result.success, true);
     deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
@@ -165,14 +168,14 @@ describe('listCommand', () => {
   });
 
   it('should filter by difficulty', async () => {
-    const result = await listCommand({ _: ['list'], difficulty: 'easy' });
+    const result = await listCommand({ _: ['list'], difficulty: 'easy' }, ctx);
 
     deepStrictEqual(result.success, true);
     deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
   });
 
   it('should reject invalid difficulty', async () => {
-    const result = await listCommand({ _: ['list'], difficulty: 'invalid' });
+    const result = await listCommand({ _: ['list'], difficulty: 'invalid' }, ctx);
 
     deepStrictEqual(result.success, false);
     deepStrictEqual(result.exitCode, ExitCode.USAGE_ERROR);
@@ -180,28 +183,28 @@ describe('listCommand', () => {
   });
 
   it('should filter by category', async () => {
-    const result = await listCommand({ _: ['list'], category: 'array' });
+    const result = await listCommand({ _: ['list'], category: 'array' }, ctx);
 
     deepStrictEqual(result.success, true);
     deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
   });
 
   it('should filter by search text', async () => {
-    const result = await listCommand({ _: ['list'], search: 'sum' });
+    const result = await listCommand({ _: ['list'], search: 'sum' }, ctx);
 
     deepStrictEqual(result.success, true);
     deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
   });
 
   it('should respect limit option', async () => {
-    const result = await listCommand({ _: ['list'], limit: 5 });
+    const result = await listCommand({ _: ['list'], limit: 5 }, ctx);
 
     deepStrictEqual(result.success, true);
     deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
   });
 
   it('should output JSON when json flag is set', async () => {
-    const result = await listCommand({ _: ['list'], json: true, limit: 1 });
+    const result = await listCommand({ _: ['list'], json: true, limit: 1 }, ctx);
 
     deepStrictEqual(result.success, true);
     deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
@@ -215,7 +218,7 @@ describe('listCommand', () => {
   });
 
   it('should show verbose output when verbose flag is set', async () => {
-    const result = await listCommand({ _: ['list'], verbose: true, limit: 1 });
+    const result = await listCommand({ _: ['list'], verbose: true, limit: 1 }, ctx);
 
     deepStrictEqual(result.success, true);
     deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
@@ -225,22 +228,28 @@ describe('listCommand', () => {
   });
 
   it('should combine multiple filters', async () => {
-    const result = await listCommand({
-      _: ['list'],
-      difficulty: 'easy',
-      search: 'array',
-      limit: 10,
-    });
+    const result = await listCommand(
+      {
+        _: ['list'],
+        difficulty: 'easy',
+        search: 'array',
+        limit: 10,
+      },
+      ctx,
+    );
 
     deepStrictEqual(result.success, true);
     deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
   });
 
   it('should handle no results gracefully', async () => {
-    const result = await listCommand({
-      _: ['list'],
-      search: 'zzzzzzzzzzznonexistent',
-    });
+    const result = await listCommand(
+      {
+        _: ['list'],
+        search: 'zzzzzzzzzzznonexistent',
+      },
+      ctx,
+    );
 
     deepStrictEqual(result.success, true);
     deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
@@ -251,7 +260,7 @@ describe('listCommand', () => {
   });
 
   it('should display table format by default', async () => {
-    const result = await listCommand({ _: ['list'], limit: 1 });
+    const result = await listCommand({ _: ['list'], limit: 1 }, ctx);
 
     deepStrictEqual(result.success, true);
     deepStrictEqual(result.exitCode, ExitCode.SUCCESS);

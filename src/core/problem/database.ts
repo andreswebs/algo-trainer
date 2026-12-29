@@ -12,7 +12,7 @@ import { getAllProblemSlugs, getProblemJson } from '../../data/problems.generate
 import type { Difficulty, Problem } from '../../types/global.ts';
 import { createErrorContext, ProblemError } from '../../utils/errors.ts';
 import { listDirectory, pathExists } from '../../utils/fs.ts';
-import { logger } from '../../utils/output.ts';
+import type { Logger } from '../../utils/output.ts';
 import { parseProblemFromFile, parseProblemFromJson } from './parser.ts';
 
 /**
@@ -45,6 +45,9 @@ export interface ProblemDatabaseOptions {
    * Default: 'warn'
    */
   customProblemErrorBehavior?: 'fail' | 'warn' | 'silent';
+
+  /** Receives the warnings about custom problems */
+  logger: Logger;
 }
 
 /**
@@ -89,12 +92,13 @@ export class ProblemDatabase {
    * @returns A new ProblemDatabase instance
    * @throws ProblemError if built-in problems fail to load or duplicates are found
    */
-  static async load(options: ProblemDatabaseOptions = {}): Promise<ProblemDatabase> {
+  static async load(options: ProblemDatabaseOptions): Promise<ProblemDatabase> {
     const {
       builtInPath = 'src/data/problems',
       loadCustomProblems = true,
       customPath,
       customProblemErrorBehavior = 'warn',
+      logger,
     } = options;
 
     const tracker: DedupTracker = { ids: new Set(), slugs: new Set() };
@@ -109,7 +113,12 @@ export class ProblemDatabase {
     problems.push(...builtIn);
 
     if (loadCustomProblems && customPath) {
-      const custom = await loadCustomUserProblems(customPath, customProblemErrorBehavior, tracker);
+      const custom = await loadCustomUserProblems(
+        customPath,
+        customProblemErrorBehavior,
+        tracker,
+        logger,
+      );
       problems.push(...custom);
     }
 
@@ -332,6 +341,7 @@ async function parseCustomProblem(
   filePath: string,
   behavior: 'fail' | 'warn' | 'silent',
   tracker: DedupTracker,
+  logger: Logger,
 ): Promise<Problem | null> {
   try {
     const problem = await parseProblemFromFile(filePath);
@@ -363,6 +373,7 @@ async function loadCustomUserProblems(
   dirPath: string,
   behavior: 'fail' | 'warn' | 'silent',
   tracker: DedupTracker,
+  logger: Logger,
 ): Promise<Problem[]> {
   if (!(await pathExists(dirPath))) {
     return [];
@@ -370,7 +381,7 @@ async function loadCustomUserProblems(
   const filePaths = await discoverProblemFiles(dirPath);
   const problems: Problem[] = [];
   for (const filePath of filePaths) {
-    const problem = await parseCustomProblem(filePath, behavior, tracker);
+    const problem = await parseCustomProblem(filePath, behavior, tracker, logger);
     if (problem) {
       problems.push(problem);
     }

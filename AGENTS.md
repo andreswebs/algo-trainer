@@ -90,7 +90,7 @@ Available error classes:
 
 - Human messages → stderr (via logger.info, logger.error)
 - Data output → stdout (via outputData)
-- Use logger from `src/utils/output.ts`
+- Use the `logger` of the `Context`. Never create a `Logger` outside `src/cli/main.ts` and `scripts/`
 
 ## Development Commands
 
@@ -135,6 +135,7 @@ bun run build
 ```text
 src/
 ├── main.ts                 # Entry point
+├── context.ts              # Context: what main passes to every command
 ├── cli/
 │   ├── main.ts            # CLI entry with arg parsing
 │   ├── commands/          # Command implementations
@@ -151,6 +152,7 @@ src/
 │   └── global.ts          # Core types
 └── utils/
     ├── errors.ts          # Custom error classes
+    ├── input.ts           # Reader of standard input
     ├── output.ts          # Logger implementation
     └── validation.ts      # Input validation
 
@@ -169,13 +171,16 @@ test/                      # Test files (*.test.ts)
 
 ```typescript
 import type { Args } from '@std/cli/parse-args';
+import type { Context } from '../../context.ts';
 import type { CommandResult } from '../../types/global.ts';
 
-export async function newCommand(args: Args): Promise<CommandResult> {
+export async function newCommand(args: Args, ctx: Context): Promise<CommandResult> {
   // Implementation
   return { success: true, exitCode: 0 };
 }
 ```
+
+`src/cli/main.ts` builds the one `Context` (config, paths, logger, clock, seed, input). Code in `src/core/` and `src/utils/` takes the single value it needs, not the `Context`. `test/module-state.test.ts` rejects state at module level, and `test/layering.test.ts` rejects an import of a higher layer.
 
 ### New Problem
 
@@ -215,11 +220,8 @@ Add `src/data/problems/<slug>.json` and run `bun run generate-problems` and `bun
 **Config Usage:**
 
 ```typescript
-import { configManager, initializeConfig } from '../config/manager.ts';
-
-await initializeConfig();
-const config = configManager.getConfig();
-await configManager.updateConfig({ language: 'cpp' });
+const { language } = ctx.config.getConfig();
+await ctx.config.updateConfig({ language: 'cpp' });
 ```
 
 ## Testing Requirements

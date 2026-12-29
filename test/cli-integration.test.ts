@@ -23,7 +23,6 @@ import { progressCommand } from '../src/cli/commands/progress.ts';
 import { ExitCode } from '../src/cli/exit-codes.ts';
 import { ENV_VARS } from '../src/config/env.ts';
 // Import utilities
-import { configManager } from '../src/config/manager.ts';
 import {
   getProblemMetadata,
   getWorkspaceStructure,
@@ -32,6 +31,9 @@ import {
 } from '../src/core/mod.ts';
 import { getSolutionFileName } from '../src/core/workspace/files.ts';
 import type { SupportedLanguage, UserPreferences } from '../src/types/global.ts';
+import { createTestContext } from './helpers/context.ts';
+
+const ctx = createTestContext();
 
 describe('CLI Integration Tests - CLI-051', () => {
   let tempDir: string;
@@ -49,17 +51,17 @@ describe('CLI Integration Tests - CLI-051', () => {
     }
     tempDir = await mkdtemp(join(tmpdir(), 'algo-trainer-'));
     // Save the original settings so we don't permanently mutate user config.
-    const config = await configManager.load();
+    const config = await ctx.config.load();
     originalWorkspace = config.workspace;
     originalLanguage = config.language;
     originalPreferences = config.preferences;
     // Pin workspace + language so tests don't depend on the user's persisted config.
-    await configManager.updateConfig({ workspace: tempDir, language: 'cpp' });
+    await ctx.config.updateConfig({ workspace: tempDir, language: 'cpp' });
   });
 
   afterEach(async () => {
     // Restore original config
-    await configManager.updateConfig({
+    await ctx.config.updateConfig({
       workspace: originalWorkspace,
       language: originalLanguage,
       preferences: originalPreferences,
@@ -78,7 +80,7 @@ describe('CLI Integration Tests - CLI-051', () => {
 
   describe('Workspace Initialization', () => {
     it('should create correct directory structure', async () => {
-      const result = await initCommand({ _: ['init', tempDir] });
+      const result = await initCommand({ _: ['init', tempDir] }, ctx);
 
       deepStrictEqual(result.success, true);
       deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
@@ -102,11 +104,11 @@ describe('CLI Integration Tests - CLI-051', () => {
 
     it('should be idempotent (safe to run multiple times)', async () => {
       // Initialize once
-      const result1 = await initCommand({ _: ['init', tempDir] });
+      const result1 = await initCommand({ _: ['init', tempDir] }, ctx);
       deepStrictEqual(result1.success, true);
 
       // Initialize again
-      const result2 = await initCommand({ _: ['init', tempDir] });
+      const result2 = await initCommand({ _: ['init', tempDir] }, ctx);
       deepStrictEqual(result2.success, true);
 
       // Verify workspace is still properly initialized
@@ -116,10 +118,10 @@ describe('CLI Integration Tests - CLI-051', () => {
 
     it('should reinitialize with --force flag', async () => {
       // Initialize once
-      await initCommand({ _: ['init', tempDir] });
+      await initCommand({ _: ['init', tempDir] }, ctx);
 
       // Reinitialize with force
-      const result = await initCommand({ _: ['init', tempDir], force: true });
+      const result = await initCommand({ _: ['init', tempDir], force: true }, ctx);
       deepStrictEqual(result.success, true);
       deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
     });
@@ -128,19 +130,22 @@ describe('CLI Integration Tests - CLI-051', () => {
   describe('Problem File Generation', () => {
     beforeEach(async () => {
       // Initialize workspace before each test
-      await initCommand({ _: ['init', tempDir] });
+      await initCommand({ _: ['init', tempDir] }, ctx);
     });
 
     it('should generate all required files for a problem', async () => {
-      const result = await challengeCommand({
-        _: ['challenge', 'two-sum'],
-      });
+      const result = await challengeCommand(
+        {
+          _: ['challenge', 'two-sum'],
+        },
+        ctx,
+      );
 
       deepStrictEqual(result.success, true);
       deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
 
       // Verify problem exists
-      const config = configManager.getConfig();
+      const config = ctx.config.getConfig();
       const exists = await problemExists(tempDir, 'two-sum', config.language);
       deepStrictEqual(exists, true);
 
@@ -159,10 +164,13 @@ describe('CLI Integration Tests - CLI-051', () => {
     });
 
     it('should generate files for an explicit language', async () => {
-      const result = await challengeCommand({
-        _: ['challenge', 'two-sum'],
-        language: 'cpp',
-      });
+      const result = await challengeCommand(
+        {
+          _: ['challenge', 'two-sum'],
+          language: 'cpp',
+        },
+        ctx,
+      );
 
       deepStrictEqual(result.success, true);
 
@@ -180,20 +188,20 @@ describe('CLI Integration Tests - CLI-051', () => {
 
     it('should warn about existing files without --force', async () => {
       // Generate files once
-      await challengeCommand({ _: ['challenge', 'two-sum'] });
+      await challengeCommand({ _: ['challenge', 'two-sum'] }, ctx);
 
       // The command will prompt for confirmation when files exist without --force
       // For testing purposes, we just verify the first generation worked
-      const config = configManager.getConfig();
+      const config = ctx.config.getConfig();
       const exists = await problemExists(tempDir, 'two-sum', config.language);
       deepStrictEqual(exists, true);
     });
 
     it('should overwrite files with --force flag', async () => {
       // Generate files once
-      await challengeCommand({ _: ['challenge', 'two-sum'] });
+      await challengeCommand({ _: ['challenge', 'two-sum'] }, ctx);
 
-      const config = configManager.getConfig();
+      const config = ctx.config.getConfig();
       const structure = getWorkspaceStructure(tempDir);
       const problemDir = join(structure.problems, 'two-sum');
 
@@ -205,10 +213,13 @@ describe('CLI Integration Tests - CLI-051', () => {
       deepStrictEqual(modifiedContent, '// Modified content');
 
       // Generate again with force
-      const result = await challengeCommand({
-        _: ['challenge', 'two-sum'],
-        force: true,
-      });
+      const result = await challengeCommand(
+        {
+          _: ['challenge', 'two-sum'],
+          force: true,
+        },
+        ctx,
+      );
 
       deepStrictEqual(result.success, true);
 
@@ -221,14 +232,17 @@ describe('CLI Integration Tests - CLI-051', () => {
   describe('Problem Archiving', () => {
     beforeEach(async () => {
       // Initialize workspace and create a problem
-      await initCommand({ _: ['init', tempDir] });
-      await challengeCommand({ _: ['challenge', 'two-sum'] });
+      await initCommand({ _: ['init', tempDir] }, ctx);
+      await challengeCommand({ _: ['challenge', 'two-sum'] }, ctx);
     });
 
     it('should move problem to completed directory', async () => {
-      const result = await completeCommand({
-        _: ['complete', 'two-sum'],
-      });
+      const result = await completeCommand(
+        {
+          _: ['complete', 'two-sum'],
+        },
+        ctx,
+      );
 
       deepStrictEqual(result.success, true);
       deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
@@ -254,7 +268,7 @@ describe('CLI Integration Tests - CLI-051', () => {
       }
 
       // Archive the problem
-      await completeCommand({ _: ['complete', 'two-sum'] });
+      await completeCommand({ _: ['complete', 'two-sum'] }, ctx);
 
       // Verify all files are in completed directory
       const completedDir = join(structure.completed, 'two-sum');
@@ -270,9 +284,12 @@ describe('CLI Integration Tests - CLI-051', () => {
     });
 
     it('should fail when problem does not exist', async () => {
-      const result = await completeCommand({
-        _: ['complete', 'non-existent-problem'],
-      });
+      const result = await completeCommand(
+        {
+          _: ['complete', 'non-existent-problem'],
+        },
+        ctx,
+      );
 
       deepStrictEqual(result.success, false);
       deepStrictEqual(result.exitCode, ExitCode.PROBLEM_ERROR);
@@ -282,32 +299,41 @@ describe('CLI Integration Tests - CLI-051', () => {
   describe('Configuration Persistence', () => {
     it('should persist config changes to disk', async () => {
       // Update configuration
-      const result = await configCommand({
-        _: ['config', 'set', 'preferences.templateStyle', 'minimal'],
-      });
+      const result = await configCommand(
+        {
+          _: ['config', 'set', 'preferences.templateStyle', 'minimal'],
+        },
+        ctx,
+      );
 
       deepStrictEqual(result.success, true);
 
       // Reload config from disk
-      await configManager.load();
-      const config = configManager.getConfig();
+      await ctx.config.load();
+      const config = ctx.config.getConfig();
 
       deepStrictEqual(config.preferences.templateStyle, 'minimal');
     });
 
     it('should list all configuration values', async () => {
-      const result = await configCommand({
-        _: ['config', 'list'],
-      });
+      const result = await configCommand(
+        {
+          _: ['config', 'list'],
+        },
+        ctx,
+      );
 
       deepStrictEqual(result.success, true);
       deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
     });
 
     it('should get specific configuration value', async () => {
-      const result = await configCommand({
-        _: ['config', 'get', 'language'],
-      });
+      const result = await configCommand(
+        {
+          _: ['config', 'get', 'language'],
+        },
+        ctx,
+      );
 
       deepStrictEqual(result.success, true);
       deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
@@ -315,66 +341,84 @@ describe('CLI Integration Tests - CLI-051', () => {
 
     it('should reset configuration to defaults', async () => {
       // Change a value
-      await configCommand({
-        _: ['config', 'set', 'preferences.templateStyle', 'minimal'],
-      });
+      await configCommand(
+        {
+          _: ['config', 'set', 'preferences.templateStyle', 'minimal'],
+        },
+        ctx,
+      );
 
       // Reset
-      const result = await configCommand({
-        _: ['config', 'reset', 'preferences.templateStyle'],
-      });
+      const result = await configCommand(
+        {
+          _: ['config', 'reset', 'preferences.templateStyle'],
+        },
+        ctx,
+      );
 
       deepStrictEqual(result.success, true);
 
       // Verify it was reset
-      const config = configManager.getConfig();
+      const config = ctx.config.getConfig();
       deepStrictEqual(config.preferences.templateStyle, 'documented'); // Default
     });
   });
 
   describe('Problem Listing and Filtering', () => {
     it('should list all problems', async () => {
-      const result = await listCommand({ _: ['list'] });
+      const result = await listCommand({ _: ['list'] }, ctx);
 
       deepStrictEqual(result.success, true);
       deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
     });
 
     it('should filter by difficulty', async () => {
-      const result = await listCommand({
-        _: ['list'],
-        difficulty: 'easy',
-      });
+      const result = await listCommand(
+        {
+          _: ['list'],
+          difficulty: 'easy',
+        },
+        ctx,
+      );
 
       deepStrictEqual(result.success, true);
       deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
     });
 
     it('should filter by category', async () => {
-      const result = await listCommand({
-        _: ['list'],
-        category: 'array',
-      });
+      const result = await listCommand(
+        {
+          _: ['list'],
+          category: 'array',
+        },
+        ctx,
+      );
 
       deepStrictEqual(result.success, true);
       deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
     });
 
     it('should search problems by text', async () => {
-      const result = await listCommand({
-        _: ['list'],
-        search: 'sum',
-      });
+      const result = await listCommand(
+        {
+          _: ['list'],
+          search: 'sum',
+        },
+        ctx,
+      );
 
       deepStrictEqual(result.success, true);
       deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
     });
 
     it('should limit results', async () => {
-      const result = await listCommand({
-        _: ['list'],
-        limit: 5,
-      });
+      const result = await listCommand(
+        {
+          _: ['list'],
+          limit: 5,
+        },
+        ctx,
+      );
 
       deepStrictEqual(result.success, true);
       deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
@@ -384,33 +428,42 @@ describe('CLI Integration Tests - CLI-051', () => {
   describe('Hint System', () => {
     beforeEach(async () => {
       // Initialize workspace and create a problem
-      await initCommand({ _: ['init', tempDir] });
-      await challengeCommand({ _: ['challenge', 'two-sum'] });
+      await initCommand({ _: ['init', tempDir] }, ctx);
+      await challengeCommand({ _: ['challenge', 'two-sum'] }, ctx);
     });
 
     it('should provide hints for a problem', async () => {
-      const result = await hintCommand({
-        _: ['hint', 'two-sum'],
-      });
+      const result = await hintCommand(
+        {
+          _: ['hint', 'two-sum'],
+        },
+        ctx,
+      );
 
       deepStrictEqual(result.success, true);
       deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
     });
 
     it('should show specific hint level', async () => {
-      const result = await hintCommand({
-        _: ['hint', 'two-sum'],
-        level: 1,
-      });
+      const result = await hintCommand(
+        {
+          _: ['hint', 'two-sum'],
+          level: 1,
+        },
+        ctx,
+      );
 
       deepStrictEqual(result.success, true);
       deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
     });
 
     it('should fail for non-existent problem', async () => {
-      const result = await hintCommand({
-        _: ['hint', 'non-existent-problem'],
-      });
+      const result = await hintCommand(
+        {
+          _: ['hint', 'non-existent-problem'],
+        },
+        ctx,
+      );
 
       deepStrictEqual(result.success, false);
       deepStrictEqual(result.exitCode, ExitCode.PROBLEM_ERROR);
@@ -420,18 +473,18 @@ describe('CLI Integration Tests - CLI-051', () => {
   describe('Progress Tracking', () => {
     beforeEach(async () => {
       // Initialize workspace
-      await initCommand({ _: ['init', tempDir] });
+      await initCommand({ _: ['init', tempDir] }, ctx);
     });
 
     it('should show progress statistics', async () => {
-      const result = await progressCommand({ _: ['progress'] });
+      const result = await progressCommand({ _: ['progress'] }, ctx);
 
       deepStrictEqual(result.success, true);
       deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
     });
 
     it('should handle empty workspace gracefully', async () => {
-      const result = await progressCommand({ _: ['progress'] });
+      const result = await progressCommand({ _: ['progress'] }, ctx);
 
       deepStrictEqual(result.success, true);
       // Should succeed even with no completed problems
@@ -439,10 +492,10 @@ describe('CLI Integration Tests - CLI-051', () => {
 
     it('should track completed problems', async () => {
       // Create and complete a problem
-      await challengeCommand({ _: ['challenge', 'two-sum'] });
-      await completeCommand({ _: ['complete', 'two-sum'] });
+      await challengeCommand({ _: ['challenge', 'two-sum'] }, ctx);
+      await completeCommand({ _: ['complete', 'two-sum'] }, ctx);
 
-      const result = await progressCommand({ _: ['progress'] });
+      const result = await progressCommand({ _: ['progress'] }, ctx);
 
       deepStrictEqual(result.success, true);
       deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
@@ -452,24 +505,30 @@ describe('CLI Integration Tests - CLI-051', () => {
   describe('Complete Workflows', () => {
     it('should support init -> challenge -> complete workflow', async () => {
       // 1. Initialize workspace
-      const initResult = await initCommand({ _: ['init', tempDir] });
+      const initResult = await initCommand({ _: ['init', tempDir] }, ctx);
       deepStrictEqual(initResult.success, true);
 
       // 2. Start a challenge
-      const challengeResult = await challengeCommand({
-        _: ['challenge', 'two-sum'],
-      });
+      const challengeResult = await challengeCommand(
+        {
+          _: ['challenge', 'two-sum'],
+        },
+        ctx,
+      );
       deepStrictEqual(challengeResult.success, true);
 
       // Verify problem exists
-      const config = configManager.getConfig();
+      const config = ctx.config.getConfig();
       const exists = await problemExists(tempDir, 'two-sum', config.language);
       deepStrictEqual(exists, true);
 
       // 3. Complete the challenge
-      const completeResult = await completeCommand({
-        _: ['complete', 'two-sum'],
-      });
+      const completeResult = await completeCommand(
+        {
+          _: ['complete', 'two-sum'],
+        },
+        ctx,
+      );
       deepStrictEqual(completeResult.success, true);
 
       // Verify problem was moved to completed
@@ -481,24 +540,33 @@ describe('CLI Integration Tests - CLI-051', () => {
 
     it('should support configuration workflow', async () => {
       // 0. Initialize workspace
-      await initCommand({ _: ['init', tempDir] });
+      await initCommand({ _: ['init', tempDir] }, ctx);
 
       // 1. Set the template style
-      const setResult = await configCommand({
-        _: ['config', 'set', 'preferences.templateStyle', 'minimal'],
-      });
+      const setResult = await configCommand(
+        {
+          _: ['config', 'set', 'preferences.templateStyle', 'minimal'],
+        },
+        ctx,
+      );
       deepStrictEqual(setResult.success, true);
 
       // 2. Verify the change
-      const getResult = await configCommand({
-        _: ['config', 'get', 'preferences.templateStyle'],
-      });
+      const getResult = await configCommand(
+        {
+          _: ['config', 'get', 'preferences.templateStyle'],
+        },
+        ctx,
+      );
       deepStrictEqual(getResult.success, true);
 
       // 3. Use the template style in a challenge
-      const challengeResult = await challengeCommand({
-        _: ['challenge', 'two-sum'],
-      });
+      const challengeResult = await challengeCommand(
+        {
+          _: ['challenge', 'two-sum'],
+        },
+        ctx,
+      );
       deepStrictEqual(challengeResult.success, true);
 
       // Verify the files were created in that style
@@ -507,21 +575,21 @@ describe('CLI Integration Tests - CLI-051', () => {
     });
 
     it('should support multiple problems workflow', async () => {
-      await initCommand({ _: ['init', tempDir] });
+      await initCommand({ _: ['init', tempDir] }, ctx);
 
       // Start multiple challenges
-      await challengeCommand({ _: ['challenge', 'two-sum'] });
-      await challengeCommand({ _: ['challenge', 'add-two-numbers'], force: true });
+      await challengeCommand({ _: ['challenge', 'two-sum'] }, ctx);
+      await challengeCommand({ _: ['challenge', 'add-two-numbers'], force: true }, ctx);
 
       // Complete one
-      await completeCommand({ _: ['complete', 'two-sum'] });
+      await completeCommand({ _: ['complete', 'two-sum'] }, ctx);
 
       // Check progress
-      const progressResult = await progressCommand({ _: ['progress'] });
+      const progressResult = await progressCommand({ _: ['progress'] }, ctx);
       deepStrictEqual(progressResult.success, true);
 
       // List remaining problems
-      const listResult = await listCommand({ _: ['list'] });
+      const listResult = await listCommand({ _: ['list'] }, ctx);
       deepStrictEqual(listResult.success, true);
     });
   });
@@ -532,66 +600,78 @@ describe('CLI Integration Tests - CLI-051', () => {
       const uninitializedDir = await mkdtemp(join(tmpdir(), 'algo-trainer-'));
 
       try {
-        await configManager.updateConfig({ workspace: uninitializedDir });
+        await ctx.config.updateConfig({ workspace: uninitializedDir });
 
         // Try to complete a problem (should fail or auto-init)
-        const result = await completeCommand({
-          _: ['complete', 'two-sum'],
-        });
+        const result = await completeCommand(
+          {
+            _: ['complete', 'two-sum'],
+          },
+          ctx,
+        );
 
         // Should fail with appropriate error
         deepStrictEqual(result.success, false);
       } finally {
         await rm(uninitializedDir, { recursive: true, force: true });
-        await configManager.updateConfig({ workspace: tempDir });
+        await ctx.config.updateConfig({ workspace: tempDir });
       }
     });
 
     it('should handle missing problem files', async () => {
-      await initCommand({ _: ['init', tempDir] });
+      await initCommand({ _: ['init', tempDir] }, ctx);
 
       // Try to complete a problem that doesn't exist
-      const result = await completeCommand({
-        _: ['complete', 'non-existent-problem'],
-      });
+      const result = await completeCommand(
+        {
+          _: ['complete', 'non-existent-problem'],
+        },
+        ctx,
+      );
 
       deepStrictEqual(result.success, false);
       deepStrictEqual(result.exitCode, ExitCode.PROBLEM_ERROR);
     });
 
     it('should handle invalid difficulty values', async () => {
-      await initCommand({ _: ['init', tempDir] });
+      await initCommand({ _: ['init', tempDir] }, ctx);
 
-      const result = await challengeCommand({
-        _: ['challenge'],
-        difficulty: 'invalid-difficulty',
-      });
+      const result = await challengeCommand(
+        {
+          _: ['challenge'],
+          difficulty: 'invalid-difficulty',
+        },
+        ctx,
+      );
 
       deepStrictEqual(result.success, false);
       deepStrictEqual(result.exitCode, ExitCode.USAGE_ERROR);
     });
 
     it('should handle invalid language values', async () => {
-      await initCommand({ _: ['init', tempDir] });
+      await initCommand({ _: ['init', tempDir] }, ctx);
 
-      const result = await challengeCommand({
-        _: ['challenge', 'two-sum'],
-        language: 'invalid-language',
-      });
+      const result = await challengeCommand(
+        {
+          _: ['challenge', 'two-sum'],
+          language: 'invalid-language',
+        },
+        ctx,
+      );
 
       deepStrictEqual(result.success, false);
       deepStrictEqual(result.exitCode, ExitCode.USAGE_ERROR);
     });
 
     it('should recover from partial workspace deletion', async () => {
-      await initCommand({ _: ['init', tempDir] });
+      await initCommand({ _: ['init', tempDir] }, ctx);
 
       // Delete problems directory
       const structure = getWorkspaceStructure(tempDir);
       await rm(structure.problems, { recursive: true, force: true });
 
       // Reinitialize should recreate missing directories
-      const result = await initCommand({ _: ['init', tempDir], force: true });
+      const result = await initCommand({ _: ['init', tempDir], force: true }, ctx);
       deepStrictEqual(result.success, true);
 
       // Verify problems directory was recreated
@@ -602,15 +682,15 @@ describe('CLI Integration Tests - CLI-051', () => {
 
   describe('Concurrent Operations', () => {
     beforeEach(async () => {
-      await initCommand({ _: ['init', tempDir] });
+      await initCommand({ _: ['init', tempDir] }, ctx);
     });
 
     it('should handle multiple simultaneous problem generations', async () => {
       // Start multiple challenges - use valid slugs
       const results = await Promise.all([
-        challengeCommand({ _: ['challenge', 'two-sum'], language: 'cpp' }),
-        challengeCommand({ _: ['challenge', 'add-two-numbers'], language: 'cpp' }),
-        challengeCommand({ _: ['challenge', 'valid-parentheses'], language: 'cpp' }),
+        challengeCommand({ _: ['challenge', 'two-sum'], language: 'cpp' }, ctx),
+        challengeCommand({ _: ['challenge', 'add-two-numbers'], language: 'cpp' }, ctx),
+        challengeCommand({ _: ['challenge', 'valid-parentheses'], language: 'cpp' }, ctx),
       ]);
 
       // At least the first two should succeed (they are valid problems)
@@ -631,23 +711,29 @@ describe('CLI Integration Tests - CLI-051', () => {
 
   describe('Filesystem Edge Cases', () => {
     beforeEach(async () => {
-      await initCommand({ _: ['init', tempDir] });
+      await initCommand({ _: ['init', tempDir] }, ctx);
     });
 
     it('should handle files with special characters in slugs', async () => {
       // This test verifies proper slug validation
-      const result = await challengeCommand({
-        _: ['challenge', 'two-sum'], // Valid slug
-      });
+      const result = await challengeCommand(
+        {
+          _: ['challenge', 'two-sum'], // Valid slug
+        },
+        ctx,
+      );
 
       deepStrictEqual(result.success, true);
     });
 
     it('should handle long file paths gracefully', async () => {
       // Most systems have path length limits
-      const result = await challengeCommand({
-        _: ['challenge', 'two-sum'],
-      });
+      const result = await challengeCommand(
+        {
+          _: ['challenge', 'two-sum'],
+        },
+        ctx,
+      );
 
       deepStrictEqual(result.success, true);
     });
@@ -658,9 +744,12 @@ describe('CLI Integration Tests - CLI-051', () => {
       await writeFile(join(structure.problems, 'random.txt'), 'test');
 
       // Should still be able to work normally
-      const result = await challengeCommand({
-        _: ['challenge', 'two-sum'],
-      });
+      const result = await challengeCommand(
+        {
+          _: ['challenge', 'two-sum'],
+        },
+        ctx,
+      );
 
       deepStrictEqual(result.success, true);
     });

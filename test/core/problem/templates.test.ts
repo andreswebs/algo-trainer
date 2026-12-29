@@ -25,6 +25,7 @@ import {
   type TemplateKind,
 } from '../../../src/core/problem/templates.ts';
 import type { Problem, SupportedLanguage } from '../../../src/types/global.ts';
+import { now } from '../../../src/utils/clock.ts';
 import { TemplateError } from '../../../src/utils/errors.ts';
 import { assertRejectsWith } from '../../helpers/assert.ts';
 import { TEMPLATES_DIR } from '../../helpers/paths.ts';
@@ -290,6 +291,7 @@ test('renderTemplate - renders template with problem data', async () => {
     problem: mockProblem,
     config: mockTemplateConfig,
     templatesDir: TEMPLATES_DIR,
+    now,
   };
 
   // This will fail if templates don't exist, which is expected in test environment
@@ -307,6 +309,7 @@ test('renderAllTemplates - renders all template types', async () => {
     problem: mockProblem,
     config: mockTemplateConfig,
     templatesDir: TEMPLATES_DIR,
+    now,
   };
 
   // This will fail if templates don't exist, which is expected in test environment
@@ -329,6 +332,7 @@ test('renderTemplate - handles rendering errors gracefully', async () => {
       includeExample: false,
     },
     templatesDir: TEMPLATES_DIR,
+    now,
   };
 
   await rejects(async () => {

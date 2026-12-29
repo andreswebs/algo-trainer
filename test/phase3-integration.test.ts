@@ -36,7 +36,11 @@ import {
   renderTemplate,
   type SupportedLanguage,
 } from '../src/core/mod.ts';
+import { now } from '../src/utils/clock.ts';
+import { createTestContext } from './helpers/context.ts';
 import { TEMPLATES_DIR, WORKSPACE_DATA_DIR } from './helpers/paths.ts';
+
+const ctx = createTestContext();
 
 type _ExportedTypes = [
   _Difficulty,
@@ -70,7 +74,11 @@ test('PMS-020: Core module exports all required APIs', () => {
 });
 
 test('PMS-020: ProblemManager can be initialized and used', async () => {
-  const manager = new ProblemManager();
+  const manager = new ProblemManager({
+    customPath: ctx.paths.customProblemsDir,
+    logger: ctx.logger,
+    now: ctx.now,
+  });
   await manager.init();
 
   // Verify basic operations work
@@ -122,7 +130,11 @@ test('PMS-020: File generation works through single import', async () => {
     await initWorkspace(tempDir, WORKSPACE_DATA_DIR);
 
     // Get a problem
-    const manager = new ProblemManager();
+    const manager = new ProblemManager({
+      customPath: ctx.paths.customProblemsDir,
+      logger: ctx.logger,
+      now: ctx.now,
+    });
     await manager.init();
     const problem = manager.list({ limit: 1 }).problems[0];
     ok(problem != null);
@@ -136,6 +148,7 @@ test('PMS-020: File generation works through single import', async () => {
       language,
       templateStyle: 'documented',
       templatesDir: TEMPLATES_DIR,
+      now,
       overwritePolicy: 'skip',
     });
 
@@ -166,7 +179,11 @@ test('PMS-020: Typical Phase 3 command pattern works', async () => {
     await initWorkspace(tempDir, WORKSPACE_DATA_DIR);
 
     // Step 2: Initialize problem manager
-    const manager = new ProblemManager();
+    const manager = new ProblemManager({
+      customPath: ctx.paths.customProblemsDir,
+      logger: ctx.logger,
+      now: ctx.now,
+    });
     await manager.init();
 
     // Step 3: Get a random problem with filters
@@ -185,6 +202,7 @@ test('PMS-020: Typical Phase 3 command pattern works', async () => {
         language: 'cpp',
         templateStyle: 'minimal',
         templatesDir: TEMPLATES_DIR,
+        now,
         overwritePolicy: 'skip',
       });
 

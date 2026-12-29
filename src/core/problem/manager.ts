@@ -18,22 +18,26 @@ import type {
   ProblemQueryResult,
   ProblemSortConfig,
 } from '../../types/global.ts';
-import { now } from '../../utils/clock.ts';
+import type { Clock } from '../../utils/clock.ts';
 import { createErrorContext, ProblemError } from '../../utils/errors.ts';
 import { pathExists, remove as removeFile, writeTextFile } from '../../utils/fs.ts';
-import { logger } from '../../utils/output.ts';
 import { seededIndex } from '../../utils/seed.ts';
 import { validateProblem } from '../../utils/validation.ts';
 import { ProblemDatabase, type ProblemDatabaseOptions } from './database.ts';
+
+export interface ProblemManagerOptions extends ProblemDatabaseOptions {
+  /** Gives the creation and update times of custom problems */
+  now: Clock;
+}
 
 /**
  * Problem Manager class
  */
 export class ProblemManager {
   private db: ProblemDatabase | null = null;
-  private options: ProblemDatabaseOptions;
+  private options: ProblemManagerOptions;
 
-  constructor(options: ProblemDatabaseOptions = {}) {
+  constructor(options: ProblemManagerOptions) {
     this.options = options;
   }
 
@@ -221,9 +225,9 @@ export class ProblemManager {
     // 3. Prepare data
     const newProblem = { ...problem };
     if (!newProblem.createdAt) {
-      newProblem.createdAt = now();
+      newProblem.createdAt = this.options.now();
     }
-    newProblem.updatedAt = now();
+    newProblem.updatedAt = this.options.now();
 
     // 4. Write to file
     const customPath = this.requireCustomPath();
@@ -316,9 +320,9 @@ export class ProblemManager {
 
       const newProblem = { ...problem };
       if (!newProblem.createdAt) {
-        newProblem.createdAt = now();
+        newProblem.createdAt = this.options.now();
       }
-      newProblem.updatedAt = now();
+      newProblem.updatedAt = this.options.now();
 
       const filePath = join(customPath, `${newProblem.slug}.json`);
 
@@ -374,7 +378,7 @@ export class ProblemManager {
     const updatedProblem = {
       ...existing,
       ...updates,
-      updatedAt: now(),
+      updatedAt: this.options.now(),
     };
 
     // 4. Validate
@@ -481,7 +485,7 @@ export class ProblemManager {
       } catch (cleanupError) {
         // Log cleanup failure for debugging, but do not mask the original error
         try {
-          logger.warn(
+          this.options.logger.warn(
             `Failed to clean up temporary problem file: ${tempPath} - ${String(cleanupError)}`,
           );
         } catch {

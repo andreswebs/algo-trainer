@@ -27,6 +27,9 @@ export function getFixedTime(): Date | undefined {
   return new Date(Number(text) * 1000);
 }
 
+/** Gives the current time */
+export type Clock = () => Date;
+
 /**
  * The current time, or the time that `SOURCE_DATE_EPOCH` fixes
  */

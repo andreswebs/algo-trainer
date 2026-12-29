@@ -24,48 +24,32 @@ export function getDataRoot(): string {
   return Bun.isStandaloneExecutable ? import.meta.dir : joinPath(import.meta.dir, '..', 'data');
 }
 
-/** Get the directory holding the code generation templates */
-export function getTemplatesDir(): string {
-  return joinPath(getDataRoot(), 'templates');
-}
-
-/** Get the directory holding the files that are copied to a new workspace */
-export function getWorkspaceDataDir(): string {
-  return joinPath(getDataRoot(), 'workspace');
-}
-
-/** Get the directory holding the problems that the user added */
-export function getCustomProblemsPath(): string {
-  return joinPath(getConfigPaths().data, 'problems');
+/**
+ * Where the program reads and writes its own files
+ */
+export interface Paths {
+  /** The configuration file */
+  configFile: string;
+  /** Problems that the user added */
+  customProblemsDir: string;
+  /** Code generation templates */
+  templatesDir: string;
+  /** Files that are copied to a new workspace */
+  workspaceDataDir: string;
 }
 
 /**
- * Get all application-specific paths
+ * Resolve the paths of the program's own files
+ *
+ * @param configFile - Configuration file to use instead of the default one
  */
-export function getConfigPaths(): {
-  config: string;
-  data: string;
-  cache: string;
-  state: string;
-} {
-  const paths = getAppPaths(APP_NAME);
+export function resolvePaths(configFile?: string): Paths {
+  const app = getAppPaths(APP_NAME);
+  const dataRoot = getDataRoot();
   return {
-    config: paths.config,
-    data: paths.data,
-    cache: paths.cache,
-    state: paths.state,
-  };
-}
-
-/**
- * Get specific configuration file paths
- */
-export function getConfigFilePaths(): {
-  main: string;
-} {
-  const paths = getConfigPaths();
-
-  return {
-    main: joinPath(paths.config, 'config.json'),
+    configFile: configFile ?? joinPath(app.config, 'config.json'),
+    customProblemsDir: joinPath(app.data, 'problems'),
+    templatesDir: joinPath(dataRoot, 'templates'),
+    workspaceDataDir: joinPath(dataRoot, 'workspace'),
   };
 }

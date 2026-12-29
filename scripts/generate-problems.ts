@@ -13,7 +13,7 @@
 import { spawnSync } from 'node:child_process';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { logger } from '../src/utils/output.ts';
+import { Logger } from '../src/utils/output.ts';
 
 const PROBLEMS_DIR = 'src/data/problems';
 const OUTPUT_FILE = 'src/data/problems.generated.ts';
@@ -22,6 +22,8 @@ interface ProblemFile {
   filename: string;
   content: string;
 }
+
+const logger = new Logger();
 
 async function main(): Promise<void> {
   logger.debug('Scanning for problem files...');

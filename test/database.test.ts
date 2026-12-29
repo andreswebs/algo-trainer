@@ -13,6 +13,9 @@ import { ProblemDatabase } from '../src/core/problem/database.ts';
 import type { RawProblemJson } from '../src/core/problem/types.ts';
 import { ProblemError } from '../src/utils/errors.ts';
 import { assertRejectsWith } from './helpers/assert.ts';
+import { createTestContext } from './helpers/context.ts';
+
+const ctx = createTestContext();
 
 const PROBLEM_1: RawProblemJson = {
   id: '1',
@@ -98,6 +101,7 @@ test('ProblemDatabase.load - loads problems from directory', async () => {
 
   try {
     const db = await ProblemDatabase.load({
+      logger: ctx.logger,
       builtInPath: tempDir,
       loadCustomProblems: false,
     });
@@ -113,6 +117,7 @@ test('ProblemDatabase.load - builds byId index correctly', async () => {
 
   try {
     const db = await ProblemDatabase.load({
+      logger: ctx.logger,
       builtInPath: tempDir,
       loadCustomProblems: false,
     });
@@ -134,6 +139,7 @@ test('ProblemDatabase.load - builds bySlug index correctly', async () => {
 
   try {
     const db = await ProblemDatabase.load({
+      logger: ctx.logger,
       builtInPath: tempDir,
       loadCustomProblems: false,
     });
@@ -155,6 +161,7 @@ test('ProblemDatabase.load - builds byDifficulty index correctly', async () => {
 
   try {
     const db = await ProblemDatabase.load({
+      logger: ctx.logger,
       builtInPath: tempDir,
       loadCustomProblems: false,
     });
@@ -180,6 +187,7 @@ test('ProblemDatabase.load - builds byTag index correctly', async () => {
 
   try {
     const db = await ProblemDatabase.load({
+      logger: ctx.logger,
       builtInPath: tempDir,
       loadCustomProblems: false,
     });
@@ -203,6 +211,7 @@ test('ProblemDatabase.load - builds byCompany index correctly', async () => {
 
   try {
     const db = await ProblemDatabase.load({
+      logger: ctx.logger,
       builtInPath: tempDir,
       loadCustomProblems: false,
     });
@@ -226,6 +235,7 @@ test('ProblemDatabase.load - byTag is case-insensitive', async () => {
 
   try {
     const db = await ProblemDatabase.load({
+      logger: ctx.logger,
       builtInPath: tempDir,
       loadCustomProblems: false,
     });
@@ -247,6 +257,7 @@ test('ProblemDatabase.load - byCompany is case-insensitive', async () => {
 
   try {
     const db = await ProblemDatabase.load({
+      logger: ctx.logger,
       builtInPath: tempDir,
       loadCustomProblems: false,
     });
@@ -271,6 +282,7 @@ test('ProblemDatabase.load - fails on duplicate ID in built-in problems', async 
     await assertRejectsWith(
       async () => {
         await ProblemDatabase.load({
+          logger: ctx.logger,
           builtInPath: tempDir,
           loadCustomProblems: false,
         });
@@ -295,6 +307,7 @@ test('ProblemDatabase.load - fails on duplicate slug across directories', async 
     await assertRejectsWith(
       async () => {
         await ProblemDatabase.load({
+          logger: ctx.logger,
           builtInPath: builtInDir,
           loadCustomProblems: true,
           customPath: customDir,
@@ -315,6 +328,7 @@ test('ProblemDatabase.load - handles empty directory', async () => {
 
   try {
     const db = await ProblemDatabase.load({
+      logger: ctx.logger,
       builtInPath: tempDir,
       loadCustomProblems: false,
     });
@@ -327,6 +341,7 @@ test('ProblemDatabase.load - handles empty directory', async () => {
 
 test('ProblemDatabase.load - handles non-existent directory', async () => {
   const db = await ProblemDatabase.load({
+    logger: ctx.logger,
     builtInPath: '/non/existent/path',
     loadCustomProblems: false,
   });
@@ -339,6 +354,7 @@ test('ProblemDatabase - getAll returns copy of problems array', async () => {
 
   try {
     const db = await ProblemDatabase.load({
+      logger: ctx.logger,
       builtInPath: tempDir,
       loadCustomProblems: false,
     });
@@ -358,6 +374,7 @@ test('ProblemDatabase - getAllTags returns sorted unique tags', async () => {
 
   try {
     const db = await ProblemDatabase.load({
+      logger: ctx.logger,
       builtInPath: tempDir,
       loadCustomProblems: false,
     });
@@ -376,6 +393,7 @@ test('ProblemDatabase - getAllCompanies returns sorted unique companies', async 
 
   try {
     const db = await ProblemDatabase.load({
+      logger: ctx.logger,
       builtInPath: tempDir,
       loadCustomProblems: false,
     });
@@ -394,6 +412,7 @@ test('ProblemDatabase - getDifficultyDistribution returns correct counts', async
 
   try {
     const db = await ProblemDatabase.load({
+      logger: ctx.logger,
       builtInPath: tempDir,
       loadCustomProblems: false,
     });
@@ -413,6 +432,7 @@ test('ProblemDatabase - hasId returns correct values', async () => {
 
   try {
     const db = await ProblemDatabase.load({
+      logger: ctx.logger,
       builtInPath: tempDir,
       loadCustomProblems: false,
     });
@@ -429,6 +449,7 @@ test('ProblemDatabase - hasSlug returns correct values', async () => {
 
   try {
     const db = await ProblemDatabase.load({
+      logger: ctx.logger,
       builtInPath: tempDir,
       loadCustomProblems: false,
     });
@@ -442,6 +463,7 @@ test('ProblemDatabase - hasSlug returns correct values', async () => {
 
 test('ProblemDatabase.load - loads from real src/data/problems', async () => {
   const db = await ProblemDatabase.load({
+    logger: ctx.logger,
     builtInPath: 'src/data/problems',
     loadCustomProblems: false,
   });

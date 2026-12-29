@@ -8,8 +8,7 @@
 
 import { join, resolve } from 'node:path';
 import type { Args } from '@std/cli/parse-args';
-import { configManager } from '../../config/manager.ts';
-import { getWorkspaceDataDir } from '../../config/paths.ts';
+import type { Context } from '../../context.ts';
 import {
   getWorkspaceStructure,
   initWorkspace,
@@ -17,12 +16,12 @@ import {
   WORKSPACE_RULES,
 } from '../../core/mod.ts';
 import type { CommandResult } from '../../types/global.ts';
-import { logger } from '../../utils/output.ts';
+import type { Logger } from '../../utils/output.ts';
 import { ExitCode, getExitCodeForError } from '../exit-codes.ts';
 import { showCommandHelp } from './help.ts';
 
-function showHelp(): void {
-  showCommandHelp({
+function showHelp(logger: Logger): void {
+  showCommandHelp(logger, {
     name: 'init',
     description: 'Initialize a new workspace',
     usage: ['algo-trainer init [path]'],
@@ -60,10 +59,11 @@ export function extractInitOptions(args: Args): InitOptions {
   };
 }
 
-export async function initCommand(args: Args): Promise<CommandResult> {
+export async function initCommand(args: Args, ctx: Context): Promise<CommandResult> {
+  const { logger } = ctx;
   // Handle help flag
   if (args.help || args.h) {
-    showHelp();
+    showHelp(logger);
     return { success: true, exitCode: ExitCode.SUCCESS };
   }
 
@@ -77,7 +77,7 @@ export async function initCommand(args: Args): Promise<CommandResult> {
       workspaceRoot = resolve(options.path);
     } else {
       try {
-        const config = configManager.getConfig();
+        const config = ctx.config.getConfig();
         // Use config workspace if it's not empty, otherwise use current directory
         workspaceRoot =
           config.workspace && config.workspace.trim().length > 0 ? config.workspace : process.cwd();
@@ -105,7 +105,7 @@ export async function initCommand(args: Args): Promise<CommandResult> {
     }
 
     // Initialize workspace
-    await initWorkspace(workspaceRoot, getWorkspaceDataDir());
+    await initWorkspace(workspaceRoot, ctx.paths.workspaceDataDir);
 
     // Get structure for display
     const structure = getWorkspaceStructure(workspaceRoot);
@@ -125,7 +125,7 @@ export async function initCommand(args: Args): Promise<CommandResult> {
     // Update config with new workspace path if it was explicitly provided
     if (options.path) {
       try {
-        await configManager.updateConfig({ workspace: workspaceRoot });
+        await ctx.config.updateConfig({ workspace: workspaceRoot });
         logger.info('Configuration updated with new workspace path');
       } catch (error) {
         // Log but don't fail if config update fails

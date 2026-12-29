@@ -13,6 +13,9 @@ import { extractInitOptions, initCommand } from '../src/cli/commands/init.ts';
 import { ExitCode } from '../src/cli/exit-codes.ts';
 import type { Args } from '../src/cli/types.ts';
 import { isWorkspaceInitialized } from '../src/core/mod.ts';
+import { createTestContext } from './helpers/context.ts';
+
+const ctx = createTestContext();
 
 describe('extractInitOptions', () => {
   it('should extract path from positional args', () => {
@@ -84,7 +87,7 @@ describe('initCommand', () => {
       _: ['init', tempDir],
     };
 
-    const result = await initCommand(args);
+    const result = await initCommand(args, ctx);
 
     deepStrictEqual(result.success, true);
     deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
@@ -100,10 +103,10 @@ describe('initCommand', () => {
     };
 
     // Initialize once
-    await initCommand(args);
+    await initCommand(args, ctx);
 
     // Try to initialize again without force
-    const result = await initCommand(args);
+    const result = await initCommand(args, ctx);
 
     deepStrictEqual(result.success, true);
     deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
@@ -115,14 +118,14 @@ describe('initCommand', () => {
     };
 
     // Initialize once
-    await initCommand(args1);
+    await initCommand(args1, ctx);
 
     // Reinitialize with force
     const args2: Args = {
       _: ['init', tempDir],
       force: true,
     };
-    const result = await initCommand(args2);
+    const result = await initCommand(args2, ctx);
 
     deepStrictEqual(result.success, true);
     deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
@@ -137,7 +140,7 @@ describe('initCommand', () => {
       _: ['init', tempDir],
     };
 
-    await initCommand(args);
+    await initCommand(args, ctx);
 
     // Check that all directories exist
     const problemsDir = await stat(`${tempDir}/problems`);
@@ -163,7 +166,7 @@ describe('initCommand', () => {
         _: ['init', relativePath],
       };
 
-      const result = await initCommand(args);
+      const result = await initCommand(args, ctx);
 
       deepStrictEqual(result.success, true);
       deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
@@ -196,7 +199,7 @@ describe('initCommand', () => {
     await mkdir(`${tempDir}/existing-folder`, { recursive: true });
     await writeFile(`${tempDir}/existing-folder/another-file.js`, 'console.log("existing");');
 
-    const result = await initCommand(args);
+    const result = await initCommand(args, ctx);
 
     deepStrictEqual(result.success, true);
     deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
@@ -235,7 +238,7 @@ describe('initCommand', () => {
       _: ['init', invalidPath],
     };
 
-    const result = await initCommand(args);
+    const result = await initCommand(args, ctx);
 
     // The command should either:
     // 1. Fail with an error (if permissions are denied)

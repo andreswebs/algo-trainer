@@ -16,6 +16,9 @@ import type { Problem } from '../src/types/global.ts';
 import { ProblemError } from '../src/utils/errors.ts';
 import { pathExists } from '../src/utils/fs.ts';
 import { assertRejectsWith, assertThrowsWith } from './helpers/assert.ts';
+import { createTestContext } from './helpers/context.ts';
+
+const ctx = createTestContext();
 
 const PROBLEM_1: RawProblemJson = {
   id: '1',
@@ -84,6 +87,8 @@ test('ProblemManager.init - loads database', async () => {
 
   try {
     const manager = new ProblemManager({
+      logger: ctx.logger,
+      now: ctx.now,
       builtInPath: builtInDir,
       loadCustomProblems: false,
     });
@@ -101,6 +106,8 @@ test('ProblemManager.getById', async () => {
 
   try {
     const manager = new ProblemManager({
+      logger: ctx.logger,
+      now: ctx.now,
       builtInPath: builtInDir,
       loadCustomProblems: false,
     });
@@ -121,6 +128,8 @@ test('ProblemManager.getBySlug', async () => {
 
   try {
     const manager = new ProblemManager({
+      logger: ctx.logger,
+      now: ctx.now,
       builtInPath: builtInDir,
       loadCustomProblems: false,
     });
@@ -141,6 +150,8 @@ test('ProblemManager.list - filters by difficulty', async () => {
 
   try {
     const manager = new ProblemManager({
+      logger: ctx.logger,
+      now: ctx.now,
       builtInPath: builtInDir,
       loadCustomProblems: false,
     });
@@ -162,6 +173,8 @@ test('ProblemManager.list - filters by tags (any)', async () => {
 
   try {
     const manager = new ProblemManager({
+      logger: ctx.logger,
+      now: ctx.now,
       builtInPath: builtInDir,
       loadCustomProblems: false,
     });
@@ -188,6 +201,8 @@ test('ProblemManager.list - filters by companies', async () => {
 
   try {
     const manager = new ProblemManager({
+      logger: ctx.logger,
+      now: ctx.now,
       builtInPath: builtInDir,
       loadCustomProblems: false,
     });
@@ -206,6 +221,8 @@ test('ProblemManager.search - filters by text', async () => {
 
   try {
     const manager = new ProblemManager({
+      logger: ctx.logger,
+      now: ctx.now,
       builtInPath: builtInDir,
       loadCustomProblems: false,
     });
@@ -228,6 +245,8 @@ test('ProblemManager.list - sorting', async () => {
 
   try {
     const manager = new ProblemManager({
+      logger: ctx.logger,
+      now: ctx.now,
       builtInPath: builtInDir,
       loadCustomProblems: false,
     });
@@ -255,6 +274,8 @@ test('ProblemManager.list - pagination', async () => {
 
   try {
     const manager = new ProblemManager({
+      logger: ctx.logger,
+      now: ctx.now,
       builtInPath: builtInDir,
       loadCustomProblems: false,
     });
@@ -277,6 +298,8 @@ test('ProblemManager.getRandom', async () => {
 
   try {
     const manager = new ProblemManager({
+      logger: ctx.logger,
+      now: ctx.now,
       builtInPath: builtInDir,
       loadCustomProblems: false,
     });
@@ -298,6 +321,8 @@ test('ProblemManager.add - adds custom problem', async () => {
 
   try {
     const manager = new ProblemManager({
+      logger: ctx.logger,
+      now: ctx.now,
       builtInPath: builtInDir,
       customPath: customDir,
       loadCustomProblems: true,
@@ -330,6 +355,8 @@ test('ProblemManager.add - prevents duplicates', async () => {
 
   try {
     const manager = new ProblemManager({
+      logger: ctx.logger,
+      now: ctx.now,
       builtInPath: builtInDir,
       customPath: customDir,
       loadCustomProblems: true,
@@ -355,6 +382,8 @@ test('ProblemManager.update - updates custom problem', async () => {
 
   try {
     const manager = new ProblemManager({
+      logger: ctx.logger,
+      now: ctx.now,
       builtInPath: builtInDir,
       customPath: customDir,
       loadCustomProblems: true,
@@ -392,6 +421,8 @@ test('ProblemManager.update - prevents updating built-in problems', async () => 
 
   try {
     const manager = new ProblemManager({
+      logger: ctx.logger,
+      now: ctx.now,
       builtInPath: builtInDir,
       customPath: customDir,
       loadCustomProblems: true,
@@ -417,6 +448,8 @@ test('ProblemManager.update - handles slug change', async () => {
 
   try {
     const manager = new ProblemManager({
+      logger: ctx.logger,
+      now: ctx.now,
       builtInPath: builtInDir,
       customPath: customDir,
       loadCustomProblems: true,
@@ -453,6 +486,8 @@ test('ProblemManager.remove - removes custom problem', async () => {
 
   try {
     const manager = new ProblemManager({
+      logger: ctx.logger,
+      now: ctx.now,
       builtInPath: builtInDir,
       customPath: customDir,
       loadCustomProblems: true,
@@ -480,6 +515,8 @@ test('ProblemManager.remove - prevents removing built-in problems', async () => 
 
   try {
     const manager = new ProblemManager({
+      logger: ctx.logger,
+      now: ctx.now,
       builtInPath: builtInDir,
       customPath: customDir,
       loadCustomProblems: true,
@@ -501,6 +538,8 @@ test('ProblemManager.remove - prevents removing built-in problems', async () => 
 
 test('ProblemManager - throws error when not initialized', () => {
   const manager = new ProblemManager({
+    logger: ctx.logger,
+    now: ctx.now,
     loadCustomProblems: false,
   });
 
@@ -519,6 +558,8 @@ test('ProblemManager.list - company filtering with "all" match mode', async () =
 
   try {
     const manager = new ProblemManager({
+      logger: ctx.logger,
+      now: ctx.now,
       builtInPath: builtInDir,
       loadCustomProblems: false,
     });
@@ -549,6 +590,8 @@ test('ProblemManager.add - prevents duplicate slugs', async () => {
 
   try {
     const manager = new ProblemManager({
+      logger: ctx.logger,
+      now: ctx.now,
       builtInPath: builtInDir,
       customPath: customDir,
       loadCustomProblems: true,
@@ -579,6 +622,8 @@ test('ProblemManager.getRandom - with various filters', async () => {
 
   try {
     const manager = new ProblemManager({
+      logger: ctx.logger,
+      now: ctx.now,
       builtInPath: builtInDir,
       loadCustomProblems: false,
     });
@@ -609,6 +654,8 @@ test('ProblemManager.list - pagination edge cases', async () => {
 
   try {
     const manager = new ProblemManager({
+      logger: ctx.logger,
+      now: ctx.now,
       builtInPath: builtInDir,
       loadCustomProblems: false,
     });
@@ -639,6 +686,8 @@ test('ProblemManager.list - sorting by different fields', async () => {
 
   try {
     const manager = new ProblemManager({
+      logger: ctx.logger,
+      now: ctx.now,
       builtInPath: builtInDir,
       loadCustomProblems: false,
     });
@@ -674,6 +723,8 @@ test('ProblemManager.update - rejects non-existent problem', async () => {
 
   try {
     const manager = new ProblemManager({
+      logger: ctx.logger,
+      now: ctx.now,
       builtInPath: builtInDir,
       customPath: customDir,
       loadCustomProblems: true,
@@ -699,6 +750,8 @@ test('ProblemManager.remove - rejects non-existent problem', async () => {
 
   try {
     const manager = new ProblemManager({
+      logger: ctx.logger,
+      now: ctx.now,
       builtInPath: builtInDir,
       customPath: customDir,
       loadCustomProblems: true,
@@ -724,6 +777,8 @@ test('ProblemManager.add - validates problem data', async () => {
 
   try {
     const manager = new ProblemManager({
+      logger: ctx.logger,
+      now: ctx.now,
       builtInPath: builtInDir,
       customPath: customDir,
       loadCustomProblems: true,
@@ -764,6 +819,8 @@ test('ProblemManager.update - validates problem data', async () => {
 
   try {
     const manager = new ProblemManager({
+      logger: ctx.logger,
+      now: ctx.now,
       builtInPath: builtInDir,
       customPath: customDir,
       loadCustomProblems: true,
@@ -795,6 +852,8 @@ test('ProblemManager.addMany - adds multiple problems efficiently', async () => 
 
   try {
     const manager = new ProblemManager({
+      logger: ctx.logger,
+      now: ctx.now,
       builtInPath: builtInDir,
       customPath: customDir,
       loadCustomProblems: true,
@@ -825,6 +884,8 @@ test('ProblemManager.addMany - detects duplicate IDs in batch', async () => {
 
   try {
     const manager = new ProblemManager({
+      logger: ctx.logger,
+      now: ctx.now,
       builtInPath: builtInDir,
       customPath: customDir,
       loadCustomProblems: true,
@@ -853,6 +914,8 @@ test('ProblemManager.addMany - detects duplicate slugs in batch', async () => {
 
   try {
     const manager = new ProblemManager({
+      logger: ctx.logger,
+      now: ctx.now,
       builtInPath: builtInDir,
       customPath: customDir,
       loadCustomProblems: true,
@@ -881,6 +944,8 @@ test('ProblemManager.addMany - handles empty array', async () => {
 
   try {
     const manager = new ProblemManager({
+      logger: ctx.logger,
+      now: ctx.now,
       builtInPath: builtInDir,
       customPath: customDir,
       loadCustomProblems: true,

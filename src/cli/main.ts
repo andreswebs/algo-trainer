@@ -7,17 +7,20 @@
  */
 
 import { parseArgs } from '@std/cli/parse-args';
-import { getEnvVarDocumentation, validateEnvironmentVariables } from '../config/env.ts';
-import { initializeConfig } from '../config/manager.ts';
-import type { UserPreferences } from '../types/global.ts';
-import { formatError } from '../utils/errors.ts';
 import {
-  exitWithError,
-  getOutputOptions,
-  logger,
-  outputData,
-  setOutputOptions,
-} from '../utils/output.ts';
+  getEnvConfigPath,
+  getEnvSeed,
+  getEnvVarDocumentation,
+  validateEnvironmentVariables,
+} from '../config/env.ts';
+import { ConfigManager } from '../config/manager.ts';
+import { resolvePaths } from '../config/paths.ts';
+import type { Context } from '../context.ts';
+import type { UserPreferences } from '../types/global.ts';
+import { now } from '../utils/clock.ts';
+import { formatError } from '../utils/errors.ts';
+import { LineReader } from '../utils/input.ts';
+import { Logger, outputData } from '../utils/output.ts';
 import { VERSION } from '../version.ts';
 import { dispatch, getAvailableCommands } from './commands/mod.ts';
 import { ExitCode, getExitCodeForError } from './exit-codes.ts';
@@ -49,7 +52,7 @@ function formatCommandList(): string {
     .join('\n');
 }
 
-function showHelp(): void {
+function showHelp(logger: Logger): void {
   const help = `
 Algo Trainer v${VERSION} - Practice algorithmic problem solving
 
@@ -97,9 +100,13 @@ For more information about a specific command, run:
  * Flags win over the preferences, which already include the AT_* variables. Without
  * preferences (before the configuration is loaded), the detected defaults apply.
  */
-function applyOutputOptions(flags: GlobalFlags, preferences?: UserPreferences): void {
-  const { useColors, useEmoji } = getOutputOptions();
-  setOutputOptions({
+function applyOutputOptions(
+  logger: Logger,
+  flags: GlobalFlags,
+  preferences?: UserPreferences,
+): void {
+  const { useColors, useEmoji } = logger.getOptions();
+  logger.setOptions({
     useColors: useColors && flags.color && (preferences?.useColors ?? true),
     useEmoji: flags.emoji && (preferences?.useEmoji ?? useEmoji),
     verbosity: flags.verbose
@@ -111,6 +118,8 @@ function applyOutputOptions(flags: GlobalFlags, preferences?: UserPreferences): 
 }
 
 export async function main(inputArgs: string[] = process.argv.slice(2)): Promise<void> {
+  const logger = new Logger();
+  const input = new LineReader();
   try {
     // Validate environment variables early
     try {
@@ -128,7 +137,7 @@ export async function main(inputArgs: string[] = process.argv.slice(2)): Promise
       return;
     }
 
-    applyOutputOptions(globalFlags);
+    applyOutputOptions(logger, globalFlags);
 
     if (globalFlags.config?.trim() === '') {
       logger.error('--config requires a file path');
@@ -137,29 +146,35 @@ export async function main(inputArgs: string[] = process.argv.slice(2)): Promise
 
     // Show global help only if no command is specified
     if ((globalFlags.help || args._.length === 0) && args._.length === 0) {
-      showHelp();
+      showHelp(logger);
       return;
     }
 
     // If help flag is present but a command is specified, let the command handle it
     if (args._.length === 0) {
-      showHelp();
+      showHelp(logger);
       return;
     }
 
-    const config = await initializeConfig(globalFlags.config);
-    applyOutputOptions(globalFlags, config.preferences);
+    const paths = resolvePaths(globalFlags.config ?? getEnvConfigPath());
+    const config = new ConfigManager(paths.configFile, logger);
+    const { preferences } = await config.load();
+    applyOutputOptions(logger, globalFlags, preferences);
+    const ctx: Context = { config, paths, logger, now, seed: getEnvSeed(), input };
 
     const command = String(args._[0]);
-    const result = await dispatch(command, args);
+    const result = await dispatch(command, args, ctx);
 
     if (!result.success) {
-      exitWithError(result.error ?? 'Command failed', result.exitCode);
+      logger.error(result.error ?? 'Command failed');
+      process.exit(result.exitCode);
     }
   } catch (error) {
     const errorMessage = formatError(error);
     logger.error('Unexpected error occurred', errorMessage);
     const exitCode = getExitCodeForError(error);
     process.exit(exitCode);
+  } finally {
+    input.close();
   }
 }

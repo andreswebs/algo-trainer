@@ -16,12 +16,14 @@ import {
   requireWorkspace,
   resolveProblem,
 } from '../src/cli/commands/shared.ts';
-import { configManager } from '../src/config/manager.ts';
 import { initWorkspace } from '../src/core/mod.ts';
 import type { Problem } from '../src/types/global.ts';
 import { WorkspaceError } from '../src/utils/errors.ts';
 import { assertRejectsWith } from './helpers/assert.ts';
+import { createTestContext } from './helpers/context.ts';
 import { WORKSPACE_DATA_DIR } from './helpers/paths.ts';
+
+const ctx = createTestContext();
 
 describe('requireWorkspace', () => {
   let tempDir: string;
@@ -43,7 +45,7 @@ describe('requireWorkspace', () => {
     await initWorkspace(tempDir, WORKSPACE_DATA_DIR);
 
     // Test requireWorkspace
-    const structure = await requireWorkspace(tempDir);
+    const structure = await requireWorkspace(ctx, tempDir);
 
     deepStrictEqual(structure.root, tempDir);
     deepStrictEqual(structure.problems, join(tempDir, 'problems'));
@@ -57,7 +59,7 @@ describe('requireWorkspace', () => {
 
     await assertRejectsWith(
       async () => {
-        await requireWorkspace(tempDir);
+        await requireWorkspace(ctx, tempDir);
       },
       WorkspaceError,
       'Workspace not initialized',
@@ -68,7 +70,7 @@ describe('requireWorkspace', () => {
     const nonExistentPath = join(tempDir, 'does-not-exist');
 
     await rejects(async () => {
-      await requireWorkspace(nonExistentPath);
+      await requireWorkspace(ctx, nonExistentPath);
     }, WorkspaceError);
   });
 
@@ -77,8 +79,8 @@ describe('requireWorkspace', () => {
 
     beforeEach(async () => {
       originalCwd = process.cwd();
-      await configManager.load();
-      await configManager.updateConfig({ workspace: '' });
+      await ctx.config.load();
+      await ctx.config.updateConfig({ workspace: '' });
       process.chdir(tempDir);
     });
 
@@ -89,7 +91,7 @@ describe('requireWorkspace', () => {
     it('should fall back to an initialized current directory', async () => {
       await initWorkspace(tempDir, WORKSPACE_DATA_DIR);
 
-      const structure = await requireWorkspace();
+      const structure = await requireWorkspace(ctx);
 
       deepStrictEqual(structure.root, await realpath(tempDir));
     });
@@ -97,7 +99,7 @@ describe('requireWorkspace', () => {
     it('should throw WorkspaceError when current directory is not initialized', async () => {
       await assertRejectsWith(
         async () => {
-          await requireWorkspace();
+          await requireWorkspace(ctx);
         },
         WorkspaceError,
         'Workspace not initialized',
@@ -108,7 +110,7 @@ describe('requireWorkspace', () => {
 
 describe('requireProblemManager', () => {
   it('should return initialized ProblemManager instance', async () => {
-    const manager = await requireProblemManager();
+    const manager = await requireProblemManager(ctx);
 
     // Manager should be able to perform operations
     const allProblems = manager.list();
@@ -117,7 +119,7 @@ describe('requireProblemManager', () => {
   });
 
   it('should return a working manager that can find problems', async () => {
-    const manager = await requireProblemManager();
+    const manager = await requireProblemManager(ctx);
 
     // Try to get a problem by ID (assuming built-in problems exist)
     const allProblems = manager.list({ limit: 1 });
@@ -135,7 +137,7 @@ describe('resolveProblem', () => {
   let testProblem: Problem;
 
   beforeEach(async () => {
-    manager = await requireProblemManager();
+    manager = await requireProblemManager(ctx);
 
     // Get a problem from the database to test with
     const result = manager.list({ limit: 1 });

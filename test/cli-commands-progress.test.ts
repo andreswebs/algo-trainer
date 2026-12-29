@@ -24,9 +24,11 @@ import {
 } from '../src/cli/commands/progress.ts';
 import { ExitCode } from '../src/cli/exit-codes.ts';
 import type { Args } from '../src/cli/types.ts';
-import { configManager } from '../src/config/manager.ts';
 import { initWorkspace } from '../src/core/mod.ts';
+import { createTestContext } from './helpers/context.ts';
 import { WORKSPACE_DATA_DIR } from './helpers/paths.ts';
+
+const ctx = createTestContext();
 
 // Helper to capture console output
 class ConsoleCapture {
@@ -119,8 +121,8 @@ describe('progressCommand', () => {
     capture = new ConsoleCapture();
 
     // Load config first, then update workspace
-    await configManager.load();
-    await configManager.updateConfig({ workspace: tempDir });
+    await ctx.config.load();
+    await ctx.config.updateConfig({ workspace: tempDir });
   });
 
   afterEach(async () => {
@@ -137,7 +139,7 @@ describe('progressCommand', () => {
 
   it('should fail when workspace is not initialized', async () => {
     capture.start();
-    const result = await progressCommand({ _: [] });
+    const result = await progressCommand({ _: [] }, ctx);
     capture.stop();
 
     deepStrictEqual(result.success, false);
@@ -150,7 +152,7 @@ describe('progressCommand', () => {
     await initWorkspace(tempDir, WORKSPACE_DATA_DIR);
 
     capture.start();
-    const result = await progressCommand({ _: [] });
+    const result = await progressCommand({ _: [] }, ctx);
     capture.stop();
 
     deepStrictEqual(result.success, true);
@@ -167,7 +169,7 @@ describe('progressCommand', () => {
     await initWorkspace(tempDir, WORKSPACE_DATA_DIR);
 
     capture.start();
-    const result = await progressCommand({ _: [] });
+    const result = await progressCommand({ _: [] }, ctx);
     capture.stop();
 
     deepStrictEqual(result.success, true);
@@ -184,7 +186,7 @@ describe('progressCommand', () => {
     await initWorkspace(tempDir, WORKSPACE_DATA_DIR);
 
     capture.start();
-    const result = await progressCommand({ _: [], category: true });
+    const result = await progressCommand({ _: [], category: true }, ctx);
     capture.stop();
 
     deepStrictEqual(result.success, true);
@@ -198,7 +200,7 @@ describe('progressCommand', () => {
     await initWorkspace(tempDir, WORKSPACE_DATA_DIR);
 
     capture.start();
-    const result = await progressCommand({ _: [], detailed: true });
+    const result = await progressCommand({ _: [], detailed: true }, ctx);
     capture.stop();
 
     deepStrictEqual(result.success, true);
@@ -213,7 +215,7 @@ describe('progressCommand', () => {
     await initWorkspace(tempDir, WORKSPACE_DATA_DIR);
 
     capture.start();
-    const result = await progressCommand({ _: [], json: true });
+    const result = await progressCommand({ _: [], json: true }, ctx);
     capture.stop();
 
     deepStrictEqual(result.success, true);
@@ -246,7 +248,7 @@ describe('progressCommand', () => {
     await writeFile(join(problemDir, '.problem.json'), JSON.stringify(metadata, null, 2));
 
     capture.start();
-    const result = await progressCommand({ _: [] });
+    const result = await progressCommand({ _: [] }, ctx);
     capture.stop();
 
     deepStrictEqual(result.success, true);
@@ -273,7 +275,7 @@ describe('progressCommand', () => {
     await writeFile(join(problemDir, '.problem.json'), JSON.stringify(metadata, null, 2));
 
     capture.start();
-    const result = await progressCommand({ _: [] });
+    const result = await progressCommand({ _: [] }, ctx);
     capture.stop();
 
     deepStrictEqual(result.success, true);
@@ -321,7 +323,7 @@ describe('progressCommand', () => {
     );
 
     capture.start();
-    const result = await progressCommand({ _: [] });
+    const result = await progressCommand({ _: [] }, ctx);
     capture.stop();
 
     deepStrictEqual(result.success, true);
@@ -336,7 +338,7 @@ describe('progressCommand', () => {
     await initWorkspace(tempDir, WORKSPACE_DATA_DIR);
 
     capture.start();
-    const result = await progressCommand({ _: [] });
+    const result = await progressCommand({ _: [] }, ctx);
     capture.stop();
 
     deepStrictEqual(result.success, true);
@@ -348,10 +350,10 @@ describe('progressCommand', () => {
 
   it('should handle errors gracefully', async () => {
     // Set invalid workspace path
-    await configManager.updateConfig({ workspace: '/nonexistent/path' });
+    await ctx.config.updateConfig({ workspace: '/nonexistent/path' });
 
     capture.start();
-    const result = await progressCommand({ _: [] });
+    const result = await progressCommand({ _: [] }, ctx);
     capture.stop();
 
     deepStrictEqual(result.success, false);

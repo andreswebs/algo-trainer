@@ -35,6 +35,7 @@
  *   language: 'cpp',
  *   templateStyle: 'documented',
  *   templatesDir,
+ *   now,
  *   overwritePolicy: 'skip',
  * });
  * ```
@@ -48,7 +49,7 @@ import type {
   TemplateConfig,
   UserPreferences,
 } from '../../types/global.ts';
-import { now } from '../../utils/clock.ts';
+import type { Clock } from '../../utils/clock.ts';
 import { createErrorContext, WorkspaceError } from '../../utils/errors.ts';
 import { createDirectory, pathExists, writeTextFile } from '../../utils/fs.ts';
 import { LANGUAGES } from '../languages/mod.ts';
@@ -86,6 +87,8 @@ export interface GenerateProblemFilesOptions {
   templateStyle: UserPreferences['templateStyle'];
   /** Directory holding the templates of all languages */
   templatesDir: string;
+  /** Gives the time that is written to the files */
+  now: Clock;
   /** Overwrite policy for existing files (default: 'skip') */
   overwritePolicy?: OverwritePolicy;
   /** Whether to include imports in templates (default: true) */
@@ -154,6 +157,7 @@ export interface GenerationResult {
  *   language: 'cpp',
  *   templateStyle: 'documented',
  *   templatesDir,
+ *   now,
  *   overwritePolicy: 'skip',
  * });
  *
@@ -170,6 +174,7 @@ async function buildArtifacts(
     language,
     templateStyle,
     templatesDir,
+    now,
     includeImports = true,
     includeTypes = true,
     includeExample = false,
@@ -182,7 +187,7 @@ async function buildArtifacts(
     includeTypes,
     includeExample,
   };
-  const context: TemplateContext = { problem, config: templateConfig, templatesDir };
+  const context: TemplateContext = { problem, config: templateConfig, templatesDir, now };
   const { solution, readme } = await renderAllTemplates(context);
 
   const artifacts: Artifact[] = [
@@ -383,7 +388,8 @@ export async function getProblemMetadata(
  *   '/workspace',
  *   'two-sum',
  *   'cpp',
- *   { hintsUsed: [0, 1] }
+ *   { hintsUsed: [0, 1] },
+ *   now,
  * );
  * ```
  */
@@ -392,6 +398,7 @@ export async function updateProblemMetadata(
   slug: string,
   language: SupportedLanguage,
   updates: Partial<ProblemWorkspaceMetadata>,
+  now: Clock,
 ): Promise<boolean> {
   try {
     const config: WorkspacePathConfig = {

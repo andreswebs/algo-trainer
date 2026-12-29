@@ -8,7 +8,6 @@
  * @module utils/output
  */
 
-import { writeSync } from 'node:fs';
 import { formatError, isAlgoTrainerError } from './errors.ts';
 
 /**
@@ -49,33 +48,6 @@ function createDefaultOptions(): OutputOptions {
 }
 
 /**
- * Global output options - managed via setter/getter for reset-safe testing
- */
-let options: OutputOptions = createDefaultOptions();
-
-/**
- * Update output options
- */
-export function setOutputOptions(newOptions: Partial<OutputOptions>): void {
-  options = { ...options, ...newOptions };
-}
-
-/**
- * Get current output options
- */
-export function getOutputOptions(): Readonly<OutputOptions> {
-  return options;
-}
-
-/**
- * Reset output options to defaults (re-detects environment capabilities)
- * Useful for testing to prevent state leaks between tests
- */
-export function resetOutputOptions(): void {
-  options = createDefaultOptions();
-}
-
-/**
  * Color codes for terminal output
  */
 const colors = {
@@ -89,24 +61,6 @@ const colors = {
   bold: '\x1b[1m',
   dim: '\x1b[2m',
 };
-
-/**
- * Apply color to text if colors are enabled
- */
-function colorize(text: string, color: keyof typeof colors): string {
-  if (!options.useColors) {
-    return text;
-  }
-  return `${colors[color]}${text}${colors.reset}`;
-}
-
-/**
- * Prefix for a message that starts with an emoji, or nothing when emoji are disabled
- * @example logger.log(`${emoji('📚')}All Available Hints`)
- */
-export function emoji(symbol: string): string {
-  return options.useEmoji ? `${symbol} ` : '';
-}
 
 /**
  * Table configuration for logger.table()
@@ -130,6 +84,31 @@ export interface TableConfig {
 export class Logger {
   private indentLevel = 0;
   private readonly indentSize = 2;
+  private options: OutputOptions;
+
+  /**
+   * @param options - By default, what the environment supports
+   */
+  constructor(options: OutputOptions = createDefaultOptions()) {
+    this.options = options;
+  }
+
+  /** Change some of the output options */
+  setOptions(options: Partial<OutputOptions>): void {
+    this.options = { ...this.options, ...options };
+  }
+
+  getOptions(): Readonly<OutputOptions> {
+    return this.options;
+  }
+
+  /**
+   * Prefix for a message that starts with an emoji, or nothing when emoji are disabled
+   * @example logger.log(`${logger.emoji('📚')}All Available Hints`)
+   */
+  emoji(symbol: string): string {
+    return this.options.useEmoji ? `${symbol} ` : '';
+  }
 
   // ─────────────────────────────────────────────────────────────
   // Core logging methods (replace standalone log*() functions)
@@ -141,8 +120,8 @@ export class Logger {
    * Output: ✅ Configuration saved
    */
   success(message: string): void {
-    const prefix = options.useEmoji ? '✅ ' : 'SUCCESS: ';
-    const formatted = colorize(`${prefix}${message}`, 'green');
+    const prefix = this.options.useEmoji ? '✅ ' : 'SUCCESS: ';
+    const formatted = this.colorize(`${prefix}${message}`, 'green');
     this.writeToStderr(formatted);
   }
 
@@ -153,12 +132,12 @@ export class Logger {
    *            File not found
    */
   error(message: string, details?: string): void {
-    const prefix = options.useEmoji ? '❌ ' : 'ERROR: ';
-    const formatted = colorize(`${prefix}${message}`, 'red');
+    const prefix = this.options.useEmoji ? '❌ ' : 'ERROR: ';
+    const formatted = this.colorize(`${prefix}${message}`, 'red');
     this.writeToStderr(formatted);
 
     if (details) {
-      this.writeToStderr(colorize(`   ${details}`, 'dim'));
+      this.writeToStderr(this.colorize(`   ${details}`, 'dim'));
     }
   }
 
@@ -171,8 +150,8 @@ export class Logger {
     const message = isAlgoTrainerError(error) ? error.getFormattedMessage() : formatError(error);
     this.error(message);
 
-    if (options.verbosity === 'verbose' && error instanceof Error && error.stack) {
-      this.writeToStderr(colorize(error.stack, 'dim'));
+    if (this.options.verbosity === 'verbose' && error instanceof Error && error.stack) {
+      this.writeToStderr(this.colorize(error.stack, 'dim'));
     }
   }
 
@@ -182,8 +161,8 @@ export class Logger {
    * Output: ⚠️  Deprecated option used
    */
   warn(message: string): void {
-    const prefix = options.useEmoji ? '⚠️  ' : 'WARNING: ';
-    const formatted = colorize(`${prefix}${message}`, 'yellow');
+    const prefix = this.options.useEmoji ? '⚠️  ' : 'WARNING: ';
+    const formatted = this.colorize(`${prefix}${message}`, 'yellow');
     this.writeToStderr(formatted);
   }
 
@@ -193,12 +172,12 @@ export class Logger {
    * Output: ℹ️  Loading configuration...
    */
   info(message: string): void {
-    if (options.verbosity === 'quiet') {
+    if (this.options.verbosity === 'quiet') {
       return;
     }
 
-    const prefix = options.useEmoji ? 'ℹ️  ' : 'INFO: ';
-    const formatted = colorize(`${prefix}${message}`, 'cyan');
+    const prefix = this.options.useEmoji ? 'ℹ️  ' : 'INFO: ';
+    const formatted = this.colorize(`${prefix}${message}`, 'cyan');
     this.writeToStderr(formatted);
   }
 
@@ -208,12 +187,12 @@ export class Logger {
    * Output: 🐛 Cache hit for key: abc123
    */
   debug(message: string): void {
-    if (options.verbosity !== 'verbose') {
+    if (this.options.verbosity !== 'verbose') {
       return;
     }
 
-    const prefix = options.useEmoji ? '🐛 ' : 'DEBUG: ';
-    const formatted = colorize(`${prefix}${message}`, 'dim');
+    const prefix = this.options.useEmoji ? '🐛 ' : 'DEBUG: ';
+    const formatted = this.colorize(`${prefix}${message}`, 'dim');
     this.writeToStderr(formatted);
   }
 
@@ -223,12 +202,12 @@ export class Logger {
    * Output: 🔄 Generating templates...
    */
   progress(message: string): void {
-    if (options.verbosity === 'quiet') {
+    if (this.options.verbosity === 'quiet') {
       return;
     }
 
-    const prefix = options.useEmoji ? '🔄 ' : 'PROGRESS: ';
-    const formatted = colorize(`${prefix}${message}`, 'blue');
+    const prefix = this.options.useEmoji ? '🔄 ' : 'PROGRESS: ';
+    const formatted = this.colorize(`${prefix}${message}`, 'blue');
     this.writeToStderr(formatted);
   }
 
@@ -302,7 +281,7 @@ export class Logger {
     const width = Math.min(maxWidth + 4, 80);
 
     this.separator(width, '─');
-    this.log(colorize(title.toUpperCase(), 'bold'));
+    this.log(this.colorize(title.toUpperCase(), 'bold'));
     this.separator(width, '─');
     for (const line of lines) {
       this.log(line);
@@ -389,27 +368,13 @@ export class Logger {
     return spaces + text;
   }
 
+  private colorize(text: string, color: keyof typeof colors): string {
+    return this.options.useColors ? `${colors[color]}${text}${colors.reset}` : text;
+  }
+
   private writeToStderr(text: string): void {
     console.error(text);
   }
-}
-
-/** Global logger instance - the single interface for all human output */
-export const logger = new Logger();
-
-/**
- * @deprecated Use `logger.success()` instead
- */
-export function logSuccess(message: string): void {
-  logger.success(message);
-}
-
-/**
- * Exit with error message
- */
-export function exitWithError(message: string, code = 1): never {
-  logger.error(message);
-  process.exit(code);
 }
 
 /**
@@ -421,58 +386,5 @@ export function outputData(data: string | object): void {
     console.log(data);
   } else {
     console.log(JSON.stringify(data, null, 2));
-  }
-}
-
-/**
- * Create a simple progress indicator
- */
-export class ProgressIndicator {
-  private message: string;
-  private interval: ReturnType<typeof setInterval> | undefined;
-  private frames = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
-  private currentFrame = 0;
-
-  constructor(message: string) {
-    this.message = message;
-  }
-
-  start(): void {
-    if (options.verbosity === 'quiet' || !this.isTerminal()) {
-      return;
-    }
-
-    this.interval = setInterval(() => {
-      const frame = options.useEmoji ? this.frames[this.currentFrame] : '...';
-      const text = `${frame} ${this.message}`;
-      // Use stderr for progress indicators
-      this.writeToStderr(`\r${text}`);
-      this.currentFrame = (this.currentFrame + 1) % this.frames.length;
-    }, 100);
-  }
-
-  stop(finalMessage?: string): void {
-    if (this.interval !== undefined) {
-      clearInterval(this.interval);
-      this.interval = undefined;
-    }
-
-    if (options.verbosity === 'quiet' || !this.isTerminal()) {
-      return;
-    }
-
-    // Clear the line and show final message
-    this.writeToStderr('\r\x1b[K');
-    if (finalMessage) {
-      logSuccess(finalMessage);
-    }
-  }
-
-  private isTerminal(): boolean {
-    return process.stderr.isTTY === true;
-  }
-
-  private writeToStderr(text: string): void {
-    writeSync(2, text);
   }
 }

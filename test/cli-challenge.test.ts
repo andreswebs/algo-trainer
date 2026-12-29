@@ -16,10 +16,12 @@ import {
 } from '../src/cli/commands/challenge.ts';
 import { ExitCode } from '../src/cli/exit-codes.ts';
 import type { Args } from '../src/cli/types.ts';
-import { configManager } from '../src/config/manager.ts';
 import { initWorkspace, ProblemManager } from '../src/core/mod.ts';
 import type { SupportedLanguage } from '../src/types/global.ts';
+import { createTestContext } from './helpers/context.ts';
 import { WORKSPACE_DATA_DIR } from './helpers/paths.ts';
+
+const ctx = createTestContext();
 
 describe('extractChallengeOptions', () => {
   it('should extract slug from first positional arg', () => {
@@ -135,8 +137,8 @@ describe('challengeCommand', () => {
   beforeEach(async () => {
     tempDir = await mkdtemp(join(tmpdir(), 'algo-trainer-'));
     // Initialize config for testing
-    await configManager.load();
-    await configManager.updateConfig({ workspace: tempDir });
+    await ctx.config.load();
+    await ctx.config.updateConfig({ workspace: tempDir });
     // Initialize workspace structure
     await initWorkspace(tempDir, WORKSPACE_DATA_DIR);
   });
@@ -146,102 +148,138 @@ describe('challengeCommand', () => {
   });
 
   it('should start a challenge by slug', async () => {
-    const result = await challengeCommand({
-      _: ['challenge', 'two-sum'],
-    });
+    const result = await challengeCommand(
+      {
+        _: ['challenge', 'two-sum'],
+      },
+      ctx,
+    );
     deepStrictEqual(result.success, true);
     deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
   });
 
   it('should start a random easy challenge', async () => {
-    const result = await challengeCommand({
-      _: ['challenge', 'easy'],
-    });
+    const result = await challengeCommand(
+      {
+        _: ['challenge', 'easy'],
+      },
+      ctx,
+    );
     deepStrictEqual(result.success, true);
     deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
   });
 
   it('should start a random medium challenge', async () => {
-    const result = await challengeCommand({
-      _: ['challenge', 'medium'],
-    });
+    const result = await challengeCommand(
+      {
+        _: ['challenge', 'medium'],
+      },
+      ctx,
+    );
     deepStrictEqual(result.success, true);
     deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
   });
 
   it('should start a random hard challenge', async () => {
-    const result = await challengeCommand({
-      _: ['challenge', 'hard'],
-    });
+    const result = await challengeCommand(
+      {
+        _: ['challenge', 'hard'],
+      },
+      ctx,
+    );
     deepStrictEqual(result.success, true);
     deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
   });
 
   it('should fail with invalid difficulty', async () => {
-    const result = await challengeCommand({
-      _: ['challenge'],
-      difficulty: 'invalid',
-    });
+    const result = await challengeCommand(
+      {
+        _: ['challenge'],
+        difficulty: 'invalid',
+      },
+      ctx,
+    );
     deepStrictEqual(result.success, false);
     deepStrictEqual(result.exitCode, ExitCode.USAGE_ERROR);
   });
 
   it('should fail with non-existent slug', async () => {
-    const result = await challengeCommand({
-      _: ['challenge', 'non-existent-problem'],
-    });
+    const result = await challengeCommand(
+      {
+        _: ['challenge', 'non-existent-problem'],
+      },
+      ctx,
+    );
     deepStrictEqual(result.success, false);
     deepStrictEqual(result.exitCode, ExitCode.PROBLEM_ERROR);
   });
 
   it('should start challenge with difficulty filter', async () => {
-    const result = await challengeCommand({
-      _: ['challenge'],
-      difficulty: 'easy',
-    });
+    const result = await challengeCommand(
+      {
+        _: ['challenge'],
+        difficulty: 'easy',
+      },
+      ctx,
+    );
     deepStrictEqual(result.success, true);
     deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
   });
 
   it('should start challenge with category filter', async () => {
-    const result = await challengeCommand({
-      _: ['challenge'],
-      category: 'array',
-    });
+    const result = await challengeCommand(
+      {
+        _: ['challenge'],
+        category: 'array',
+      },
+      ctx,
+    );
     deepStrictEqual(result.success, true);
     deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
   });
 
   it('should start challenge with custom language', async () => {
-    const result = await challengeCommand({
-      _: ['challenge', 'two-sum'],
-      language: 'cpp',
-    });
+    const result = await challengeCommand(
+      {
+        _: ['challenge', 'two-sum'],
+        language: 'cpp',
+      },
+      ctx,
+    );
     deepStrictEqual(result.success, true);
     deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
   });
 
   it('should fail with invalid language', async () => {
-    const result = await challengeCommand({
-      _: ['challenge', 'two-sum'],
-      language: 'invalid-language',
-    });
+    const result = await challengeCommand(
+      {
+        _: ['challenge', 'two-sum'],
+        language: 'invalid-language',
+      },
+      ctx,
+    );
     deepStrictEqual(result.success, false);
     deepStrictEqual(result.exitCode, ExitCode.USAGE_ERROR);
   });
 
   it('should succeed with force flag on existing problem', async () => {
     // Start challenge once
-    const result1 = await challengeCommand({
-      _: ['challenge', 'two-sum'],
-    });
+    const result1 = await challengeCommand(
+      {
+        _: ['challenge', 'two-sum'],
+      },
+      ctx,
+    );
     deepStrictEqual(result1.success, true);
 
     // Start again with force flag
-    const result2 = await challengeCommand({
-      _: ['challenge', 'two-sum'],
-      force: true,
-    });
+    const result2 = await challengeCommand(
+      {
+        _: ['challenge', 'two-sum'],
+        force: true,
+      },
+      ctx,
+    );
     deepStrictEqual(result2.success, true);
     deepStrictEqual(result2.exitCode, ExitCode.SUCCESS);
   });
@@ -249,11 +287,14 @@ describe('challengeCommand', () => {
   it('should initialize workspace if not initialized', async () => {
     const newTempDir = await mkdtemp(join(tmpdir(), 'algo-trainer-'));
     try {
-      await configManager.updateConfig({ workspace: newTempDir });
+      await ctx.config.updateConfig({ workspace: newTempDir });
 
-      const result = await challengeCommand({
-        _: ['challenge', 'two-sum'],
-      });
+      const result = await challengeCommand(
+        {
+          _: ['challenge', 'two-sum'],
+        },
+        ctx,
+      );
       deepStrictEqual(result.success, true);
       deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
 
@@ -267,11 +308,14 @@ describe('challengeCommand', () => {
   });
 
   it('should handle combination of filters', async () => {
-    const result = await challengeCommand({
-      _: ['challenge'],
-      difficulty: 'easy',
-      category: 'array',
-    });
+    const result = await challengeCommand(
+      {
+        _: ['challenge'],
+        difficulty: 'easy',
+        category: 'array',
+      },
+      ctx,
+    );
     // May or may not find a problem depending on database
     deepStrictEqual(typeof result.success, 'boolean');
   });
@@ -281,7 +325,11 @@ describe('resolveProblemSelection', () => {
   let manager: ProblemManager;
 
   beforeEach(async () => {
-    manager = new ProblemManager();
+    manager = new ProblemManager({
+      customPath: ctx.paths.customProblemsDir,
+      logger: ctx.logger,
+      now: ctx.now,
+    });
     await manager.init();
   });
 
@@ -293,34 +341,35 @@ describe('resolveProblemSelection', () => {
     language: undefined,
     force: false,
     random: true,
+    seed: undefined,
   };
 
   it('should return problem for valid slug', async () => {
     const options = { ...baseOptions, slug: 'two-sum', random: false };
-    const problem = await resolveProblemSelection(options, manager);
+    const problem = await resolveProblemSelection(ctx, options, manager);
     deepStrictEqual(problem?.slug, 'two-sum');
   });
 
   it('should return null for non-existent slug', async () => {
     const options = { ...baseOptions, slug: 'does-not-exist', random: false };
-    const problem = await resolveProblemSelection(options, manager);
+    const problem = await resolveProblemSelection(ctx, options, manager);
     deepStrictEqual(problem, null);
   });
 
   it('should return a problem for random selection', async () => {
-    const problem = await resolveProblemSelection(baseOptions, manager);
+    const problem = await resolveProblemSelection(ctx, baseOptions, manager);
     notDeepStrictEqual(problem, null);
   });
 
   it('should return a problem matching difficulty filter', async () => {
     const options = { ...baseOptions, difficulty: 'easy' };
-    const problem = await resolveProblemSelection(options, manager);
+    const problem = await resolveProblemSelection(ctx, options, manager);
     deepStrictEqual(problem?.difficulty, 'easy');
   });
 
   it('should return null when no problems match filters', async () => {
     const options = { ...baseOptions, difficulty: 'easy', category: 'nonexistent-category-xyz' };
-    const problem = await resolveProblemSelection(options, manager);
+    const problem = await resolveProblemSelection(ctx, options, manager);
     deepStrictEqual(problem, null);
   });
 });
@@ -334,22 +383,23 @@ describe('resolveChallengeLanguage', () => {
     language: undefined,
     force: false,
     random: false,
+    seed: undefined,
   };
 
   it('should return language specified in options', () => {
     const options = { ...baseOptions, language: 'cpp' };
-    const lang = resolveChallengeLanguage(options, 'cobol' as SupportedLanguage);
+    const lang = resolveChallengeLanguage(ctx.logger, options, 'cobol' as SupportedLanguage);
     deepStrictEqual(lang, 'cpp');
   });
 
   it('should return config language when no option is given', () => {
-    const lang = resolveChallengeLanguage(baseOptions, 'cpp');
+    const lang = resolveChallengeLanguage(ctx.logger, baseOptions, 'cpp');
     deepStrictEqual(lang, 'cpp');
   });
 
   it('should return null for invalid language in options', () => {
     const options = { ...baseOptions, language: 'cobol' };
-    const lang = resolveChallengeLanguage(options, 'cpp');
+    const lang = resolveChallengeLanguage(ctx.logger, options, 'cpp');
     deepStrictEqual(lang, null);
   });
 });

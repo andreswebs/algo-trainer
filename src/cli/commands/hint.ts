@@ -7,20 +7,20 @@
  */
 
 import type { Args } from '@std/cli/parse-args';
-import { configManager } from '../../config/manager.ts';
+import type { Context } from '../../context.ts';
 import {
   getProblemMetadata,
   problemExists,
   updateProblemMetadata,
 } from '../../core/workspace/generation.ts';
 import type { CommandResult, SupportedLanguage } from '../../types/global.ts';
-import { emoji, logger } from '../../utils/output.ts';
+import type { Logger } from '../../utils/output.ts';
 import { ExitCode, getExitCodeForError } from '../exit-codes.ts';
 import { showCommandHelp } from './help.ts';
 import { requireProblemManager, requireWorkspace, resolveProblem } from './shared.ts';
 
-function showHelp(): void {
-  showCommandHelp({
+function showHelp(logger: Logger): void {
+  showCommandHelp(logger, {
     name: 'hint',
     description: 'Get progressive hints for a problem',
     usage: ['algo-trainer hint <slug>', 'algo-trainer hint <id>'],
@@ -68,7 +68,7 @@ export function extractHintOptions(args: Args): HintOptions {
 /**
  * Format and display a single hint
  */
-function displayHint(level: number, hint: string, isUsed: boolean): void {
+function displayHint(logger: Logger, level: number, hint: string, isUsed: boolean): void {
   const levelLabel = ['General Approach', 'Algorithm/Data Structure', 'Solution Strategy'][level];
   const usedIndicator = isUsed ? '✓' : '•';
 
@@ -82,6 +82,7 @@ function displayHint(level: number, hint: string, isUsed: boolean): void {
  * Display hints based on the requested level or all hints
  */
 function displayHints(
+  logger: Logger,
   hints: string[],
   hintsUsed: number[],
   requestedLevel?: number,
@@ -97,10 +98,10 @@ function displayHints(
   if (showAll) {
     // Show all hints
     logger.newline();
-    logger.log(`${emoji('📚')}All Available Hints:`);
+    logger.log(`${logger.emoji('📚')}All Available Hints:`);
     logger.newline();
     hints.forEach((hint, index) => {
-      displayHint(index, hint, hintsUsed.includes(index));
+      displayHint(logger, index, hint, hintsUsed.includes(index));
       if (!hintsUsed.includes(index)) {
         newHintsUsed.push(index);
       }
@@ -117,9 +118,9 @@ function displayHints(
     }
 
     logger.newline();
-    logger.log(`${emoji('💡')}Hint Level ${requestedLevel}:`);
+    logger.log(`${logger.emoji('💡')}Hint Level ${requestedLevel}:`);
     logger.newline();
-    displayHint(index, hints[index], hintsUsed.includes(index));
+    displayHint(logger, index, hints[index], hintsUsed.includes(index));
     if (!hintsUsed.includes(index)) {
       newHintsUsed.push(index);
     }
@@ -132,19 +133,19 @@ function displayHints(
   if (nextHintIndex === -1) {
     // All hints have been used, show summary
     logger.newline();
-    logger.log(`${emoji('✨')}All hints have been viewed!`);
+    logger.log(`${logger.emoji('✨')}All hints have been viewed!`);
     logger.newline();
     hints.forEach((hint, index) => {
-      displayHint(index, hint, true);
+      displayHint(logger, index, hint, true);
     });
     return hintsUsed;
   }
 
   // Show the next hint
   logger.newline();
-  logger.log(`${emoji('💡')}Next Hint (Level ${nextHintIndex + 1} of ${hints.length}):`);
+  logger.log(`${logger.emoji('💡')}Next Hint (Level ${nextHintIndex + 1} of ${hints.length}):`);
   logger.newline();
-  displayHint(nextHintIndex, hints[nextHintIndex], false);
+  displayHint(logger, nextHintIndex, hints[nextHintIndex], false);
   newHintsUsed.push(nextHintIndex);
 
   // Show progress
@@ -155,7 +156,7 @@ function displayHints(
   if (newHintsUsed.length < hints.length) {
     logger.newline();
     logger.log(
-      `${emoji('💬')}Use 'algo-trainer hint --level ${nextHintIndex + 2}' for the next hint`,
+      `${logger.emoji('💬')}Use 'algo-trainer hint --level ${nextHintIndex + 2}' for the next hint`,
     );
   }
 
@@ -197,6 +198,7 @@ export function validateHintLevel(level: number | undefined, hints: string[]): s
  * No-op when problem doesn't exist in workspace or no new hints were viewed.
  */
 export async function updateHintTracking(
+  ctx: Pick<Context, 'logger' | 'now'>,
   workspaceRoot: string,
   slug: string,
   language: SupportedLanguage,
@@ -207,26 +209,31 @@ export async function updateHintTracking(
   if (!exists || updatedHintsUsed.length <= originalHintsUsed.length) {
     return;
   }
-  const updated = await updateProblemMetadata(workspaceRoot, slug, language, {
-    hintsUsed: updatedHintsUsed,
-  });
+  const updated = await updateProblemMetadata(
+    workspaceRoot,
+    slug,
+    language,
+    { hintsUsed: updatedHintsUsed },
+    ctx.now,
+  );
   if (!updated) {
-    logger.warn('Could not update hint tracking metadata.');
+    ctx.logger.warn('Could not update hint tracking metadata.');
   }
 }
 
-export async function hintCommand(args: Args): Promise<CommandResult> {
+export async function hintCommand(args: Args, ctx: Context): Promise<CommandResult> {
+  const { logger } = ctx;
   if (args.help || args.h) {
-    showHelp();
+    showHelp(logger);
     return { success: true, exitCode: ExitCode.SUCCESS };
   }
 
   try {
     const options = extractHintOptions(args);
-    const config = configManager.getConfig();
+    const config = ctx.config.getConfig();
 
-    const workspaceRoot = (await requireWorkspace()).root;
-    const manager = await requireProblemManager();
+    const workspaceRoot = (await requireWorkspace(ctx)).root;
+    const manager = await requireProblemManager(ctx);
 
     if (!options.problemSlug) {
       // FUTURE ENHANCEMENT(CLI-021): Auto-detect current problem from workspace
@@ -261,10 +268,17 @@ export async function hintCommand(args: Args): Promise<CommandResult> {
     );
 
     logger.newline();
-    logger.log(`${emoji('📝')}${problem.title} [${problem.difficulty.toUpperCase()}]`);
+    logger.log(`${logger.emoji('📝')}${problem.title} [${problem.difficulty.toUpperCase()}]`);
 
-    const updatedHintsUsed = displayHints(problem.hints, hintsUsed, options.level, options.all);
+    const updatedHintsUsed = displayHints(
+      logger,
+      problem.hints,
+      hintsUsed,
+      options.level,
+      options.all,
+    );
     await updateHintTracking(
+      ctx,
       workspaceRoot,
       problem.slug,
       config.language,

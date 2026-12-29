@@ -15,7 +15,7 @@ import type {
   TemplateConfig,
   UserPreferences,
 } from '../../types/global.ts';
-import { now } from '../../utils/clock.ts';
+import type { Clock } from '../../utils/clock.ts';
 import { createErrorContext, TemplateError } from '../../utils/errors.ts';
 import { pathExists } from '../../utils/fs.ts';
 import { LANGUAGES } from '../languages/mod.ts';
@@ -33,6 +33,8 @@ export interface TemplateContext {
   config: TemplateConfig;
   /** Directory holding the templates of all languages */
   templatesDir: string;
+  /** Gives the date for the DATE placeholder */
+  now: Clock;
   /** Additional custom placeholders (optional) */
   customPlaceholders?: Record<string, string>;
 }
@@ -394,7 +396,7 @@ function buildPlaceholderValues(
     LANGUAGE: config.language,
     TEMPLATE_STYLE: config.style,
     LEETCODE_URL: problem.leetcodeUrl || 'N/A',
-    DATE: now().toISOString().split('T')[0], // YYYY-MM-DD format
+    DATE: context.now().toISOString().split('T')[0], // YYYY-MM-DD format
     ...LANGUAGES[config.language].solutionPlaceholders(signature, problem.harness),
   };
 }
@@ -489,6 +491,7 @@ export function replacePlaceholders(
  *     includeExample: false,
  *   },
  *   templatesDir,
+ *   now,
  * };
  *
  * const solutionCode = await renderTemplate(context, 'solution');

@@ -7,6 +7,7 @@
  */
 
 import type { Args } from '@std/cli/parse-args';
+import type { Context } from '../../context.ts';
 import type { CommandResult } from '../../types/global.ts';
 import { ExitCode } from '../exit-codes.ts';
 import type { CommandHandler } from '../types.ts';
@@ -42,7 +43,7 @@ export function getAvailableCommands(): Array<{ name: string; description: strin
   }));
 }
 
-export async function dispatch(command: string, args: Args): Promise<CommandResult> {
+export async function dispatch(command: string, args: Args, ctx: Context): Promise<CommandResult> {
   const entry = commands[command];
   if (!entry) {
     const availableNames = getAvailableCommands()
@@ -54,5 +55,5 @@ export async function dispatch(command: string, args: Args): Promise<CommandResu
       exitCode: ExitCode.USAGE_ERROR,
     };
   }
-  return await entry.handler(args);
+  return await entry.handler(args, ctx);
 }

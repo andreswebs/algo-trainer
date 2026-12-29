@@ -19,8 +19,10 @@ import {
 import { ExitCode } from '../src/cli/exit-codes.ts';
 import type { Args } from '../src/cli/types.ts';
 import { ENV_VARS } from '../src/config/env.ts';
-import { configManager } from '../src/config/manager.ts';
 import { getSolutionFileName } from '../src/core/workspace/files.ts';
+import { createTestContext } from './helpers/context.ts';
+
+const ctx = createTestContext();
 
 describe('extractHintOptions', () => {
   it('should extract problem slug from positional arguments', () => {
@@ -100,17 +102,17 @@ describe('hintCommand', () => {
     }
 
     // Load config first
-    await configManager.load();
+    await ctx.config.load();
 
     // Create a temporary workspace
     tempDir = await mkdtemp(join(tmpdir(), 'algo-trainer-hint-test-'));
 
     // Save original config
-    const config = configManager.getConfig();
+    const config = ctx.config.getConfig();
     originalWorkspace = config.workspace;
 
     // Update config to use temp workspace
-    await configManager.updateConfig({
+    await ctx.config.updateConfig({
       workspace: tempDir,
     });
 
@@ -123,7 +125,7 @@ describe('hintCommand', () => {
 
   afterEach(async () => {
     // Restore original config
-    await configManager.updateConfig({
+    await ctx.config.updateConfig({
       workspace: originalWorkspace,
     });
 
@@ -144,7 +146,7 @@ describe('hintCommand', () => {
       _: ['hint'],
     };
 
-    const result = await hintCommand(args);
+    const result = await hintCommand(args, ctx);
 
     deepStrictEqual(result.success, false);
     deepStrictEqual(result.exitCode, ExitCode.USAGE_ERROR);
@@ -156,7 +158,7 @@ describe('hintCommand', () => {
       _: ['hint', 'non-existent-problem'],
     };
 
-    const result = await hintCommand(args);
+    const result = await hintCommand(args, ctx);
 
     deepStrictEqual(result.success, false);
     deepStrictEqual(result.exitCode, ExitCode.PROBLEM_ERROR);
@@ -167,7 +169,7 @@ describe('hintCommand', () => {
       _: ['hint', 'two-sum'],
     };
 
-    const result = await hintCommand(args);
+    const result = await hintCommand(args, ctx);
 
     deepStrictEqual(result.success, true);
     deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
@@ -179,7 +181,7 @@ describe('hintCommand', () => {
       level: 1,
     };
 
-    const result = await hintCommand(args);
+    const result = await hintCommand(args, ctx);
 
     deepStrictEqual(result.success, true);
     deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
@@ -191,7 +193,7 @@ describe('hintCommand', () => {
       all: true,
     };
 
-    const result = await hintCommand(args);
+    const result = await hintCommand(args, ctx);
 
     deepStrictEqual(result.success, true);
     deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
@@ -202,7 +204,7 @@ describe('hintCommand', () => {
       _: ['hint', '1'],
     };
 
-    const result = await hintCommand(args);
+    const result = await hintCommand(args, ctx);
 
     deepStrictEqual(result.success, true);
     deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
@@ -222,17 +224,17 @@ describe('hintCommand with workspace tracking', () => {
     }
 
     // Load config first
-    await configManager.load();
+    await ctx.config.load();
 
     // Create a temporary workspace
     tempDir = await mkdtemp(join(tmpdir(), 'algo-trainer-hint-workspace-test-'));
 
     // Save original config
-    const config = configManager.getConfig();
+    const config = ctx.config.getConfig();
     originalWorkspace = config.workspace;
 
     // Update config to use temp workspace
-    await configManager.updateConfig({
+    await ctx.config.updateConfig({
       workspace: tempDir,
     });
 
@@ -245,7 +247,7 @@ describe('hintCommand with workspace tracking', () => {
 
   afterEach(async () => {
     // Restore original config
-    await configManager.updateConfig({
+    await ctx.config.updateConfig({
       workspace: originalWorkspace,
     });
 
@@ -262,7 +264,7 @@ describe('hintCommand with workspace tracking', () => {
   });
 
   it('should track hint usage in metadata when problem exists', async () => {
-    const config = configManager.getConfig();
+    const config = ctx.config.getConfig();
     const problemSlug = 'two-sum';
 
     // Create problem directory and metadata file
@@ -290,7 +292,7 @@ describe('hintCommand with workspace tracking', () => {
       _: ['hint', problemSlug],
     };
 
-    const result = await hintCommand(args);
+    const result = await hintCommand(args, ctx);
 
     deepStrictEqual(result.success, true);
     deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
@@ -307,14 +309,14 @@ describe('hintCommand with workspace tracking', () => {
       _: ['hint', 'two-sum'],
     };
 
-    const result = await hintCommand(args);
+    const result = await hintCommand(args, ctx);
 
     deepStrictEqual(result.success, true);
     deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
   });
 
   it('should handle progressive hint display', async () => {
-    const config = configManager.getConfig();
+    const config = ctx.config.getConfig();
     const problemSlug = 'two-sum';
 
     // Create problem directory and metadata file with some hints already used
@@ -342,7 +344,7 @@ describe('hintCommand with workspace tracking', () => {
       _: ['hint', problemSlug],
     };
 
-    const result = await hintCommand(args);
+    const result = await hintCommand(args, ctx);
 
     deepStrictEqual(result.success, true);
     deepStrictEqual(result.exitCode, ExitCode.SUCCESS);
@@ -453,7 +455,7 @@ describe('updateHintTracking', () => {
 
   it('does nothing when problem does not exist in workspace', async () => {
     // Should not throw even if problem doesn't exist
-    await updateHintTracking(tempDir, 'two-sum', 'cpp', false, [0], []);
+    await updateHintTracking(ctx, tempDir, 'two-sum', 'cpp', false, [0], []);
   });
 
   it('does nothing when no new hints were added', async () => {
@@ -473,7 +475,7 @@ describe('updateHintTracking', () => {
       }),
     );
 
-    await updateHintTracking(tempDir, 'two-sum', 'cpp', true, [0], [0]);
+    await updateHintTracking(ctx, tempDir, 'two-sum', 'cpp', true, [0], [0]);
 
     // Metadata should be unchanged (no new hints)
     const meta = JSON.parse(await readFile(metadataPath, 'utf8'));
@@ -497,7 +499,7 @@ describe('updateHintTracking', () => {
       }),
     );
 
-    await updateHintTracking(tempDir, 'two-sum', 'cpp', true, [0], []);
+    await updateHintTracking(ctx, tempDir, 'two-sum', 'cpp', true, [0], []);
 
     const meta = JSON.parse(await readFile(metadataPath, 'utf8'));
     deepStrictEqual(meta.hintsUsed, [0]);

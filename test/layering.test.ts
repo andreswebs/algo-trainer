@@ -9,11 +9,12 @@ import { join } from 'node:path';
 import { readImports } from './helpers/imports.ts';
 
 const ALLOWED: Record<string, readonly string[]> = {
-  cli: ['config', 'core', 'types', 'utils'],
+  cli: ['context.ts', 'config', 'core', 'types', 'utils'],
   config: ['types', 'utils'],
   core: ['types', 'utils', 'data/problems.generated.ts'],
   utils: ['types'],
   types: [],
+  'context.ts': ['config', 'types', 'utils'],
   'main.ts': ['cli', 'config', 'core', 'types', 'utils'],
 };
 

@@ -8,9 +8,7 @@
 
 import { join } from 'node:path';
 import type { Args } from '@std/cli/parse-args';
-import { getEnvSeed } from '../../config/env.ts';
-import { configManager } from '../../config/manager.ts';
-import { getTemplatesDir, getWorkspaceDataDir } from '../../config/paths.ts';
+import type { Context } from '../../context.ts';
 import {
   generateProblemFiles,
   getWorkspaceStructure,
@@ -21,6 +19,7 @@ import {
 } from '../../core/mod.ts';
 import {
   type CommandResult,
+  type Config,
   type Difficulty,
   isSupportedLanguage,
   type Problem,
@@ -29,7 +28,7 @@ import {
   type SupportedLanguage,
 } from '../../types/global.ts';
 import { ProblemError, WorkspaceError } from '../../utils/errors.ts';
-import { logger } from '../../utils/output.ts';
+import type { Logger } from '../../utils/output.ts';
 import { parseSeed, SEED_FORMAT } from '../../utils/seed.ts';
 import { ExitCode } from '../exit-codes.ts';
 import { promptDifficulty } from '../prompts.ts';
@@ -41,8 +40,8 @@ import {
   requireWorkspace,
 } from './shared.ts';
 
-function showHelp(): void {
-  showCommandHelp({
+function showHelp(logger: Logger): void {
+  showCommandHelp(logger, {
     name: 'challenge',
     description: 'Start a new coding challenge',
     usage: [
@@ -105,7 +104,7 @@ export interface ChallengeOptions {
   language: string | undefined;
   force: boolean;
   random: boolean;
-  seed?: string;
+  seed: string | undefined;
 }
 
 export function extractChallengeOptions(args: Args): ChallengeOptions {
@@ -124,11 +123,12 @@ export function extractChallengeOptions(args: Args): ChallengeOptions {
     language: (args.language || args.l) as string | undefined,
     force: Boolean(args.force || args.f),
     random: Boolean(args.random),
-    seed: args.seed ?? getEnvSeed(),
+    seed: args.seed,
   };
 }
 
 export async function resolveProblemSelection(
+  ctx: Pick<Context, 'logger' | 'input'>,
   options: ChallengeOptions,
   manager: {
     getBySlug: (slug: string) => Problem | null;
@@ -136,6 +136,7 @@ export async function resolveProblemSelection(
   },
   seed?: bigint,
 ): Promise<Problem | null> {
+  const { logger, input } = ctx;
   if (options.slug) {
     const problem = manager.getBySlug(options.slug);
     if (!problem) {
@@ -151,7 +152,7 @@ export async function resolveProblemSelection(
 
   let difficulty = options.difficulty;
   if (!difficulty && !options.random) {
-    const prompted = await promptDifficulty();
+    const prompted = await promptDifficulty(input);
     if (prompted) {
       difficulty = prompted;
       logger.info(`Selected difficulty: ${difficulty}`);
@@ -183,6 +184,7 @@ export async function resolveProblemSelection(
 }
 
 export function resolveChallengeLanguage(
+  logger: Logger,
   options: ChallengeOptions,
   configLanguage: SupportedLanguage,
 ): SupportedLanguage | null {
@@ -197,11 +199,12 @@ export function resolveChallengeLanguage(
   return language;
 }
 
-async function ensureWorkspaceInitialized(workspaceRoot: string): Promise<void> {
+async function ensureWorkspaceInitialized(ctx: Context, workspaceRoot: string): Promise<void> {
+  const { logger } = ctx;
   const initialized = await isWorkspaceInitialized(workspaceRoot);
   if (!initialized) {
     logger.info('Workspace not initialized. Initializing now...');
-    await initWorkspace(workspaceRoot, getWorkspaceDataDir());
+    await initWorkspace(workspaceRoot, ctx.paths.workspaceDataDir);
     logger.info(`Workspace initialized at: ${workspaceRoot}`);
   }
 }
@@ -212,12 +215,14 @@ type PrepareOutcome =
   | { status: 'error' };
 
 async function prepareWorkspaceForChallenge(
+  ctx: Context,
   problem: Problem,
   workspaceRoot: string,
   language: SupportedLanguage,
-  config: ReturnType<typeof configManager.getConfig>,
+  config: Config,
   force: boolean,
 ): Promise<PrepareOutcome> {
+  const { logger } = ctx;
   const problemDir = join(getWorkspaceStructure(workspaceRoot).problems, problem.slug);
   const folder = await readFolderLanguage(problemDir);
   const exists =
@@ -229,7 +234,11 @@ async function prepareWorkspaceForChallenge(
     }
     logger.info('Use --force to overwrite existing files');
 
-    const confirmed = await confirmAction('Do you want to overwrite existing files?', false);
+    const confirmed = await confirmAction(
+      ctx.input,
+      'Do you want to overwrite existing files?',
+      false,
+    );
     if (!confirmed) {
       logger.info('Operation cancelled');
       return { status: 'cancelled' };
@@ -242,7 +251,8 @@ async function prepareWorkspaceForChallenge(
     workspaceRoot,
     language,
     templateStyle: config.preferences.templateStyle,
-    templatesDir: getTemplatesDir(),
+    templatesDir: ctx.paths.templatesDir,
+    now: ctx.now,
     overwritePolicy: force || exists ? 'overwrite' : 'skip',
   });
 
@@ -255,10 +265,11 @@ async function prepareWorkspaceForChallenge(
 }
 
 function renderChallengeOutput(
+  logger: Logger,
   problem: Problem,
   result: Awaited<ReturnType<typeof generateProblemFiles>>,
   language: SupportedLanguage,
-  config: ReturnType<typeof configManager.getConfig>,
+  config: Config,
 ): void {
   logger.success(`Started challenge: ${problem.title}`);
   logger.newline();
@@ -277,29 +288,30 @@ function renderChallengeOutput(
   }
 }
 
-export async function challengeCommand(args: Args): Promise<CommandResult> {
+export async function challengeCommand(args: Args, ctx: Context): Promise<CommandResult> {
+  const { logger } = ctx;
   if (args.help || args.h) {
-    showHelp();
+    showHelp(logger);
     return { success: true, exitCode: ExitCode.SUCCESS };
   }
 
   try {
     const options = extractChallengeOptions(args);
-    const seed = options.seed === undefined ? undefined : parseSeed(options.seed);
+    const seed = options.seed === undefined ? ctx.seed : parseSeed(options.seed);
     if (options.seed !== undefined && seed === undefined) {
       logger.error(`Invalid seed: "${options.seed}"`);
       logger.info(SEED_FORMAT);
       return { success: false, exitCode: ExitCode.USAGE_ERROR };
     }
 
-    const config = configManager.getConfig();
+    const config = ctx.config.getConfig();
     const workspaceRoot = config.workspace || process.cwd();
 
-    await ensureWorkspaceInitialized(workspaceRoot);
-    await requireWorkspace(workspaceRoot);
-    const manager = await requireProblemManager();
+    await ensureWorkspaceInitialized(ctx, workspaceRoot);
+    await requireWorkspace(ctx, workspaceRoot);
+    const manager = await requireProblemManager(ctx);
 
-    const problem = await resolveProblemSelection(options, manager, seed);
+    const problem = await resolveProblemSelection(ctx, options, manager, seed);
     if (!problem) {
       if (
         options.difficulty &&
@@ -310,12 +322,13 @@ export async function challengeCommand(args: Args): Promise<CommandResult> {
       return { success: false, exitCode: ExitCode.PROBLEM_ERROR };
     }
 
-    const language = resolveChallengeLanguage(options, config.language);
+    const language = resolveChallengeLanguage(logger, options, config.language);
     if (!language) {
       return { success: false, exitCode: ExitCode.USAGE_ERROR };
     }
 
     const prepared = await prepareWorkspaceForChallenge(
+      ctx,
       problem,
       workspaceRoot,
       language,
@@ -329,7 +342,7 @@ export async function challengeCommand(args: Args): Promise<CommandResult> {
       return { success: false, exitCode: ExitCode.GENERAL_ERROR };
     }
 
-    renderChallengeOutput(problem, prepared.result, language, config);
+    renderChallengeOutput(logger, problem, prepared.result, language, config);
 
     return { success: true, exitCode: ExitCode.SUCCESS };
   } catch (error) {

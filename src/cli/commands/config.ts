@@ -7,8 +7,8 @@
  */
 
 import type { Args } from '@std/cli/parse-args';
-import { configManager } from '../../config/manager.ts';
 import { DEFAULT_CONFIG } from '../../config/types.ts';
+import type { Context } from '../../context.ts';
 import {
   type CommandResult,
   type Config,
@@ -17,12 +17,12 @@ import {
   type UserPreferences,
 } from '../../types/global.ts';
 import { ValidationError } from '../../utils/errors.ts';
-import { logger, outputData } from '../../utils/output.ts';
+import { type Logger, outputData } from '../../utils/output.ts';
 import { ExitCode } from '../exit-codes.ts';
 import { showCommandHelp } from './help.ts';
 
-function showHelp(): void {
-  showCommandHelp({
+function showHelp(logger: Logger): void {
+  showCommandHelp(logger, {
     name: 'config',
     description: 'Manage configuration settings',
     usage: [
@@ -179,17 +179,17 @@ function parseConfigValue(key: string, value: string): unknown {
 /**
  * Set config value using dot notation
  */
-async function setConfigValue(key: string, value: unknown): Promise<void> {
+async function setConfigValue(ctx: Context, key: string, value: unknown): Promise<void> {
   if (key.startsWith('preferences.')) {
     const prefKey = key.substring('preferences.'.length) as keyof UserPreferences;
-    await configManager.updatePreferences({ [prefKey]: value });
+    await ctx.config.updatePreferences({ [prefKey]: value });
   } else {
-    await configManager.updateConfig({ [key]: value } as Partial<Config>);
+    await ctx.config.updateConfig({ [key]: value } as Partial<Config>);
   }
 
-  const effective = getConfigValue(configManager.getConfig(), key);
+  const effective = getConfigValue(ctx.config.getConfig(), key);
   if (effective !== value) {
-    logger.warn(
+    ctx.logger.warn(
       `${key} is overridden by an environment variable; effective value is ${String(effective)}`,
     );
   }
@@ -198,9 +198,10 @@ async function setConfigValue(key: string, value: unknown): Promise<void> {
 /**
  * List all configuration values
  */
-function configList(json: boolean): CommandResult {
+function configList(ctx: Context, json: boolean): CommandResult {
+  const { logger } = ctx;
   try {
-    const config = configManager.getConfig();
+    const config = ctx.config.getConfig();
 
     if (json) {
       // Output as JSON for machine consumption
@@ -247,7 +248,8 @@ function configList(json: boolean): CommandResult {
 /**
  * Get a specific configuration value
  */
-function configGet(key: string, json: boolean): CommandResult {
+function configGet(ctx: Context, key: string, json: boolean): CommandResult {
+  const { logger } = ctx;
   try {
     // Validate key
     if (!VALID_KEYS.includes(key as ValidConfigKey)) {
@@ -256,7 +258,7 @@ function configGet(key: string, json: boolean): CommandResult {
       return { success: false, exitCode: ExitCode.USAGE_ERROR };
     }
 
-    const config = configManager.getConfig();
+    const config = ctx.config.getConfig();
     const value = getConfigValue(config, key);
 
     if (json) {
@@ -281,7 +283,8 @@ function configGet(key: string, json: boolean): CommandResult {
 /**
  * Set a configuration value
  */
-async function configSet(key: string, value: string): Promise<CommandResult> {
+async function configSet(ctx: Context, key: string, value: string): Promise<CommandResult> {
+  const { logger } = ctx;
   try {
     // Validate key
     if (!VALID_KEYS.includes(key as ValidConfigKey)) {
@@ -294,7 +297,7 @@ async function configSet(key: string, value: string): Promise<CommandResult> {
     const parsedValue = parseConfigValue(key, value);
 
     // Set the value
-    await setConfigValue(key, parsedValue);
+    await setConfigValue(ctx, key, parsedValue);
 
     logger.success(`Set ${key} = ${value}`);
     return { success: true, exitCode: ExitCode.SUCCESS };
@@ -310,7 +313,8 @@ async function configSet(key: string, value: string): Promise<CommandResult> {
 /**
  * Reset configuration to defaults
  */
-async function configReset(key?: string): Promise<CommandResult> {
+async function configReset(ctx: Context, key?: string): Promise<CommandResult> {
+  const { logger } = ctx;
   try {
     if (key) {
       // Reset specific key
@@ -321,12 +325,12 @@ async function configReset(key?: string): Promise<CommandResult> {
       }
 
       const defaultValue = getConfigValue(DEFAULT_CONFIG, key);
-      await setConfigValue(key, defaultValue);
+      await setConfigValue(ctx, key, defaultValue);
 
       logger.success(`Reset ${key} to default value`);
     } else {
       // Reset all configuration
-      await configManager.reset();
+      await ctx.config.reset();
       logger.success('Configuration reset to defaults');
     }
 
@@ -343,10 +347,11 @@ async function configReset(key?: string): Promise<CommandResult> {
 /**
  * Main config command handler
  */
-export async function configCommand(args: Args): Promise<CommandResult> {
+export async function configCommand(args: Args, ctx: Context): Promise<CommandResult> {
+  const { logger } = ctx;
   // Handle help flag
   if (args.help || args.h) {
-    showHelp();
+    showHelp(logger);
     return { success: true, exitCode: ExitCode.SUCCESS };
   }
 
@@ -357,7 +362,7 @@ export async function configCommand(args: Args): Promise<CommandResult> {
 
   switch (subcommand) {
     case 'list':
-      return configList(options.json);
+      return configList(ctx, options.json);
 
     case 'get':
       if (!options.key) {
@@ -365,7 +370,7 @@ export async function configCommand(args: Args): Promise<CommandResult> {
         logger.info('Usage: algo-trainer config get <key>');
         return { success: false, exitCode: ExitCode.USAGE_ERROR };
       }
-      return configGet(options.key, options.json);
+      return configGet(ctx, options.key, options.json);
 
     case 'set':
       if (!options.key || !options.value) {
@@ -373,10 +378,10 @@ export async function configCommand(args: Args): Promise<CommandResult> {
         logger.info('Usage: algo-trainer config set <key> <value>');
         return { success: false, exitCode: ExitCode.USAGE_ERROR };
       }
-      return await configSet(options.key, options.value);
+      return await configSet(ctx, options.key, options.value);
 
     case 'reset':
-      return await configReset(options.key);
+      return await configReset(ctx, options.key);
 
     default:
       logger.error(`Unknown subcommand: ${subcommand}`);

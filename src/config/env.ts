@@ -15,7 +15,7 @@ import {
   type UserPreferences,
 } from '../types/global.ts';
 import { getFixedTime, SOURCE_DATE_EPOCH } from '../utils/clock.ts';
-import { logger } from '../utils/output.ts';
+import type { Logger } from '../utils/output.ts';
 import { parseSeed, SEED_FORMAT } from '../utils/seed.ts';
 
 /**
@@ -120,9 +120,10 @@ function validateTemplateStyle(
  * containing only the values that are set and valid. Invalid values are
  * ignored with a warning.
  *
+ * @param logger - Receives the warnings
  * @returns Partial configuration from environment variables
  */
-export function loadEnvConfig(): EnvConfig {
+export function loadEnvConfig(logger: Logger): EnvConfig {
   const envConfig: EnvConfig = {};
   const preferences: Partial<UserPreferences> = {};
 
@@ -201,10 +202,20 @@ export function getEnvConfigPath(): string | undefined {
 }
 
 /**
- * Get the seed for the random pick from the environment, not yet validated
+ * Get the seed for the random pick from the environment
+ *
+ * @throws Error if the value is not a seed
  */
-export function getEnvSeed(): string | undefined {
-  return process.env[ENV_VARS.SEED]?.trim() || undefined;
+export function getEnvSeed(): bigint | undefined {
+  const text = process.env[ENV_VARS.SEED]?.trim();
+  if (!text) {
+    return undefined;
+  }
+  const seed = parseSeed(text);
+  if (seed === undefined) {
+    throw new Error(`Invalid ${ENV_VARS.SEED}: "${text}"\n${SEED_FORMAT}`);
+  }
+  return seed;
 }
 
 /**
@@ -270,10 +281,7 @@ export function validateEnvironmentVariables(): void {
 
   getFixedTime();
 
-  const seed = getEnvSeed();
-  if (seed !== undefined && parseSeed(seed) === undefined) {
-    throw new Error(`Invalid ${ENV_VARS.SEED}: "${seed}"\n${SEED_FORMAT}`);
-  }
+  getEnvSeed();
 
   // Validate boolean env vars (verbose, quiet, no_color, no_emoji)
   const boolEnvVars = [ENV_VARS.VERBOSE, ENV_VARS.QUIET, ENV_VARS.NO_COLOR, ENV_VARS.NO_EMOJI];

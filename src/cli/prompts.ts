@@ -8,13 +8,8 @@
  * @module cli/prompts
  */
 
-import { createInterface, type Interface } from 'node:readline';
 import type { Difficulty } from '../types/global.ts';
-
-// One interface per process: closing and recreating it per prompt drops buffered piped lines.
-let rl: Interface | undefined;
-let lines: AsyncIterator<string> | undefined;
-let ended = false;
+import type { LineReader } from '../utils/input.ts';
 
 /**
  * Checks if the current environment is interactive (TTY).
@@ -29,57 +24,26 @@ export function isInteractive(): boolean {
 }
 
 /**
- * Writes a prompt to stderr and reads one line from stdin.
- *
- * @param message - Prompt text written to stderr before reading
- * @returns The line without its terminator, or null at end of input
- */
-export async function readLine(message: string): Promise<string | null> {
-  process.stderr.write(message);
-  if (ended) {
-    return null;
-  }
-  if (!lines) {
-    rl = createInterface({ input: process.stdin, terminal: false, crlfDelay: Infinity });
-    lines = rl[Symbol.asyncIterator]();
-  }
-  const result = await lines.next();
-  if (result.done) {
-    ended = true;
-    closeInput();
-    return null;
-  }
-  return result.value;
-}
-
-/**
- * Releases stdin so the process can exit after the last prompt.
- */
-export function closeInput(): void {
-  rl?.close();
-  rl = undefined;
-  lines = undefined;
-}
-
-/**
  * Prompts user for text input.
  *
  * Displays a prompt message and waits for user input. Optionally validates
  * the input using a provided validation function.
  *
+ * @param input - Standard input
  * @param message - Prompt message to display
  * @param options - Optional configuration
  * @returns Promise resolving to user input string, or null if non-interactive
  *
  * @example
  * ```ts
- * const name = await promptText('Enter your name:');
- * const email = await promptText('Enter email:', {
- *   validate: (input) => input.includes('@') || 'Invalid email format'
+ * const name = await promptText(input, 'Enter your name:');
+ * const email = await promptText(input, 'Enter email:', {
+ *   validate: (answer) => answer.includes('@') || 'Invalid email format'
  * });
  * ```
  */
 export async function promptText(
+  input: LineReader,
   message: string,
   options: {
     defaultValue?: string;
@@ -97,7 +61,7 @@ export async function promptText(
   while (true) {
     // Display prompt
     const defaultIndicator = defaultValue ? ` [${defaultValue}]` : '';
-    const line = await readLine(`${message}${defaultIndicator}: `);
+    const line = await input.readLine(`${message}${defaultIndicator}: `);
 
     if (line === null) {
       // EOF or error, return default or null
@@ -105,29 +69,29 @@ export async function promptText(
     }
 
     // Parse input
-    const input = line.trim();
+    const answer = line.trim();
 
     // Use default if empty and default exists
-    if (input === '' && defaultValue !== undefined) {
+    if (answer === '' && defaultValue !== undefined) {
       return defaultValue;
     }
 
     // Check if empty is allowed
-    if (input === '' && !allowEmpty) {
+    if (answer === '' && !allowEmpty) {
       process.stderr.write('Input cannot be empty\n');
       continue;
     }
 
     // Validate input if validator provided
     if (validate) {
-      const validationResult = validate(input);
+      const validationResult = validate(answer);
       if (validationResult !== true) {
         process.stderr.write(`${validationResult}\n`);
         continue;
       }
     }
 
-    return input;
+    return answer;
   }
 }
 
@@ -137,6 +101,7 @@ export async function promptText(
  * Displays numbered options and waits for user to enter a number or option text.
  * Supports both numeric selection (1-based) and text matching.
  *
+ * @param input - Standard input
  * @param message - Prompt message to display
  * @param options - Array of options to choose from
  * @param config - Optional configuration
@@ -152,6 +117,7 @@ export async function promptText(
  * ```
  */
 export async function promptSelect<T extends string>(
+  input: LineReader,
   message: string,
   options: T[],
   config: {
@@ -176,7 +142,7 @@ export async function promptSelect<T extends string>(
   while (true) {
     // Prompt for selection
     const defaultIndicator = defaultValue ? ` [${defaultValue}]` : '';
-    const line = await readLine(`Enter number or name${defaultIndicator}: `);
+    const line = await input.readLine(`Enter number or name${defaultIndicator}: `);
 
     if (line === null) {
       // EOF or error, return default or null
@@ -184,21 +150,21 @@ export async function promptSelect<T extends string>(
     }
 
     // Parse input
-    const input = line.trim();
+    const answer = line.trim();
 
     // Use default if empty and default exists
-    if (input === '' && defaultValue !== undefined) {
+    if (answer === '' && defaultValue !== undefined) {
       return defaultValue;
     }
 
     // Try to parse as number (1-based)
-    const numChoice = parseInt(input, 10);
+    const numChoice = parseInt(answer, 10);
     if (!Number.isNaN(numChoice) && numChoice >= 1 && numChoice <= options.length) {
       return options[numChoice - 1];
     }
 
     // Try to match as option text (case-insensitive)
-    const matchedOption = options.find((opt) => opt.toLowerCase() === input.toLowerCase());
+    const matchedOption = options.find((opt) => opt.toLowerCase() === answer.toLowerCase());
     if (matchedOption) {
       return matchedOption;
     }
@@ -221,14 +187,18 @@ export async function promptSelect<T extends string>(
  *
  * @example
  * ```ts
- * const difficulty = await promptDifficulty('medium');
+ * const difficulty = await promptDifficulty(input, 'medium');
  * console.log(`Selected difficulty: ${difficulty}`);
  * ```
  */
-export async function promptDifficulty(defaultValue?: Difficulty): Promise<Difficulty | null> {
+export async function promptDifficulty(
+  input: LineReader,
+  defaultValue?: Difficulty,
+): Promise<Difficulty | null> {
   const difficulties: Difficulty[] = ['easy', 'medium', 'hard'];
 
   return await promptSelect<Difficulty>(
+    input,
     'Select difficulty level:',
     difficulties,
     defaultValue !== undefined ? { defaultValue } : {},
