@@ -13,7 +13,7 @@ import { VERSION } from './version.ts';
 /**
  * Base error class for all application errors
  */
-export abstract class AlgoTrainerError extends Error {
+abstract class AlgoTrainerError extends Error {
   public readonly code: string;
   public readonly context: Record<string, unknown> | undefined;
 
@@ -107,7 +107,7 @@ export class TemplateError extends AlgoTrainerError {
 /**
  * Error context for better debugging
  */
-export interface ErrorContext extends Record<string, unknown> {
+interface ErrorContext extends Record<string, unknown> {
   operation?: string;
   file?: string;
   line?: number;

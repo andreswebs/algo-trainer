@@ -28,6 +28,7 @@ export interface EnvConfig extends Omit<Partial<Config>, 'preferences'> {
 /**
  * Environment variable names for Algo Trainer configuration
  */
+// fallow-ignore-next-line unused-export -- test/config/env.test.ts, test/config/manager.test.ts
 export const ENV_VARS = {
   /** Workspace directory path */
   WORKSPACE: 'AT_WORKSPACE',

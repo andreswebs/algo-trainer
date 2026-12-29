@@ -8,7 +8,7 @@
 
 import type { Logger } from '../../utils/output.ts';
 
-export interface CommandHelp {
+interface CommandHelp {
   name: string;
   description: string;
   usage: string[];

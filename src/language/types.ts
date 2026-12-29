@@ -14,7 +14,7 @@ export type TemplateKind = 'solution' | 'readme';
 /**
  * A file in the language's `_shared/` template directory and its name in the problem directory.
  */
-export interface ScaffoldFile {
+interface ScaffoldFile {
   source: string;
   output: string;
 }

@@ -73,7 +73,7 @@ function showHelp(logger: Logger): void {
 /**
  * Options extracted from command arguments
  */
-export interface ListOptions {
+interface ListOptions {
   difficulty?: Difficulty;
   tag?: string;
   search?: string;
@@ -85,7 +85,7 @@ export interface ListOptions {
 /**
  * Extract list options from command arguments
  */
-export function extractListOptions(args: Args): ListOptions {
+function extractListOptions(args: Args): ListOptions {
   const difficulty =
     (args.difficulty as Difficulty | undefined) || (args.d as Difficulty | undefined);
   // Support both -t/--tag and -c/--category (aliases for the same thing)

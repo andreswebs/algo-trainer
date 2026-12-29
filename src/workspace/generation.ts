@@ -71,11 +71,12 @@ type Artifact = { path: string; name: string; content: string };
  * - `overwrite`: Overwrite files that already exist
  * - `error`: Throw an error if files already exist
  */
-export type OverwritePolicy = 'skip' | 'overwrite' | 'error';
+type OverwritePolicy = 'skip' | 'overwrite' | 'error';
 
 /**
  * Options for generating problem files
  */
+// fallow-ignore-next-line unused-type -- test/workspace/generation.test.ts
 export interface GenerateProblemFilesOptions {
   /** The problem to generate files for */
   problem: Problem;
@@ -105,7 +106,7 @@ export interface GenerateProblemFilesOptions {
  * This file tracks the problem instance in the workspace and stores
  * information about when it was generated and with what configuration.
  */
-export interface ProblemWorkspaceMetadata {
+interface ProblemWorkspaceMetadata {
   /** Problem ID */
   problemId: string;
   /** Problem slug */
@@ -125,7 +126,7 @@ export interface ProblemWorkspaceMetadata {
 /**
  * Result of file generation operation
  */
-export interface GenerationResult {
+interface GenerationResult {
   /** Whether generation was successful */
   success: boolean;
   /** Files that were created */

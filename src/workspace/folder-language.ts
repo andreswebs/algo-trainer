@@ -20,7 +20,7 @@ import { WORKSPACE_RULES } from './types.ts';
  * Language recorded in a folder's metadata. `unknown` means that the metadata is missing,
  * unreadable or names no language.
  */
-export type FolderLanguage =
+type FolderLanguage =
   | { status: 'supported'; language: SupportedLanguage }
   | { status: 'unsupported'; value: string }
   | { status: 'unknown' };

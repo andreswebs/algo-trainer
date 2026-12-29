@@ -172,11 +172,6 @@ export interface WorkspaceStructure {
 }
 
 /**
- * Problem completion status
- */
-export type ProblemStatus = 'not-started' | 'in-progress' | 'completed' | 'archived';
-
-/**
  * Template configuration for code generation
  */
 export interface TemplateConfig {
@@ -227,12 +222,12 @@ export interface FileOperationResult {
 /**
  * Sort field options for problem queries
  */
-export type ProblemSortField = 'title' | 'difficulty' | 'createdAt' | 'updatedAt';
+type ProblemSortField = 'title' | 'difficulty' | 'createdAt' | 'updatedAt';
 
 /**
  * Sort direction
  */
-export type SortDirection = 'asc' | 'desc';
+type SortDirection = 'asc' | 'desc';
 
 /**
  * Sorting configuration for problem queries
@@ -250,7 +245,7 @@ export interface ProblemSortConfig {
  * - 'any': Match if the problem has at least one of the specified values
  * - 'all': Match only if the problem has all of the specified values
  */
-export type ArrayMatchMode = 'any' | 'all';
+type ArrayMatchMode = 'any' | 'all';
 
 /**
  * Query parameters for filtering and searching problems
@@ -333,12 +328,3 @@ export interface ProblemQueryResult {
   /** Query that was executed */
   query: ProblemQuery;
 }
-
-/**
- * Result of looking up a single problem
- *
- * Lookup methods (getById, getBySlug) return `null` if the problem is not found,
- * rather than throwing an error. This allows consumers to handle missing problems
- * gracefully without exception handling.
- */
-export type ProblemLookupResult = Problem | null;

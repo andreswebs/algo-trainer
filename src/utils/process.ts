@@ -8,12 +8,12 @@ import { Buffer } from 'node:buffer';
 import { spawn } from 'node:child_process';
 import { constants } from 'node:os';
 
-export interface CombinedExec {
+interface CombinedExec {
   code: number;
   combined: string;
 }
 
-export interface SeparateExec {
+interface SeparateExec {
   code: number;
   stdout: string;
   stderr: string;

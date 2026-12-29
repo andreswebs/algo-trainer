@@ -8,7 +8,7 @@
 bun run verify
 ```
 
-`verify` runs the type check, the Biome format and lint check, and the tests.
+`verify` runs the type check, the Biome format and lint check, the dead-code check, and the tests.
 
 If any fail, fix errors BEFORE starting the task.
 
@@ -20,7 +20,7 @@ After completing ANY modification:
 bun run verify
 ```
 
-`verify` runs the type check, the Biome format and lint check, and the tests.
+`verify` runs the type check, the Biome format and lint check, the dead-code check, and the tests.
 
 If any fail, fix errors BEFORE considering task complete.
 
@@ -98,7 +98,7 @@ Available error classes:
 # Install dependencies
 bun install
 
-# Type check, format and lint check, tests (MANDATORY before/after tasks)
+# Type check, format and lint check, dead-code check, tests (MANDATORY before/after tasks)
 bun run verify
 
 # Development mode with watch
@@ -112,6 +112,9 @@ bun run format
 bun run format:check
 bun run lint
 bun run lint:fix
+
+# Dead-code check (fallow). Findings for class members are warnings
+bun run dead-code
 
 # Testing
 bun test
@@ -230,6 +233,7 @@ await ctx.config.updateConfig({ language: 'cpp' });
 - Behaviour that a run of the program shows (output, exit code, written files): a case under `test/cases/`. The format is in `test/cases/README.md`.
 - Golden files: `test/golden/<style>/<slug>/` holds the generated directory of every bundled problem. `test/golden.test.ts` compares them. Change them only with `bun run generate-golden`, and review the difference.
 - In-process tests: only for what no run of the program shows, such as a branch that no command reaches, or the many invalid inputs of the parser and the validation. State that reason in the test file. A test that calls a command and checks its result belongs in a case.
+- An export that only an in-process test uses needs the comment `// fallow-ignore-next-line unused-export -- <test file>` on the line above. Without it the dead-code check fails.
 - `test/language/registry.test.ts`, `test/problem/signatures.test.ts` and `test/completions.test.ts` check the data and files of the repository.
 - Location: `test/` directory
 - Naming: `*.test.ts`
@@ -243,7 +247,7 @@ await ctx.config.updateConfig({ language: 'cpp' });
 - Node built-ins first (`node:fs/promises`, `node:path`, `node:os`, `node:child_process`, ...)
 - Bun APIs only at the edges: `Bun.isStandaloneExecutable` in `src/config/paths.ts`
 - Runtime packages: `@std/cli`
-- Dev packages: `@biomejs/biome`, `@types/bun`
+- Dev packages: `@biomejs/biome`, `@types/bun`, `fallow`
 
 ## Available CLI Commands
 

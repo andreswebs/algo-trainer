@@ -10,55 +10,10 @@ import type { Args } from '@std/cli/parse-args';
 import type { Context } from '../context.ts';
 import type { CommandResult } from '../types/global.ts';
 
-export type { Args };
-
 /**
  * Handler function for a CLI command
  */
 export type CommandHandler = (args: Args, ctx: Context) => Promise<CommandResult>;
-
-/**
- * CLI command definition
- */
-export interface CommandDefinition {
-  /** Command name */
-  name: string;
-  /** Command aliases */
-  aliases?: string[] | undefined;
-  /** Short description */
-  description: string;
-  /** Detailed usage information */
-  usage?: string | undefined;
-  /** Command examples */
-  examples?: string[] | undefined;
-  /** Command handler function */
-  handler: CommandHandler;
-}
-
-/**
- * CLI context
- */
-export interface CliContext {
-  /** Current working directory */
-  cwd: string;
-  /** Environment variables */
-  env: Record<string, string>;
-  /** CLI version */
-  version: string;
-  /** Whether running in CI/automated mode */
-  ci: boolean;
-}
-
-/**
- * Parse args options configuration
- */
-export interface ParseArgsConfig {
-  alias: Record<string, string>;
-  boolean: string[];
-  string: string[];
-  negatable: string[];
-  default: Record<string, unknown>;
-}
 
 /**
  * Global CLI flags that apply to all commands

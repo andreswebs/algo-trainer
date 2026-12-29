@@ -157,7 +157,6 @@ export class ProblemDatabase {
    * @param difficulty - Difficulty level
    * @returns Array of matching problems (empty if none)
    */
-  // fallow-ignore-next-line unused-class-members
   getByDifficulty(difficulty: Difficulty): Problem[] {
     return [...(this.indices.byDifficulty.get(difficulty) ?? [])];
   }
@@ -170,7 +169,6 @@ export class ProblemDatabase {
    * @param tag - Tag to filter by
    * @returns Array of matching problems (empty if none)
    */
-  // fallow-ignore-next-line unused-class-members
   getByTag(tag: string): Problem[] {
     return [...(this.indices.byTag.get(tag.toLowerCase()) ?? [])];
   }
@@ -183,7 +181,6 @@ export class ProblemDatabase {
    * @param company - Company to filter by
    * @returns Array of matching problems (empty if none)
    */
-  // fallow-ignore-next-line unused-class-members
   getByCompany(company: string): Problem[] {
     return [...(this.indices.byCompany.get(company.toLowerCase()) ?? [])];
   }
@@ -191,7 +188,6 @@ export class ProblemDatabase {
   /**
    * Get all unique tags across all problems
    */
-  // fallow-ignore-next-line unused-class-members
   getAllTags(): string[] {
     return [...this.indices.byTag.keys()].sort();
   }
@@ -199,7 +195,6 @@ export class ProblemDatabase {
   /**
    * Get all unique companies across all problems
    */
-  // fallow-ignore-next-line unused-class-members
   getAllCompanies(): string[] {
     return [...this.indices.byCompany.keys()].sort();
   }
@@ -207,7 +202,6 @@ export class ProblemDatabase {
   /**
    * Get count of problems per difficulty
    */
-  // fallow-ignore-next-line unused-class-members
   getDifficultyDistribution(): Record<Difficulty, number> {
     return {
       easy: this.indices.byDifficulty.get('easy')?.length ?? 0,

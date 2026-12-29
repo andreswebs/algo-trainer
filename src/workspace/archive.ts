@@ -47,6 +47,7 @@ import type { WorkspacePathConfig } from './types.ts';
 /**
  * Options for archiving a problem
  */
+// fallow-ignore-next-line unused-type -- test/workspace/archive.test.ts
 export interface ArchiveProblemOptions {
   /** Workspace root directory */
   workspaceRoot: string;
@@ -68,7 +69,7 @@ export interface ArchiveProblemOptions {
 /**
  * Result of archiving a problem
  */
-export interface ArchiveResult {
+interface ArchiveResult {
   /** Whether the operation was successful */
   success: boolean;
   /** Original problem directory path */

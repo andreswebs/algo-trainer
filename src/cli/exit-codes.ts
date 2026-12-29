@@ -43,7 +43,7 @@ export const ExitCode = {
 /**
  * Type for exit code values
  */
-export type ExitCodeValue = (typeof ExitCode)[keyof typeof ExitCode];
+type ExitCodeValue = (typeof ExitCode)[keyof typeof ExitCode];
 
 /**
  * Map error types to exit codes

@@ -73,14 +73,14 @@ function showHelp(logger: Logger): void {
   });
 }
 
-export interface CompleteOptions {
+interface CompleteOptions {
   problemSlug: string | undefined;
   notes: string | undefined;
   noArchive: boolean;
   language: string | undefined;
 }
 
-export function extractCompleteOptions(args: Args): CompleteOptions {
+function extractCompleteOptions(args: Args): CompleteOptions {
   const positionalArgs = args._.slice(1);
   return {
     problemSlug: positionalArgs[0] as string | undefined,
@@ -95,7 +95,7 @@ export function extractCompleteOptions(args: Args): CompleteOptions {
  * Auto-selects if only one problem is present; prompts for multiple.
  * Throws ProblemError if no problems found, CommandError if no selection made.
  */
-export async function resolveTargetProblem(
+async function resolveTargetProblem(
   ctx: Context,
   options: CompleteOptions,
   structure: WorkspaceStructure,
@@ -157,7 +157,7 @@ export async function resolveTargetProblem(
  * Throws ProblemError if the problem files are not found, and WorkspaceError if the folder was
  * created in an unsupported language.
  */
-export async function validateCompletion(
+async function validateCompletion(
   problemSlug: string,
   workspaceRoot: string,
   language: SupportedLanguage,
@@ -180,7 +180,7 @@ export async function validateCompletion(
  * Archives the problem (or marks it complete without moving files if noArchive).
  * Throws on archive failure. Logs outcome to stderr.
  */
-export async function markCompleted(
+async function markCompleted(
   ctx: Context,
   problemSlug: string,
   workspaceRoot: string,
@@ -209,7 +209,7 @@ export async function markCompleted(
  * Emits notes, problem summary, and next-challenge suggestions to stderr.
  * Never throws.
  */
-export async function emitCompletionSummary(
+async function emitCompletionSummary(
   ctx: Context,
   problemSlug: string,
   notes: string | undefined,

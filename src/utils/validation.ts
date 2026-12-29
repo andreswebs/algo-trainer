@@ -18,7 +18,7 @@ import {
 /**
  * Validation result
  */
-export interface ValidationResult {
+interface ValidationResult {
   valid: boolean;
   errors: string[];
 }
@@ -26,7 +26,7 @@ export interface ValidationResult {
 /**
  * Create a validation result
  */
-export function createValidationResult(valid: boolean, errors: string[] = []): ValidationResult {
+function createValidationResult(valid: boolean, errors: string[] = []): ValidationResult {
   return { valid, errors };
 }
 
@@ -40,7 +40,7 @@ function validateRequired<T>(value: T | null | undefined, fieldName: string): Va
 /**
  * Validate string input
  */
-export function validateString(
+function validateString(
   value: unknown,
   fieldName: string,
   options: {
@@ -92,7 +92,7 @@ function validateBoolean(value: unknown, fieldName: string): ValidationResult {
 /**
  * Validate array input
  */
-export function validateArray(
+function validateArray(
   value: unknown,
   fieldName: string,
   itemValidator?: (item: unknown, index: number) => ValidationResult,
@@ -145,14 +145,14 @@ function validateEnum<T extends string>(
 /**
  * Validate supported language
  */
-export function validateSupportedLanguage(value: unknown): ValidationResult {
+function validateSupportedLanguage(value: unknown): ValidationResult {
   return validateEnum(value, 'language', SUPPORTED_LANGUAGES);
 }
 
 /**
  * Validate difficulty
  */
-export function validateDifficulty(value: unknown): ValidationResult {
+function validateDifficulty(value: unknown): ValidationResult {
   const validDifficulties: Difficulty[] = ['easy', 'medium', 'hard'];
   return validateEnum(value, 'difficulty', validDifficulties);
 }
@@ -180,6 +180,7 @@ const KEBAB_CASE_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 /**
  * Validate slug is kebab-case format
  */
+// fallow-ignore-next-line unused-export -- test/utils/validation.test.ts
 export function validateSlug(value: unknown, fieldName = 'slug'): ValidationResult {
   const errors: string[] = [];
 
@@ -205,6 +206,7 @@ export function validateSlug(value: unknown, fieldName = 'slug'): ValidationResu
 /**
  * Validate ISO-8601 date string
  */
+// fallow-ignore-next-line unused-export -- test/utils/validation.test.ts
 export function validateISODateString(value: unknown, fieldName: string): ValidationResult {
   if (typeof value !== 'string') {
     return createValidationResult(false, [`${fieldName} must be a string`]);

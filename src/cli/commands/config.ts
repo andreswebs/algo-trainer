@@ -68,9 +68,9 @@ function showHelp(logger: Logger): void {
   });
 }
 
-export type ConfigSubcommand = 'get' | 'set' | 'list' | 'reset';
+type ConfigSubcommand = 'get' | 'set' | 'list' | 'reset';
 
-export interface ConfigOptions {
+interface ConfigOptions {
   subcommand: ConfigSubcommand | undefined;
   key: string | undefined;
   value: string | undefined;
@@ -95,7 +95,7 @@ type ValidConfigKey = (typeof VALID_KEYS)[number];
 /**
  * Extract config options from command arguments
  */
-export function extractConfigOptions(args: Args): ConfigOptions {
+function extractConfigOptions(args: Args): ConfigOptions {
   const positionalArgs = args._.slice(1);
   return {
     subcommand: positionalArgs[0] as ConfigSubcommand | undefined,

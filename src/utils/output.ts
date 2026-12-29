@@ -13,7 +13,7 @@ import { formatError, isAlgoTrainerError } from '../error.ts';
 /**
  * Output configuration options
  */
-export interface OutputOptions {
+interface OutputOptions {
   /** Whether to use colors in output */
   useColors: boolean;
   /** Whether to use emoji in output */
@@ -65,7 +65,7 @@ const colors = {
 /**
  * Table configuration for logger.table()
  */
-export interface TableConfig {
+interface TableConfig {
   columns: Array<{
     key: string;
     label: string;

@@ -24,12 +24,3 @@ export const DEFAULT_CONFIG: Config = {
   },
   version: VERSION,
 };
-
-/**
- * Configuration validation result
- */
-export interface ConfigValidationResult {
-  valid: boolean;
-  errors: string[];
-  warnings: string[];
-}

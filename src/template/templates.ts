@@ -21,8 +21,6 @@ import type {
 import type { Clock } from '../utils/clock.ts';
 import { pathExists } from '../utils/fs.ts';
 
-export type { TemplateKind };
-
 /**
  * Template context containing all data needed for rendering
  */
@@ -67,6 +65,7 @@ interface PlaceholderValues {
  * Used for files that are not style-specific (e.g. CMakeLists.txt, input.txt,
  * leetcode.hpp for cpp). Does NOT validate existence — callers handle that.
  */
+// fallow-ignore-next-line unused-export -- test/language/registry.test.ts
 export function resolveSharedTemplatePath(
   templatesDir: string,
   language: SupportedLanguage,
@@ -92,6 +91,7 @@ export function resolveSharedTemplatePath(
  * // Returns: <templatesDir>/cpp/minimal/solution.tpl
  * ```
  */
+// fallow-ignore-next-line unused-export -- test/language/registry.test.ts, test/template/templates.test.ts
 export async function resolveTemplatePath(
   templatesDir: string,
   language: SupportedLanguage,
@@ -129,6 +129,7 @@ export async function resolveTemplatePath(
  * slugToFunctionName('3sum-closest') // 'threeSumClosest'
  * ```
  */
+// fallow-ignore-next-line unused-export -- test/template/templates.test.ts
 export function slugToFunctionName(slug: string): string {
   return slug
     .split('-')
@@ -198,6 +199,7 @@ export function slugToFunctionName(slug: string): string {
  * // Explanation: Because nums[0] + nums[1] == 9...
  * ```
  */
+// fallow-ignore-next-line unused-export -- test/template/templates.test.ts
 export function formatExamples(problem: Problem): string {
   if (!problem.examples || problem.examples.length === 0) {
     return 'No examples provided.';
@@ -238,7 +240,7 @@ export function formatExamples(problem: Problem): string {
  * @param constraints - Array of constraint strings
  * @returns Formatted constraints string
  */
-export function formatConstraints(constraints: string[]): string {
+function formatConstraints(constraints: string[]): string {
   if (!constraints || constraints.length === 0) {
     return 'No constraints specified.';
   }
@@ -252,7 +254,7 @@ export function formatConstraints(constraints: string[]): string {
  * @param hints - Array of hint strings
  * @returns Formatted hints string
  */
-export function formatHints(hints: string[]): string {
+function formatHints(hints: string[]): string {
   if (!hints || hints.length === 0) {
     return 'No hints available.';
   }
@@ -266,7 +268,7 @@ export function formatHints(hints: string[]): string {
  * @param tags - Array of tag strings
  * @returns Formatted tags string
  */
-export function formatTags(tags: string[]): string {
+function formatTags(tags: string[]): string {
   if (!tags || tags.length === 0) {
     return 'None';
   }
@@ -280,7 +282,7 @@ export function formatTags(tags: string[]): string {
  * @param companies - Array of company strings
  * @returns Formatted companies string
  */
-export function formatCompanies(companies?: string[]): string {
+function formatCompanies(companies?: string[]): string {
   if (!companies || companies.length === 0) {
     return 'None';
   }
@@ -299,6 +301,7 @@ export function formatCompanies(companies?: string[]): string {
  *   - bools   → `true` / `false`
  *   - null    → `null` (used as placeholder in TreeNode arrays)
  */
+// fallow-ignore-next-line unused-export -- test/template/templates.test.ts
 export function formatLCValue(value: unknown): string {
   if (value === null) return 'null';
   if (typeof value === 'boolean') return value ? 'true' : 'false';
@@ -323,6 +326,7 @@ export function formatLCValue(value: unknown): string {
  *   `[2,7,11,15] 9`
  *   `[3,2,4] 6`
  */
+// fallow-ignore-next-line unused-export -- test/template/templates.test.ts
 export function formatExamplesAsLCInput(problem: Problem): string {
   if (!problem.examples || problem.examples.length === 0) {
     return '';
@@ -343,6 +347,7 @@ export function formatExamplesAsLCInput(problem: Problem): string {
  * the surrounding template adds the final `\n` so the file matches the binary
  * output byte-for-byte.
  */
+// fallow-ignore-next-line unused-export -- test/template/templates.test.ts
 export function formatExamplesAsLCOutput(problem: Problem): string {
   if (!problem.examples || problem.examples.length === 0) {
     return '';
@@ -357,6 +362,7 @@ export function formatExamplesAsLCOutput(problem: Problem): string {
  * present. Falls back to a TODO placeholder so the rendered template at
  * least compiles after the user fills in the declaration.
  */
+// fallow-ignore-next-line unused-export -- test/template/templates.test.ts
 export function resolveSignature(problem: Problem, language: SupportedLanguage): string | string[] {
   const declared = problem.signatures?.[language];
   const signature = Array.isArray(declared)
@@ -416,6 +422,7 @@ function buildPlaceholderValues(
  *
  * @throws {TemplateError} If unknown placeholders are found and allowUnknown is false
  */
+// fallow-ignore-next-line unused-export -- test/template/templates.test.ts
 export function replacePlaceholders(
   content: string,
   values: Record<string, string>,
@@ -497,6 +504,7 @@ export function replacePlaceholders(
  * const solutionCode = await renderTemplate(context, 'solution');
  * ```
  */
+// fallow-ignore-next-line unused-export -- test/problem/signatures.test.ts, test/template/templates.test.ts
 export async function renderTemplate(
   context: TemplateContext,
   kind: TemplateKind,

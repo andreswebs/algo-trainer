@@ -50,13 +50,13 @@ function showHelp(logger: Logger): void {
   });
 }
 
-export interface HintOptions {
+interface HintOptions {
   problemSlug: string | undefined;
   level: number | undefined;
   all: boolean;
 }
 
-export function extractHintOptions(args: Args): HintOptions {
+function extractHintOptions(args: Args): HintOptions {
   const positionalArgs = args._.slice(1);
   return {
     problemSlug: positionalArgs[0] as string | undefined,
@@ -166,7 +166,7 @@ function displayHints(
 /**
  * Load workspace existence and hint-usage state for a problem.
  */
-export async function loadProblemState(
+async function loadProblemState(
   workspaceRoot: string,
   slug: string,
   language: SupportedLanguage,
@@ -183,7 +183,7 @@ export async function loadProblemState(
  * Validate the requested hint level against available hints.
  * Returns an error message string if invalid, null if valid (or undefined level).
  */
-export function validateHintLevel(level: number | undefined, hints: string[]): string | null {
+function validateHintLevel(level: number | undefined, hints: string[]): string | null {
   if (level === undefined) {
     return null;
   }
@@ -197,7 +197,7 @@ export function validateHintLevel(level: number | undefined, hints: string[]): s
  * Persist updated hint usage to workspace metadata.
  * No-op when problem doesn't exist in workspace or no new hints were viewed.
  */
-export async function updateHintTracking(
+async function updateHintTracking(
   ctx: Pick<Context, 'logger' | 'now'>,
   workspaceRoot: string,
   slug: string,

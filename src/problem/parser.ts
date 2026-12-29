@@ -103,6 +103,7 @@ export function parseProblemFromJson(content: string, sourcePath?: string): Prob
  * - Missing array fields become empty arrays
  * - Date strings are converted to Date objects
  */
+// fallow-ignore-next-line unused-export -- test/problem/manager.test.ts, test/problem/parser.test.ts
 export function normalizeProblem(raw: RawProblemJson): Problem {
   const problem: Problem = {
     id: raw.id,
@@ -160,7 +161,7 @@ export function normalizeProblem(raw: RawProblemJson): Problem {
 /**
  * Normalize metadata
  */
-export function normalizeMetadata(raw: RawProblemMetadata): ProblemMetadata {
+function normalizeMetadata(raw: RawProblemMetadata): ProblemMetadata {
   const metadata: ProblemMetadata = {};
 
   if (raw.source !== undefined) {

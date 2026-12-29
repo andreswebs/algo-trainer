@@ -7,6 +7,7 @@
 import { test } from 'bun:test';
 import { deepStrictEqual, ok, rejects } from 'node:assert/strict';
 import { TemplateError } from '../../src/error.ts';
+import type { TemplateKind } from '../../src/language/types.ts';
 import {
   formatExamples,
   formatExamplesAsLCInput,
@@ -18,7 +19,6 @@ import {
   resolveTemplatePath,
   slugToFunctionName,
   type TemplateContext,
-  type TemplateKind,
 } from '../../src/template/templates.ts';
 import type { Problem, SupportedLanguage } from '../../src/types/global.ts';
 import { now } from '../../src/utils/clock.ts';

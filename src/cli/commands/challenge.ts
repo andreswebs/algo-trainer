@@ -95,7 +95,7 @@ function showHelp(logger: Logger): void {
   });
 }
 
-export interface ChallengeOptions {
+interface ChallengeOptions {
   slug: string | undefined;
   difficulty: string | undefined;
   category: string | undefined;
@@ -106,6 +106,7 @@ export interface ChallengeOptions {
   seed: string | undefined;
 }
 
+// fallow-ignore-next-line unused-export -- test/cli/commands/challenge.test.ts
 export function extractChallengeOptions(args: Args): ChallengeOptions {
   // First positional arg can be difficulty or slug
   const positionalArgs = args._.slice(1);
@@ -126,7 +127,7 @@ export function extractChallengeOptions(args: Args): ChallengeOptions {
   };
 }
 
-export async function resolveProblemSelection(
+async function resolveProblemSelection(
   ctx: Pick<Context, 'logger' | 'input'>,
   options: ChallengeOptions,
   manager: {
@@ -182,6 +183,7 @@ export async function resolveProblemSelection(
   return problem;
 }
 
+// fallow-ignore-next-line unused-export -- test/cli/commands/challenge.test.ts
 export function resolveChallengeLanguage(
   logger: Logger,
   options: ChallengeOptions,

@@ -46,12 +46,12 @@ function showHelp(logger: Logger): void {
   });
 }
 
-export interface InitOptions {
+interface InitOptions {
   path: string | undefined;
   force: boolean;
 }
 
-export function extractInitOptions(args: Args): InitOptions {
+function extractInitOptions(args: Args): InitOptions {
   const positionalArgs = args._.slice(1);
   return {
     path: positionalArgs[0] as string | undefined,

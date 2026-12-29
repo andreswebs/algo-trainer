@@ -75,7 +75,7 @@ function showHelp(logger: Logger): void {
   });
 }
 
-export interface RunCommandOptions {
+interface RunCommandOptions {
   slug: string | undefined;
   language: string | undefined;
   inputPath: string | undefined;
@@ -84,7 +84,7 @@ export interface RunCommandOptions {
   noDiff: boolean;
 }
 
-export function extractRunOptions(args: Args): RunCommandOptions {
+function extractRunOptions(args: Args): RunCommandOptions {
   const positional = args._.slice(1);
   return {
     slug: positional[0] as string | undefined,
@@ -101,7 +101,7 @@ export function extractRunOptions(args: Args): RunCommandOptions {
  * Resolve a file path: return `fallback` when undefined, absolute paths as-is,
  * relative paths joined against `cwd`.
  */
-export function resolveFilePath(
+function resolveFilePath(
   path: string | undefined,
   fallback: string,
   cwd: string = process.cwd(),
@@ -118,6 +118,7 @@ export function resolveFilePath(
  *
  * @throws {WorkspaceError} If the folder was created in an unsupported language
  */
+// fallow-ignore-next-line unused-export -- test/cli/commands/run.test.ts
 export async function resolveRunLanguage(
   problemDir: string,
   explicitLang: SupportedLanguage | undefined,

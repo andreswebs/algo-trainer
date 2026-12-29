@@ -19,6 +19,7 @@ import type { LineReader } from '../utils/input.ts';
  *
  * @returns true if running in an interactive terminal, false otherwise
  */
+// fallow-ignore-next-line unused-export -- test/cli/prompts.test.ts
 export function isInteractive(): boolean {
   return process.stdin.isTTY === true && process.stdout.isTTY === true;
 }

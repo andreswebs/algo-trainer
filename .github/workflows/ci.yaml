@@ -26,6 +26,9 @@ jobs:
       - name: Format and lint
         run: bunx biome ci --error-on-warnings
 
+      - name: Dead code
+        run: bun run dead-code
+
       - name: Test
         run: bun test
 

@@ -78,7 +78,7 @@ Install dependencies:
 bun install
 ```
 
-Type check, check formatting and lint, and run the tests (run this before and after every change):
+Type check, check formatting and lint, look for unused code, and run the tests (run this before and after every change):
 
 ```sh
 bun run verify

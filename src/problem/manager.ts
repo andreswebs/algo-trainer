@@ -25,7 +25,7 @@ import { seededIndex } from '../utils/seed.ts';
 import { validateProblem } from '../utils/validation.ts';
 import { ProblemDatabase, type ProblemDatabaseOptions } from './database.ts';
 
-export interface ProblemManagerOptions extends ProblemDatabaseOptions {
+interface ProblemManagerOptions extends ProblemDatabaseOptions {
   /** Gives the creation and update times of custom problems */
   now: Clock;
 }

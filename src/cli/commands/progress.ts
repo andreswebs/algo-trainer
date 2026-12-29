@@ -57,7 +57,7 @@ function showHelp(logger: Logger): void {
 /**
  * Options extracted from command arguments
  */
-export interface ProgressOptions {
+interface ProgressOptions {
   detailed: boolean;
   byCategory: boolean;
   json: boolean;
@@ -66,7 +66,7 @@ export interface ProgressOptions {
 /**
  * Statistics for a specific difficulty level
  */
-export interface DifficultyStats {
+interface DifficultyStats {
   difficulty: Difficulty;
   current: number;
   completed: number;
@@ -76,7 +76,7 @@ export interface DifficultyStats {
 /**
  * Statistics for a specific category/tag
  */
-export interface CategoryStats {
+interface CategoryStats {
   category: string;
   current: number;
   completed: number;
@@ -86,7 +86,7 @@ export interface CategoryStats {
 /**
  * Subset of problem metadata used for aggregation
  */
-export interface ProblemStatusMetadata {
+interface ProblemStatusMetadata {
   difficulty?: Difficulty;
   tags?: string[];
 }
@@ -105,7 +105,7 @@ interface ProgressStats {
 /**
  * Extract progress options from command arguments
  */
-export function extractProgressOptions(args: Args): ProgressOptions {
+function extractProgressOptions(args: Args): ProgressOptions {
   return {
     detailed: !!args.detailed || !!args.d,
     byCategory: !!args.category || !!args.c,
@@ -163,7 +163,7 @@ async function readProblemMetadata(
 /**
  * Count occurrences of each difficulty in a metadata list.
  */
-export function countByDifficulty(metadata: ProblemStatusMetadata[]): Map<Difficulty, number> {
+function countByDifficulty(metadata: ProblemStatusMetadata[]): Map<Difficulty, number> {
   const counts = new Map<Difficulty, number>();
   for (const item of metadata) {
     if (item.difficulty !== undefined) {
@@ -176,7 +176,7 @@ export function countByDifficulty(metadata: ProblemStatusMetadata[]): Map<Diffic
 /**
  * Count occurrences of each tag in a metadata list.
  */
-export function countByTag(metadata: ProblemStatusMetadata[]): Map<string, number> {
+function countByTag(metadata: ProblemStatusMetadata[]): Map<string, number> {
   const counts = new Map<string, number>();
   for (const item of metadata) {
     for (const tag of item.tags ?? []) {
@@ -189,7 +189,7 @@ export function countByTag(metadata: ProblemStatusMetadata[]): Map<string, numbe
 /**
  * Build the DifficultyStats array from pre-aggregated count maps.
  */
-export function buildDifficultyStats(
+function buildDifficultyStats(
   currentCounts: Map<Difficulty, number>,
   completedCounts: Map<Difficulty, number>,
   totalCounts: Map<Difficulty, number>,
@@ -206,7 +206,7 @@ export function buildDifficultyStats(
  * Build the CategoryStats array from pre-aggregated count maps, sorted by
  * completed descending then category name ascending.
  */
-export function buildCategoryStats(
+function buildCategoryStats(
   currentCounts: Map<string, number>,
   completedCounts: Map<string, number>,
   totalCounts: Map<string, number>,
