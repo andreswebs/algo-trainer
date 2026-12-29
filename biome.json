@@ -14,7 +14,8 @@
       "!!**/node_modules",
       "!!**/bin",
       "!!docs/specs/done",
-      "!!src/data/templates"
+      "!!src/data/templates",
+      "!!test/golden"
     ]
   },
   "formatter": {

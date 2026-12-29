@@ -34,6 +34,11 @@ jobs:
           bun run generate-problems
           git diff --exit-code -- src/data/problems.generated.ts
 
+      - name: Golden files are current
+        run: |
+          bun run generate-golden
+          git diff --exit-code -- test/golden
+
       - name: Build
         run: bun run build
 

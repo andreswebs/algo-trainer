@@ -121,6 +121,9 @@ bun run test:watch
 # Generate problem data
 bun run generate-problems
 
+# Generate the golden files, after an intended change to a problem, a template or the generation
+bun run generate-golden
+
 # Build binary
 bun run build
 
@@ -178,7 +181,7 @@ export async function newCommand(args: Args): Promise<CommandResult> {
 
 ### New Problem
 
-Add `src/data/problems/<slug>.json` and run `bun run generate-problems`. Beyond the basic fields:
+Add `src/data/problems/<slug>.json` and run `bun run generate-problems` and `bun run generate-golden`. Beyond the basic fields:
 
 - `signatures`: the method as LeetCode declares it. For a problem that asks for a whole class, a list with the constructor first; its examples have `operations` (names, constructor first) and `arguments` (one list per operation), and an output with `null` for each call that returns nothing.
 - `harness`: needed when a problem takes a list with a cycle, takes a graph, or edits an array in place and returns its length. See `HARNESS_KINDS` in `src/types/global.ts`.
@@ -223,6 +226,7 @@ await configManager.updateConfig({ language: 'cpp' });
 
 ## Testing Requirements
 
+- Golden files: `test/golden/<style>/<slug>/` holds the generated directory of every bundled problem. `test/golden.test.ts` compares them. Change them only with `bun run generate-golden`, and review the difference.
 - Location: `test/` directory
 - Naming: `*.test.ts`
 - Framework: `bun:test` (`test`, `describe`, `it`, hooks) with assertions from `node:assert/strict`
