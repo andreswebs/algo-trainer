@@ -9,6 +9,7 @@
 import { join, resolve } from 'node:path';
 import type { Args } from '@std/cli/parse-args';
 import { configManager } from '../../config/manager.ts';
+import { getWorkspaceDataDir } from '../../config/paths.ts';
 import {
   getWorkspaceStructure,
   initWorkspace,
@@ -104,7 +105,7 @@ export async function initCommand(args: Args): Promise<CommandResult> {
     }
 
     // Initialize workspace
-    await initWorkspace(workspaceRoot);
+    await initWorkspace(workspaceRoot, getWorkspaceDataDir());
 
     // Get structure for display
     const structure = getWorkspaceStructure(workspaceRoot);

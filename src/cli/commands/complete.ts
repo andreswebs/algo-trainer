@@ -11,6 +11,7 @@ import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Args } from '@std/cli/parse-args';
 import { configManager } from '../../config/manager.ts';
+import { getCustomProblemsPath } from '../../config/paths.ts';
 import {
   archiveProblem,
   getWorkspaceStructure,
@@ -105,7 +106,7 @@ export async function resolveTargetProblem(
 ): Promise<string> {
   if (options.problemSlug) {
     try {
-      const manager = new ProblemManager();
+      const manager = new ProblemManager({ customPath: getCustomProblemsPath() });
       await manager.init();
       const problem = resolveProblem(options.problemSlug, manager, structure.root);
       if (problem) {
@@ -218,7 +219,7 @@ export async function emitCompletionSummary(
   }
 
   try {
-    const manager = new ProblemManager();
+    const manager = new ProblemManager({ customPath: getCustomProblemsPath() });
     await manager.init();
     const problem = manager.getBySlug(problemSlug);
 

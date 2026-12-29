@@ -14,6 +14,7 @@ import { ProblemManager } from '../../../src/core/mod.ts';
 import { getProblemPaths } from '../../../src/core/workspace/files.ts';
 import { generateProblemFiles } from '../../../src/core/workspace/generation.ts';
 import type { Problem } from '../../../src/types/global.ts';
+import { TEMPLATES_DIR } from '../../helpers/paths.ts';
 
 const BUILD_TIMEOUT_MS = 120_000;
 
@@ -53,6 +54,7 @@ async function runSolution(
       workspaceRoot,
       language: 'cpp',
       templateStyle: 'minimal',
+      templatesDir: TEMPLATES_DIR,
     });
 
     const { dir, solutionFile } = getProblemPaths(

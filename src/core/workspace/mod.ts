@@ -24,7 +24,7 @@
  * import { initWorkspace, getWorkspaceStructure } from './core/workspace/mod.ts';
  *
  * // Create workspace directories
- * await initWorkspace('/home/user/workspace');
+ * await initWorkspace('/home/user/workspace', dataDir);
  *
  * // Get structure info
  * const structure = getWorkspaceStructure('/home/user/workspace');
@@ -47,6 +47,7 @@
  *   workspaceRoot: '/home/user/workspace',
  *   language: 'cpp',
  *   templateStyle: 'documented',
+ *   templatesDir,
  *   overwritePolicy: 'skip', // or 'overwrite' or 'error'
  * });
  *

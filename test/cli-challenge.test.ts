@@ -19,6 +19,7 @@ import type { Args } from '../src/cli/types.ts';
 import { configManager } from '../src/config/manager.ts';
 import { initWorkspace, ProblemManager } from '../src/core/mod.ts';
 import type { SupportedLanguage } from '../src/types/global.ts';
+import { WORKSPACE_DATA_DIR } from './helpers/paths.ts';
 
 describe('extractChallengeOptions', () => {
   it('should extract slug from first positional arg', () => {
@@ -137,7 +138,7 @@ describe('challengeCommand', () => {
     await configManager.load();
     await configManager.updateConfig({ workspace: tempDir });
     // Initialize workspace structure
-    await initWorkspace(tempDir);
+    await initWorkspace(tempDir, WORKSPACE_DATA_DIR);
   });
 
   afterEach(async () => {

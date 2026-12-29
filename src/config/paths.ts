@@ -24,6 +24,21 @@ export function getDataRoot(): string {
   return Bun.isStandaloneExecutable ? import.meta.dir : joinPath(import.meta.dir, '..', 'data');
 }
 
+/** Get the directory holding the code generation templates */
+export function getTemplatesDir(): string {
+  return joinPath(getDataRoot(), 'templates');
+}
+
+/** Get the directory holding the files that are copied to a new workspace */
+export function getWorkspaceDataDir(): string {
+  return joinPath(getDataRoot(), 'workspace');
+}
+
+/** Get the directory holding the problems that the user added */
+export function getCustomProblemsPath(): string {
+  return joinPath(getConfigPaths().data, 'problems');
+}
+
 /**
  * Get all application-specific paths
  */

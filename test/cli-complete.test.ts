@@ -23,6 +23,7 @@ import { getWorkspaceStructure, initWorkspace } from '../src/core/mod.ts';
 import type { SupportedLanguage } from '../src/types/global.ts';
 import { ProblemError } from '../src/utils/errors.ts';
 import { pathExists } from '../src/utils/fs.ts';
+import { WORKSPACE_DATA_DIR } from './helpers/paths.ts';
 
 describe('extractCompleteOptions', () => {
   it('should extract slug from first positional arg', () => {
@@ -96,7 +97,7 @@ describe('completeCommand', () => {
     await configManager.load();
     await configManager.updateConfig({ workspace: tempDir });
     // Initialize workspace structure
-    await initWorkspace(tempDir);
+    await initWorkspace(tempDir, WORKSPACE_DATA_DIR);
   });
 
   afterEach(async () => {
@@ -265,7 +266,7 @@ describe('resolveTargetProblem', () => {
     tempDir = await mkdtemp(join(tmpdir(), 'algo-trainer-'));
     await configManager.load();
     await configManager.updateConfig({ workspace: tempDir });
-    await initWorkspace(tempDir);
+    await initWorkspace(tempDir, WORKSPACE_DATA_DIR);
   });
 
   afterEach(async () => {
@@ -328,7 +329,7 @@ describe('validateCompletion', () => {
     tempDir = await mkdtemp(join(tmpdir(), 'algo-trainer-'));
     await configManager.load();
     await configManager.updateConfig({ workspace: tempDir, language: 'cpp' });
-    await initWorkspace(tempDir);
+    await initWorkspace(tempDir, WORKSPACE_DATA_DIR);
   });
 
   afterEach(async () => {
@@ -352,7 +353,7 @@ describe('markCompleted', () => {
     tempDir = await mkdtemp(join(tmpdir(), 'algo-trainer-'));
     await configManager.load();
     await configManager.updateConfig({ workspace: tempDir });
-    await initWorkspace(tempDir);
+    await initWorkspace(tempDir, WORKSPACE_DATA_DIR);
   });
 
   afterEach(async () => {

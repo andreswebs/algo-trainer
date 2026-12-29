@@ -4,7 +4,7 @@
  * Handles loading configuration from environment variables with the AT_* prefix.
  * Environment variables take precedence over config file settings.
  *
- * @module cli/env
+ * @module config/env
  */
 
 import {

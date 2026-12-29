@@ -18,7 +18,7 @@
  * import { initWorkspace, getWorkspaceStructure } from './workspace/manager.ts';
  *
  * // Initialize a new workspace
- * await initWorkspace('/home/user/my-workspace');
+ * await initWorkspace('/home/user/my-workspace', dataDir);
  *
  * // Get workspace structure
  * const structure = getWorkspaceStructure('/home/user/my-workspace');
@@ -28,7 +28,6 @@
 
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { getDataRoot } from '../../config/paths.ts';
 import type { WorkspaceStructure } from '../../types/global.ts';
 import { createErrorContext, WorkspaceError } from '../../utils/errors.ts';
 import { createDirectory, pathExists } from '../../utils/fs.ts';
@@ -74,8 +73,8 @@ export function getWorkspaceStructure(root: string): WorkspaceStructure {
 /**
  * Write the tutor guide for AI coding agents, unless the workspace has an AGENTS.md
  */
-async function writeAgentGuide(root: string): Promise<void> {
-  const guide = await readFile(join(getDataRoot(), 'workspace', 'agent-guide.md'), 'utf8');
+async function writeAgentGuide(root: string, dataDir: string): Promise<void> {
+  const guide = await readFile(join(dataDir, 'agent-guide.md'), 'utf8');
   try {
     await writeFile(join(root, WORKSPACE_RULES.files.agentGuide), guide, { flag: 'wx' });
   } catch (error) {
@@ -98,6 +97,7 @@ async function writeAgentGuide(root: string): Promise<void> {
  * If directories or AGENTS.md already exist, they will not be modified.
  *
  * @param root - The root directory of the workspace (can be relative or absolute)
+ * @param dataDir - The directory holding the files that are copied to a new workspace
  * @returns Promise that resolves when all directories are created
  * @throws {ValidationError} If root is invalid
  * @throws {WorkspaceError} If directory creation fails
@@ -105,13 +105,13 @@ async function writeAgentGuide(root: string): Promise<void> {
  * @example
  * ```ts
  * // Initialize a new workspace
- * await initWorkspace('./my-workspace');
+ * await initWorkspace('./my-workspace', dataDir);
  *
  * // Safe to call again - won't fail if directories exist
- * await initWorkspace('./my-workspace');
+ * await initWorkspace('./my-workspace', dataDir);
  * ```
  */
-export async function initWorkspace(root: string): Promise<void> {
+export async function initWorkspace(root: string, dataDir: string): Promise<void> {
   try {
     // Get workspace structure (validates root directory)
     const structure = getWorkspaceStructure(root);
@@ -133,7 +133,7 @@ export async function initWorkspace(root: string): Promise<void> {
       await createDirectory(dir);
     }
 
-    await writeAgentGuide(structure.root);
+    await writeAgentGuide(structure.root, dataDir);
   } catch (error) {
     // If it's a ValidationError, let it propagate (from getWorkspaceStructure)
     if (error instanceof Error && error.name === 'ValidationError') {

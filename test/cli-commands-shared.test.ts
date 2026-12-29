@@ -21,6 +21,7 @@ import { initWorkspace } from '../src/core/mod.ts';
 import type { Problem } from '../src/types/global.ts';
 import { WorkspaceError } from '../src/utils/errors.ts';
 import { assertRejectsWith } from './helpers/assert.ts';
+import { WORKSPACE_DATA_DIR } from './helpers/paths.ts';
 
 describe('requireWorkspace', () => {
   let tempDir: string;
@@ -39,7 +40,7 @@ describe('requireWorkspace', () => {
 
   it('should return workspace structure for initialized workspace', async () => {
     // Initialize workspace
-    await initWorkspace(tempDir);
+    await initWorkspace(tempDir, WORKSPACE_DATA_DIR);
 
     // Test requireWorkspace
     const structure = await requireWorkspace(tempDir);
@@ -86,7 +87,7 @@ describe('requireWorkspace', () => {
     });
 
     it('should fall back to an initialized current directory', async () => {
-      await initWorkspace(tempDir);
+      await initWorkspace(tempDir, WORKSPACE_DATA_DIR);
 
       const structure = await requireWorkspace();
 

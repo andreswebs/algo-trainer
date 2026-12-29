@@ -10,6 +10,7 @@ import { deepStrictEqual, ok } from 'node:assert/strict';
 import { ProblemManager } from '../../../src/core/mod.ts';
 import { renderExtraTemplate, renderTemplate } from '../../../src/core/problem/templates.ts';
 import { SUPPORTED_LANGUAGES } from '../../../src/types/global.ts';
+import { TEMPLATES_DIR } from '../../helpers/paths.ts';
 
 const manager = new ProblemManager({ loadCustomProblems: false });
 await manager.init();
@@ -39,6 +40,7 @@ for (const problem of manager.list().problems) {
               includeTypes: true,
               includeExample: false,
             },
+            templatesDir: TEMPLATES_DIR,
           },
           'solution',
         );
@@ -85,6 +87,7 @@ for (const problem of manager.list().problems) {
         includeTypes: true,
         includeExample: false,
       },
+      templatesDir: TEMPLATES_DIR,
     } as const;
     for (const file of ['input.tpl', 'expected.tpl']) {
       ok((await renderExtraTemplate(context, file)).trim(), file);

@@ -8,8 +8,6 @@
  * @module core/problem/database
  */
 
-import { join } from 'node:path';
-import { getConfigPaths } from '../../config/paths.ts';
 import { getAllProblemSlugs, getProblemJson } from '../../data/problems.generated.ts';
 import type { Difficulty, Problem } from '../../types/global.ts';
 import { createErrorContext, ProblemError } from '../../utils/errors.ts';
@@ -28,14 +26,14 @@ export interface ProblemDatabaseOptions {
   builtInPath?: string;
 
   /**
-   * Whether to load custom user problems from XDG data home.
+   * Whether to load the custom user problems in `customPath`.
    * Default: true
    */
   loadCustomProblems?: boolean;
 
   /**
-   * Custom path for user problems. If not specified, uses XDG data home.
-   * Primarily useful for testing.
+   * Directory of the custom user problems. Without it there are only built-in problems, and a
+   * problem cannot be added, updated or removed.
    */
   customPath?: string;
 
@@ -110,13 +108,8 @@ export class ProblemDatabase {
     }
     problems.push(...builtIn);
 
-    if (loadCustomProblems) {
-      const customProblemsPath = customPath ?? getCustomProblemsPath();
-      const custom = await loadCustomUserProblems(
-        customProblemsPath,
-        customProblemErrorBehavior,
-        tracker,
-      );
+    if (loadCustomProblems && customPath) {
+      const custom = await loadCustomUserProblems(customPath, customProblemErrorBehavior, tracker);
       problems.push(...custom);
     }
 
@@ -228,14 +221,6 @@ export class ProblemDatabase {
   hasSlug(slug: string): boolean {
     return this.indices.bySlug.has(slug);
   }
-}
-
-/**
- * Get the path to custom user problems directory
- */
-export function getCustomProblemsPath(): string {
-  const paths = getConfigPaths();
-  return join(paths.data, 'problems');
 }
 
 /**

@@ -34,6 +34,7 @@
  *   workspaceRoot: '/home/user/workspace',
  *   language: 'cpp',
  *   templateStyle: 'documented',
+ *   templatesDir,
  *   overwritePolicy: 'skip',
  * });
  * ```
@@ -83,6 +84,8 @@ export interface GenerateProblemFilesOptions {
   language: SupportedLanguage;
   /** Template style */
   templateStyle: UserPreferences['templateStyle'];
+  /** Directory holding the templates of all languages */
+  templatesDir: string;
   /** Overwrite policy for existing files (default: 'skip') */
   overwritePolicy?: OverwritePolicy;
   /** Whether to include imports in templates (default: true) */
@@ -150,6 +153,7 @@ export interface GenerationResult {
  *   workspaceRoot: '/workspace',
  *   language: 'cpp',
  *   templateStyle: 'documented',
+ *   templatesDir,
  *   overwritePolicy: 'skip',
  * });
  *
@@ -165,6 +169,7 @@ async function buildArtifacts(
     problem,
     language,
     templateStyle,
+    templatesDir,
     includeImports = true,
     includeTypes = true,
     includeExample = false,
@@ -177,7 +182,7 @@ async function buildArtifacts(
     includeTypes,
     includeExample,
   };
-  const context: TemplateContext = { problem, config: templateConfig };
+  const context: TemplateContext = { problem, config: templateConfig, templatesDir };
   const { solution, readme } = await renderAllTemplates(context);
 
   const artifacts: Artifact[] = [
@@ -191,7 +196,7 @@ async function buildArtifacts(
     artifacts.push({ path: join(paths.dir, output), name: output, content });
   }
   for (const { source, output } of sharedFiles) {
-    const content = await readSharedAsset(language, source);
+    const content = await readSharedAsset(templatesDir, language, source);
     artifacts.push({ path: join(paths.dir, output), name: output, content });
   }
 

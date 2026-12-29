@@ -21,6 +21,7 @@ import { type Problem, SUPPORTED_LANGUAGES } from '../../../src/types/global.ts'
 import { WorkspaceError } from '../../../src/utils/errors.ts';
 import { pathExists } from '../../../src/utils/fs.ts';
 import { assertRejectsWith } from '../../helpers/assert.ts';
+import { TEMPLATES_DIR } from '../../helpers/paths.ts';
 
 // Test fixtures
 const mockProblem: Problem = {
@@ -91,6 +92,7 @@ test('generateProblemFiles - generates all files successfully', async () => {
       workspaceRoot,
       language: 'cpp',
       templateStyle: 'minimal',
+      templatesDir: TEMPLATES_DIR,
       overwritePolicy: 'skip',
     };
 
@@ -120,6 +122,7 @@ test('generateProblemFiles - solution file contains problem title', async () => 
       workspaceRoot,
       language: 'cpp',
       templateStyle: 'documented',
+      templatesDir: TEMPLATES_DIR,
     };
 
     await generateProblemFiles(options);
@@ -142,6 +145,7 @@ test('generateProblemFiles - README contains problem description', async () => {
       workspaceRoot,
       language: 'cpp',
       templateStyle: 'documented',
+      templatesDir: TEMPLATES_DIR,
     };
 
     await generateProblemFiles(options);
@@ -165,6 +169,7 @@ test('generateProblemFiles - metadata file contains correct data', async () => {
       workspaceRoot,
       language: 'cpp',
       templateStyle: 'documented',
+      templatesDir: TEMPLATES_DIR,
     };
 
     await generateProblemFiles(options);
@@ -193,6 +198,7 @@ test('generateProblemFiles - overwritePolicy skip skips existing files', async (
       workspaceRoot,
       language: 'cpp',
       templateStyle: 'minimal',
+      templatesDir: TEMPLATES_DIR,
       overwritePolicy: 'skip',
     };
 
@@ -219,6 +225,7 @@ test('generateProblemFiles - overwritePolicy overwrite replaces files', async ()
       workspaceRoot,
       language: 'cpp',
       templateStyle: 'minimal',
+      templatesDir: TEMPLATES_DIR,
       overwritePolicy: 'overwrite',
     };
 
@@ -252,6 +259,7 @@ test('generateProblemFiles - overwritePolicy error throws on existing files', as
       workspaceRoot,
       language: 'cpp',
       templateStyle: 'minimal',
+      templatesDir: TEMPLATES_DIR,
       overwritePolicy: 'skip',
     };
 
@@ -286,6 +294,7 @@ test('generateProblemFiles - works for every supported language', async () => {
         workspaceRoot,
         language,
         templateStyle: 'minimal',
+        templatesDir: TEMPLATES_DIR,
       };
 
       const result = await generateProblemFiles(options);
@@ -308,6 +317,7 @@ test('generateProblemFiles - handles different template styles', async () => {
         workspaceRoot,
         language: 'cpp',
         templateStyle: style,
+        templatesDir: TEMPLATES_DIR,
       };
 
       const result = await generateProblemFiles(options);
@@ -333,6 +343,7 @@ test('problemExists - returns true when problem exists', async () => {
       workspaceRoot,
       language: 'cpp',
       templateStyle: 'minimal',
+      templatesDir: TEMPLATES_DIR,
     };
 
     await generateProblemFiles(options);
@@ -364,6 +375,7 @@ test('getProblemMetadata - returns metadata for existing problem', async () => {
       workspaceRoot,
       language: 'cpp',
       templateStyle: 'documented',
+      templatesDir: TEMPLATES_DIR,
     };
 
     await generateProblemFiles(options);
@@ -401,6 +413,7 @@ test('generateProblemFiles - creates problem directory structure', async () => {
       workspaceRoot,
       language: 'cpp',
       templateStyle: 'minimal',
+      templatesDir: TEMPLATES_DIR,
     };
 
     const result = await generateProblemFiles(options);
@@ -443,6 +456,7 @@ test('generateProblemFiles - handles problem with minimal data', async () => {
       workspaceRoot,
       language: 'cpp',
       templateStyle: 'minimal',
+      templatesDir: TEMPLATES_DIR,
     };
 
     const result = await generateProblemFiles(options);
@@ -476,6 +490,7 @@ test('generateProblemFiles - handles special characters in workspace path', asyn
       workspaceRoot,
       language: 'cpp',
       templateStyle: 'minimal',
+      templatesDir: TEMPLATES_DIR,
     };
 
     const result = await generateProblemFiles(options);
@@ -503,6 +518,7 @@ test('generateProblemFiles - uses platform-specific path separators', async () =
       workspaceRoot,
       language: 'cpp',
       templateStyle: 'minimal',
+      templatesDir: TEMPLATES_DIR,
     };
 
     const result = await generateProblemFiles(options);
@@ -532,6 +548,7 @@ test('generateProblemFiles - file extensions match language', async () => {
         workspaceRoot,
         language,
         templateStyle: 'minimal',
+        templatesDir: TEMPLATES_DIR,
       };
 
       const result = await generateProblemFiles(options);
@@ -561,6 +578,7 @@ test('generateProblemFiles - cpp scaffolds exactly the solution, readme, metadat
       workspaceRoot,
       language: 'cpp',
       templateStyle: 'documented',
+      templatesDir: TEMPLATES_DIR,
     });
 
     deepStrictEqual(result.success, true);
@@ -627,6 +645,7 @@ test('generateProblemFiles - cpp falls back to a TODO signature when problem.sig
       workspaceRoot,
       language: 'cpp',
       templateStyle: 'minimal',
+      templatesDir: TEMPLATES_DIR,
     });
 
     deepStrictEqual(result.success, true);

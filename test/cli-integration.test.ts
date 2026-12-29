@@ -20,8 +20,8 @@ import { hintCommand } from '../src/cli/commands/hint.ts';
 import { initCommand } from '../src/cli/commands/init.ts';
 import { listCommand } from '../src/cli/commands/list.ts';
 import { progressCommand } from '../src/cli/commands/progress.ts';
-import { ENV_VARS } from '../src/cli/env.ts';
 import { ExitCode } from '../src/cli/exit-codes.ts';
+import { ENV_VARS } from '../src/config/env.ts';
 // Import utilities
 import { configManager } from '../src/config/manager.ts';
 import {

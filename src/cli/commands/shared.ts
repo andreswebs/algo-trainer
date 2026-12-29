@@ -9,6 +9,7 @@
  */
 
 import { configManager } from '../../config/manager.ts';
+import { getCustomProblemsPath } from '../../config/paths.ts';
 import { getWorkspaceStructure, isWorkspaceInitialized, ProblemManager } from '../../core/mod.ts';
 import type { Problem, WorkspaceStructure } from '../../types/global.ts';
 import { createErrorContext, ProblemError, WorkspaceError } from '../../utils/errors.ts';
@@ -102,7 +103,7 @@ export async function requireWorkspace(workspaceRoot?: string): Promise<Workspac
  */
 export async function requireProblemManager(): Promise<ProblemManager> {
   try {
-    const manager = new ProblemManager();
+    const manager = new ProblemManager({ customPath: getCustomProblemsPath() });
     await manager.init();
     return manager;
   } catch (error) {

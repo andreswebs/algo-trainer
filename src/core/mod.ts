@@ -26,7 +26,7 @@
  * const problem = manager.getBySlug('two-sum');
  *
  * // 3. Set up workspace
- * await initWorkspace('/path/to/workspace');
+ * await initWorkspace('/path/to/workspace', dataDir);
  *
  * // 4. Generate problem files
  * const result = await generateProblemFiles({
@@ -34,6 +34,7 @@
  *   workspaceRoot: '/path/to/workspace',
  *   language: 'cpp',
  *   templateStyle: 'documented',
+ *   templatesDir,
  * });
  * ```
  *
@@ -94,7 +95,7 @@
  *
  * async function initializeWorkspace(path: string) {
  *   // Create workspace directories
- *   await initWorkspace(path);
+ *   await initWorkspace(path, dataDir);
  *
  *   // Get structure for reference
  *   const structure = getWorkspaceStructure(path);
@@ -137,7 +138,7 @@
  * - `remove(idOrSlug: string): Promise<void>` - Remove problem
  *
  * #### Workspace Management
- * - `initWorkspace(root: string): Promise<void>` - Initialize workspace
+ * - `initWorkspace(root: string, dataDir: string): Promise<void>` - Initialize workspace
  * - `getWorkspaceStructure(root: string): WorkspaceStructure` - Get workspace paths
  * - `isWorkspaceInitialized(root: string): Promise<boolean>` - Check if initialized
  *

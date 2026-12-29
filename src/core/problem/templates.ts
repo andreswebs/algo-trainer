@@ -9,7 +9,6 @@
 
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { getDataRoot } from '../../config/paths.ts';
 import type {
   Problem,
   SupportedLanguage,
@@ -32,6 +31,8 @@ export interface TemplateContext {
   problem: Problem;
   /** Template configuration */
   config: TemplateConfig;
+  /** Directory holding the templates of all languages */
+  templatesDir: string;
   /** Additional custom placeholders (optional) */
   customPlaceholders?: Record<string, string>;
 }
@@ -59,25 +60,23 @@ interface PlaceholderValues {
 }
 
 /**
- * Get the base templates directory path
- */
-function getTemplatesBaseDir(): string {
-  return join(getDataRoot(), 'templates');
-}
-
-/**
  * Resolve a path inside the language's `_shared/` directory.
  *
  * Used for files that are not style-specific (e.g. CMakeLists.txt, input.txt,
  * leetcode.hpp for cpp). Does NOT validate existence — callers handle that.
  */
-export function resolveSharedTemplatePath(language: SupportedLanguage, fileName: string): string {
-  return join(getTemplatesBaseDir(), language, '_shared', fileName);
+export function resolveSharedTemplatePath(
+  templatesDir: string,
+  language: SupportedLanguage,
+  fileName: string,
+): string {
+  return join(templatesDir, language, '_shared', fileName);
 }
 
 /**
  * Resolve the template file path for a given language, style, and kind
  *
+ * @param templatesDir - The directory holding all templates
  * @param language - The programming language
  * @param style - The template style (minimal, documented, comprehensive)
  * @param kind - The template kind (solution, readme)
@@ -87,17 +86,17 @@ export function resolveSharedTemplatePath(language: SupportedLanguage, fileName:
  *
  * @example
  * ```ts
- * const path = await resolveTemplatePath('cpp', 'minimal', 'solution');
- * // Returns: /path/to/src/data/templates/cpp/minimal/solution.tpl
+ * const path = await resolveTemplatePath(templatesDir, 'cpp', 'minimal', 'solution');
+ * // Returns: <templatesDir>/cpp/minimal/solution.tpl
  * ```
  */
 export async function resolveTemplatePath(
+  templatesDir: string,
   language: SupportedLanguage,
   style: UserPreferences['templateStyle'],
   kind: TemplateKind,
 ): Promise<string> {
-  const baseDir = getTemplatesBaseDir();
-  const templatePath = join(baseDir, language, style, `${kind}.tpl`);
+  const templatePath = join(templatesDir, language, style, `${kind}.tpl`);
 
   if (!(await pathExists(templatePath))) {
     throw new TemplateError(
@@ -489,6 +488,7 @@ export function replacePlaceholders(
  *     includeTypes: true,
  *     includeExample: false,
  *   },
+ *   templatesDir,
  * };
  *
  * const solutionCode = await renderTemplate(context, 'solution');
@@ -501,6 +501,7 @@ export async function renderTemplate(
   try {
     // Resolve template path
     const templatePath = await resolveTemplatePath(
+      context.templatesDir,
       context.config.language,
       context.config.style,
       kind,
@@ -550,7 +551,11 @@ export async function renderExtraTemplate(
   fileName: string,
 ): Promise<string> {
   try {
-    const templatePath = resolveSharedTemplatePath(context.config.language, fileName);
+    const templatePath = resolveSharedTemplatePath(
+      context.templatesDir,
+      context.config.language,
+      fileName,
+    );
 
     if (!(await pathExists(templatePath))) {
       throw new TemplateError(
@@ -592,10 +597,11 @@ export async function renderExtraTemplate(
  * @throws {TemplateError} If the asset file is missing.
  */
 export async function readSharedAsset(
+  templatesDir: string,
   language: SupportedLanguage,
   fileName: string,
 ): Promise<string> {
-  const assetPath = resolveSharedTemplatePath(language, fileName);
+  const assetPath = resolveSharedTemplatePath(templatesDir, language, fileName);
 
   if (!(await pathExists(assetPath))) {
     throw new TemplateError(

@@ -7,7 +7,6 @@
  * @module config/manager
  */
 
-import { type EnvConfig, getEnvConfigPath, loadEnvConfig } from '../cli/env.ts';
 import {
   type Config,
   isSupportedLanguage,
@@ -19,6 +18,7 @@ import { ConfigError, createErrorContext } from '../utils/errors.ts';
 import { createDirectory, pathExists, readJsonFile, writeJsonFile } from '../utils/fs.ts';
 import { logger } from '../utils/output.ts';
 import { validateConfig, validateOrThrow } from '../utils/validation.ts';
+import { type EnvConfig, getEnvConfigPath, loadEnvConfig } from './env.ts';
 import { getConfigFilePaths, getConfigPaths } from './paths.ts';
 import { DEFAULT_CONFIG } from './types.ts';
 

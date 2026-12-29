@@ -17,6 +17,7 @@ import {
 import { ValidationError } from '../src/utils/errors.ts';
 import { pathExists, remove } from '../src/utils/fs.ts';
 import { assertRejectsWith } from './helpers/assert.ts';
+import { WORKSPACE_DATA_DIR } from './helpers/paths.ts';
 
 // =============================================================================
 // Test Setup and Cleanup
@@ -102,7 +103,7 @@ test('initWorkspace - creates all required directories', async () => {
     const workspaceRoot = join(tempDir, 'test-workspace');
 
     // Initialize workspace
-    await initWorkspace(workspaceRoot);
+    await initWorkspace(workspaceRoot, WORKSPACE_DATA_DIR);
 
     // Verify all directories exist
     const structure = getWorkspaceStructure(workspaceRoot);
@@ -122,8 +123,8 @@ test('initWorkspace - is idempotent (can be called multiple times)', async () =>
     const workspaceRoot = join(tempDir, 'test-workspace');
 
     // Initialize workspace twice
-    await initWorkspace(workspaceRoot);
-    await initWorkspace(workspaceRoot);
+    await initWorkspace(workspaceRoot, WORKSPACE_DATA_DIR);
+    await initWorkspace(workspaceRoot, WORKSPACE_DATA_DIR);
 
     // Should still have all directories
     const structure = getWorkspaceStructure(workspaceRoot);
@@ -137,7 +138,7 @@ test('initWorkspace - is idempotent (can be called multiple times)', async () =>
 test('initWorkspace - writes a tutor guide for AI agents', async () => {
   const tempDir = await createTempDir();
   try {
-    await initWorkspace(tempDir);
+    await initWorkspace(tempDir, WORKSPACE_DATA_DIR);
 
     const guide = await readFile(join(tempDir, 'AGENTS.md'), 'utf8');
     match(guide, /^# Tutor Guide for AI Agents$/m);
@@ -151,7 +152,7 @@ test('initWorkspace - keeps an existing AGENTS.md', async () => {
   try {
     await writeFile(join(tempDir, 'AGENTS.md'), 'my rules');
 
-    await initWorkspace(tempDir);
+    await initWorkspace(tempDir, WORKSPACE_DATA_DIR);
 
     deepStrictEqual(await readFile(join(tempDir, 'AGENTS.md'), 'utf8'), 'my rules');
   } finally {
@@ -172,7 +173,7 @@ test('initWorkspace - works with relative paths', async () => {
       process.chdir(tempDir);
 
       // Initialize with relative path
-      await initWorkspace(`./${workspaceName}`);
+      await initWorkspace(`./${workspaceName}`, WORKSPACE_DATA_DIR);
 
       // Verify directories exist
       deepStrictEqual(await pathExists(workspaceRoot), true);
@@ -187,12 +188,16 @@ test('initWorkspace - works with relative paths', async () => {
 });
 
 test('initWorkspace - throws ValidationError for empty root', async () => {
-  await assertRejectsWith(async () => await initWorkspace(''), ValidationError, 'cannot be empty');
+  await assertRejectsWith(
+    async () => await initWorkspace('', WORKSPACE_DATA_DIR),
+    ValidationError,
+    'cannot be empty',
+  );
 });
 
 test('initWorkspace - throws ValidationError for invalid path', async () => {
   await assertRejectsWith(
-    async () => await initWorkspace('/home/user/../../../etc'),
+    async () => await initWorkspace('/home/user/../../../etc', WORKSPACE_DATA_DIR),
     ValidationError,
     'path traversal',
   );
@@ -208,7 +213,7 @@ test('isWorkspaceInitialized - returns true for initialized workspace', async ()
     const workspaceRoot = join(tempDir, 'test-workspace');
 
     // Initialize workspace
-    await initWorkspace(workspaceRoot);
+    await initWorkspace(workspaceRoot, WORKSPACE_DATA_DIR);
 
     // Check if initialized
     const initialized = await isWorkspaceInitialized(workspaceRoot);
@@ -270,7 +275,7 @@ test('integration - complete workspace lifecycle', async () => {
     deepStrictEqual(initialState, false);
 
     // 2. Initialize workspace
-    await initWorkspace(workspaceRoot);
+    await initWorkspace(workspaceRoot, WORKSPACE_DATA_DIR);
 
     // 3. Check state after initialization
     const afterInitState = await isWorkspaceInitialized(workspaceRoot);
@@ -294,7 +299,7 @@ test('integration - workspace can be re-initialized after partial deletion', asy
     const workspaceRoot = join(tempDir, 'reinit-workspace');
 
     // Initialize workspace
-    await initWorkspace(workspaceRoot);
+    await initWorkspace(workspaceRoot, WORKSPACE_DATA_DIR);
 
     // Delete some directories
     await remove(join(workspaceRoot, 'completed'), { recursive: true });
@@ -305,7 +310,7 @@ test('integration - workspace can be re-initialized after partial deletion', asy
     deepStrictEqual(partialState, false);
 
     // Re-initialize workspace (should recreate missing directories)
-    await initWorkspace(workspaceRoot);
+    await initWorkspace(workspaceRoot, WORKSPACE_DATA_DIR);
 
     // Check state (should be true)
     const finalState = await isWorkspaceInitialized(workspaceRoot);

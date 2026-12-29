@@ -26,6 +26,7 @@ import { ExitCode } from '../src/cli/exit-codes.ts';
 import type { Args } from '../src/cli/types.ts';
 import { configManager } from '../src/config/manager.ts';
 import { initWorkspace } from '../src/core/mod.ts';
+import { WORKSPACE_DATA_DIR } from './helpers/paths.ts';
 
 // Helper to capture console output
 class ConsoleCapture {
@@ -146,7 +147,7 @@ describe('progressCommand', () => {
 
   it('should show empty progress for initialized empty workspace', async () => {
     // Initialize workspace
-    await initWorkspace(tempDir);
+    await initWorkspace(tempDir, WORKSPACE_DATA_DIR);
 
     capture.start();
     const result = await progressCommand({ _: [] });
@@ -163,7 +164,7 @@ describe('progressCommand', () => {
 
   it('should display by difficulty breakdown', async () => {
     // Initialize workspace
-    await initWorkspace(tempDir);
+    await initWorkspace(tempDir, WORKSPACE_DATA_DIR);
 
     capture.start();
     const result = await progressCommand({ _: [] });
@@ -180,7 +181,7 @@ describe('progressCommand', () => {
 
   it('should show categories with --category flag', async () => {
     // Initialize workspace
-    await initWorkspace(tempDir);
+    await initWorkspace(tempDir, WORKSPACE_DATA_DIR);
 
     capture.start();
     const result = await progressCommand({ _: [], category: true });
@@ -194,7 +195,7 @@ describe('progressCommand', () => {
 
   it('should show detailed view with --detailed flag', async () => {
     // Initialize workspace
-    await initWorkspace(tempDir);
+    await initWorkspace(tempDir, WORKSPACE_DATA_DIR);
 
     capture.start();
     const result = await progressCommand({ _: [], detailed: true });
@@ -209,7 +210,7 @@ describe('progressCommand', () => {
 
   it('should output JSON with --json flag', async () => {
     // Initialize workspace
-    await initWorkspace(tempDir);
+    await initWorkspace(tempDir, WORKSPACE_DATA_DIR);
 
     capture.start();
     const result = await progressCommand({ _: [], json: true });
@@ -229,7 +230,7 @@ describe('progressCommand', () => {
 
   it('should count current problems when they exist', async () => {
     // Initialize workspace
-    await initWorkspace(tempDir);
+    await initWorkspace(tempDir, WORKSPACE_DATA_DIR);
 
     // Create a fake problem in current directory
     const problemDir = join(tempDir, 'problems', 'test-problem');
@@ -256,7 +257,7 @@ describe('progressCommand', () => {
 
   it('should count completed problems when they exist', async () => {
     // Initialize workspace
-    await initWorkspace(tempDir);
+    await initWorkspace(tempDir, WORKSPACE_DATA_DIR);
 
     // Create a fake problem in completed directory
     const problemDir = join(tempDir, 'completed', 'test-problem');
@@ -283,7 +284,7 @@ describe('progressCommand', () => {
 
   it('should count both current and completed problems', async () => {
     // Initialize workspace
-    await initWorkspace(tempDir);
+    await initWorkspace(tempDir, WORKSPACE_DATA_DIR);
 
     // Create current problem
     const currentDir = join(tempDir, 'problems', 'current-problem');
@@ -332,7 +333,7 @@ describe('progressCommand', () => {
 
   it('should calculate completion percentage correctly', async () => {
     // Initialize workspace
-    await initWorkspace(tempDir);
+    await initWorkspace(tempDir, WORKSPACE_DATA_DIR);
 
     capture.start();
     const result = await progressCommand({ _: [] });

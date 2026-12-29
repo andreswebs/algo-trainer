@@ -27,6 +27,7 @@ import {
 import type { Problem, SupportedLanguage } from '../../../src/types/global.ts';
 import { TemplateError } from '../../../src/utils/errors.ts';
 import { assertRejectsWith } from '../../helpers/assert.ts';
+import { TEMPLATES_DIR } from '../../helpers/paths.ts';
 
 // Test fixtures
 const mockProblem: Problem = {
@@ -274,7 +275,7 @@ test('replacePlaceholders - handles no placeholders', () => {
 test('resolveTemplatePath - throws error for non-existent template', async () => {
   await assertRejectsWith(
     async () => {
-      await resolveTemplatePath('cpp', 'minimal', 'nonexistent' as TemplateKind);
+      await resolveTemplatePath(TEMPLATES_DIR, 'cpp', 'minimal', 'nonexistent' as TemplateKind);
     },
     TemplateError,
     'Template file not found',
@@ -288,6 +289,7 @@ test('renderTemplate - renders template with problem data', async () => {
   const context: TemplateContext = {
     problem: mockProblem,
     config: mockTemplateConfig,
+    templatesDir: TEMPLATES_DIR,
   };
 
   // This will fail if templates don't exist, which is expected in test environment
@@ -304,6 +306,7 @@ test('renderAllTemplates - renders all template types', async () => {
   const context: TemplateContext = {
     problem: mockProblem,
     config: mockTemplateConfig,
+    templatesDir: TEMPLATES_DIR,
   };
 
   // This will fail if templates don't exist, which is expected in test environment
@@ -325,6 +328,7 @@ test('renderTemplate - handles rendering errors gracefully', async () => {
       includeTypes: true,
       includeExample: false,
     },
+    templatesDir: TEMPLATES_DIR,
   };
 
   await rejects(async () => {

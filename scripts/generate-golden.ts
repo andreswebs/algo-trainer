@@ -10,6 +10,7 @@
 import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
+import { getTemplatesDir } from '../src/config/paths.ts';
 import { ProblemManager } from '../src/core/problem/manager.ts';
 import { generateProblemFiles } from '../src/core/workspace/generation.ts';
 import { writeTextFile } from '../src/utils/fs.ts';
@@ -61,7 +62,13 @@ export async function generateProblemDirectories(): Promise<Map<string, string>>
     for (const templateStyle of STYLES) {
       const workspaceRoot = join(root, templateStyle);
       for (const problem of problems) {
-        await generateProblemFiles({ problem, workspaceRoot, language: 'cpp', templateStyle });
+        await generateProblemFiles({
+          problem,
+          workspaceRoot,
+          language: 'cpp',
+          templateStyle,
+          templatesDir: getTemplatesDir(),
+        });
       }
       for (const [file, content] of await readTree(join(workspaceRoot, 'problems'))) {
         files.set(join(templateStyle, file), content);

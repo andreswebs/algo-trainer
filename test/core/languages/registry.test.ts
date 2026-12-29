@@ -13,20 +13,24 @@ import {
 } from '../../../src/core/problem/templates.ts';
 import { SUPPORTED_LANGUAGES } from '../../../src/types/global.ts';
 import { pathExists } from '../../../src/utils/fs.ts';
+import { TEMPLATES_DIR } from '../../helpers/paths.ts';
 
 for (const language of SUPPORTED_LANGUAGES) {
   describe(`language registry - ${language}`, () => {
     for (const style of ['minimal', 'documented', 'comprehensive'] as const) {
       it(`has solution and readme templates in the ${style} style`, async () => {
-        await resolveTemplatePath(language, style, 'solution');
-        await resolveTemplatePath(language, style, 'readme');
+        await resolveTemplatePath(TEMPLATES_DIR, language, style, 'solution');
+        await resolveTemplatePath(TEMPLATES_DIR, language, style, 'readme');
       });
     }
 
     it('has every extra and shared file', async () => {
       const { extraFiles, sharedFiles } = LANGUAGES[language];
       for (const { source } of [...extraFiles, ...sharedFiles]) {
-        ok(await pathExists(resolveSharedTemplatePath(language, source)), `missing ${source}`);
+        ok(
+          await pathExists(resolveSharedTemplatePath(TEMPLATES_DIR, language, source)),
+          `missing ${source}`,
+        );
       }
     });
 

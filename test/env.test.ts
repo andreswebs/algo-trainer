@@ -6,7 +6,7 @@
 
 import { describe, it } from 'bun:test';
 import { deepStrictEqual, ok } from 'node:assert/strict';
-import { ENV_VARS, getEnvVarDocumentation, loadEnvConfig } from '../src/cli/env.ts';
+import { ENV_VARS, getEnvVarDocumentation, loadEnvConfig } from '../src/config/env.ts';
 import { SUPPORTED_LANGUAGES } from '../src/types/global.ts';
 
 describe('Environment Variable Configuration', () => {

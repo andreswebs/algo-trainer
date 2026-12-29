@@ -7,6 +7,7 @@
  */
 
 import { parseArgs } from '@std/cli/parse-args';
+import { getEnvVarDocumentation, validateEnvironmentVariables } from '../config/env.ts';
 import { initializeConfig } from '../config/manager.ts';
 import type { UserPreferences } from '../types/global.ts';
 import { formatError } from '../utils/errors.ts';
@@ -19,7 +20,6 @@ import {
 } from '../utils/output.ts';
 import { VERSION } from '../version.ts';
 import { dispatch, getAvailableCommands } from './commands/mod.ts';
-import { getEnvVarDocumentation, validateEnvironmentVariables } from './env.ts';
 import { ExitCode, getExitCodeForError } from './exit-codes.ts';
 import { extractGlobalFlags, type GlobalFlags } from './types.ts';
 

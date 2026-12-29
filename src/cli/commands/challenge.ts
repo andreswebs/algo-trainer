@@ -8,7 +8,9 @@
 
 import { join } from 'node:path';
 import type { Args } from '@std/cli/parse-args';
+import { getEnvSeed } from '../../config/env.ts';
 import { configManager } from '../../config/manager.ts';
+import { getTemplatesDir, getWorkspaceDataDir } from '../../config/paths.ts';
 import {
   generateProblemFiles,
   getWorkspaceStructure,
@@ -29,7 +31,6 @@ import {
 import { ProblemError, WorkspaceError } from '../../utils/errors.ts';
 import { logger } from '../../utils/output.ts';
 import { parseSeed, SEED_FORMAT } from '../../utils/seed.ts';
-import { getEnvSeed } from '../env.ts';
 import { ExitCode } from '../exit-codes.ts';
 import { promptDifficulty } from '../prompts.ts';
 import { showCommandHelp } from './help.ts';
@@ -200,7 +201,7 @@ async function ensureWorkspaceInitialized(workspaceRoot: string): Promise<void> 
   const initialized = await isWorkspaceInitialized(workspaceRoot);
   if (!initialized) {
     logger.info('Workspace not initialized. Initializing now...');
-    await initWorkspace(workspaceRoot);
+    await initWorkspace(workspaceRoot, getWorkspaceDataDir());
     logger.info(`Workspace initialized at: ${workspaceRoot}`);
   }
 }
@@ -241,6 +242,7 @@ async function prepareWorkspaceForChallenge(
     workspaceRoot,
     language,
     templateStyle: config.preferences.templateStyle,
+    templatesDir: getTemplatesDir(),
     overwritePolicy: force || exists ? 'overwrite' : 'skip',
   });
 

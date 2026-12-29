@@ -16,6 +16,7 @@ import {
   type TemplateContext,
 } from '../../../src/core/problem/templates.ts';
 import { type Problem, SUPPORTED_LANGUAGES } from '../../../src/types/global.ts';
+import { TEMPLATES_DIR } from '../../helpers/paths.ts';
 
 // Test problem with comprehensive data
 const testProblem: Problem = {
@@ -40,12 +41,12 @@ const testProblem: Problem = {
 };
 
 test('resolveTemplatePath - resolves existing C++ minimal template', async () => {
-  const path = await resolveTemplatePath('cpp', 'minimal', 'solution');
+  const path = await resolveTemplatePath(TEMPLATES_DIR, 'cpp', 'minimal', 'solution');
   ok(path.includes('cpp/minimal/solution.tpl'));
 });
 
 test('resolveTemplatePath - resolves existing C++ documented template', async () => {
-  const path = await resolveTemplatePath('cpp', 'documented', 'readme');
+  const path = await resolveTemplatePath(TEMPLATES_DIR, 'cpp', 'documented', 'readme');
   ok(path.includes('cpp/documented/readme.tpl'));
 });
 
@@ -59,6 +60,7 @@ test('renderTemplate - renders C++ minimal solution template', async () => {
       includeTypes: true,
       includeExample: false,
     },
+    templatesDir: TEMPLATES_DIR,
   };
 
   const rendered = await renderTemplate(context, 'solution');
@@ -89,6 +91,7 @@ for (const { name, override, method } of [
           includeTypes: true,
           includeExample: false,
         },
+        templatesDir: TEMPLATES_DIR,
       },
       'solution',
     );
@@ -108,6 +111,7 @@ test('renderTemplate - renders C++ minimal readme template', async () => {
       includeTypes: true,
       includeExample: false,
     },
+    templatesDir: TEMPLATES_DIR,
   };
 
   const rendered = await renderTemplate(context, 'readme');
@@ -132,6 +136,7 @@ test('renderTemplate - renders C++ comprehensive solution template', async () =>
       includeTypes: true,
       includeExample: false,
     },
+    templatesDir: TEMPLATES_DIR,
   };
 
   const rendered = await renderTemplate(context, 'solution');
@@ -153,6 +158,7 @@ test('renderAllTemplates - renders all C++ minimal templates', async () => {
       includeTypes: true,
       includeExample: false,
     },
+    templatesDir: TEMPLATES_DIR,
   };
 
   const { solution, readme } = await renderAllTemplates(context);
@@ -188,6 +194,7 @@ test('renderTemplate - handles problem without optional fields', async () => {
       includeTypes: true,
       includeExample: false,
     },
+    templatesDir: TEMPLATES_DIR,
   };
 
   const rendered = await renderTemplate(context, 'readme');
@@ -209,6 +216,7 @@ test('renderTemplate - uses custom placeholders when provided', async () => {
       includeTypes: true,
       includeExample: false,
     },
+    templatesDir: TEMPLATES_DIR,
     customPlaceholders: {
       DATE: '2025-01-14',
     },
@@ -231,6 +239,7 @@ test('renderAllTemplates - works for all supported languages (minimal style)', a
         includeTypes: true,
         includeExample: false,
       },
+      templatesDir: TEMPLATES_DIR,
     };
 
     const { solution, readme } = await renderAllTemplates(context);

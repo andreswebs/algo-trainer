@@ -16,9 +16,9 @@ import {
   updateHintTracking,
   validateHintLevel,
 } from '../src/cli/commands/hint.ts';
-import { ENV_VARS } from '../src/cli/env.ts';
 import { ExitCode } from '../src/cli/exit-codes.ts';
 import type { Args } from '../src/cli/types.ts';
+import { ENV_VARS } from '../src/config/env.ts';
 import { configManager } from '../src/config/manager.ts';
 import { getSolutionFileName } from '../src/core/workspace/files.ts';
 

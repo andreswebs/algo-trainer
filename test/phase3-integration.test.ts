@@ -36,6 +36,7 @@ import {
   renderTemplate,
   type SupportedLanguage,
 } from '../src/core/mod.ts';
+import { TEMPLATES_DIR, WORKSPACE_DATA_DIR } from './helpers/paths.ts';
 
 type _ExportedTypes = [
   _Difficulty,
@@ -93,7 +94,7 @@ test('PMS-020: Workspace operations work through single import', async () => {
 
   try {
     // Test workspace initialization
-    await initWorkspace(tempDir);
+    await initWorkspace(tempDir, WORKSPACE_DATA_DIR);
 
     // Verify workspace structure
     const structure = getWorkspaceStructure(tempDir);
@@ -118,7 +119,7 @@ test('PMS-020: File generation works through single import', async () => {
 
   try {
     // Initialize workspace
-    await initWorkspace(tempDir);
+    await initWorkspace(tempDir, WORKSPACE_DATA_DIR);
 
     // Get a problem
     const manager = new ProblemManager();
@@ -134,6 +135,7 @@ test('PMS-020: File generation works through single import', async () => {
       workspaceRoot: tempDir,
       language,
       templateStyle: 'documented',
+      templatesDir: TEMPLATES_DIR,
       overwritePolicy: 'skip',
     });
 
@@ -161,7 +163,7 @@ test('PMS-020: Typical Phase 3 command pattern works', async () => {
 
   try {
     // Step 1: Initialize workspace
-    await initWorkspace(tempDir);
+    await initWorkspace(tempDir, WORKSPACE_DATA_DIR);
 
     // Step 2: Initialize problem manager
     const manager = new ProblemManager();
@@ -182,6 +184,7 @@ test('PMS-020: Typical Phase 3 command pattern works', async () => {
         workspaceRoot: tempDir,
         language: 'cpp',
         templateStyle: 'minimal',
+        templatesDir: TEMPLATES_DIR,
         overwritePolicy: 'skip',
       });
 

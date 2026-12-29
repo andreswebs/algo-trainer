@@ -9,7 +9,7 @@ import { deepStrictEqual } from 'node:assert/strict';
 import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { ENV_VARS } from '../src/cli/env.ts';
+import { ENV_VARS } from '../src/config/env.ts';
 import { ConfigManager } from '../src/config/manager.ts';
 import { writeJsonFile } from '../src/utils/fs.ts';
 

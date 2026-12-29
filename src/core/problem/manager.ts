@@ -24,7 +24,7 @@ import { pathExists, remove as removeFile, writeTextFile } from '../../utils/fs.
 import { logger } from '../../utils/output.ts';
 import { seededIndex } from '../../utils/seed.ts';
 import { validateProblem } from '../../utils/validation.ts';
-import { getCustomProblemsPath, ProblemDatabase, type ProblemDatabaseOptions } from './database.ts';
+import { ProblemDatabase, type ProblemDatabaseOptions } from './database.ts';
 
 /**
  * Problem Manager class
@@ -49,6 +49,16 @@ export class ProblemManager {
    */
   private ensureInitialized(): void {
     this.requireDb();
+  }
+
+  private requireCustomPath(): string {
+    if (!this.options.customPath) {
+      throw new ProblemError(
+        'No directory for custom problems is set',
+        createErrorContext('requireCustomPath'),
+      );
+    }
+    return this.options.customPath;
   }
 
   private requireDb(): ProblemDatabase {
@@ -216,7 +226,7 @@ export class ProblemManager {
     newProblem.updatedAt = now();
 
     // 4. Write to file
-    const customPath = this.options.customPath || getCustomProblemsPath();
+    const customPath = this.requireCustomPath();
     const filePath = join(customPath, `${newProblem.slug}.json`);
 
     // Ensure we don't overwrite an existing file (redundant with db check, but safe)
@@ -253,7 +263,7 @@ export class ProblemManager {
     const batchIds = new Set<string>();
     const batchSlugs = new Set<string>();
 
-    const customPath = this.options.customPath || getCustomProblemsPath();
+    const customPath = this.requireCustomPath();
 
     // First pass: validate and check for uniqueness and file existence
     const preparedProblems: Array<{ problem: Problem; filePath: string }> = [];
@@ -350,7 +360,7 @@ export class ProblemManager {
     // We determine this by checking the file location or relying on DB metadata if we had it.
     // Since we don't store source path in Problem, we can re-derive it or assume
     // based on whether it exists in custom path.
-    const customPath = this.options.customPath || getCustomProblemsPath();
+    const customPath = this.requireCustomPath();
     const expectedOldPath = join(customPath, `${existing.slug}.json`);
 
     if (!(await pathExists(expectedOldPath))) {
@@ -433,7 +443,7 @@ export class ProblemManager {
       );
     }
 
-    const customPath = this.options.customPath || getCustomProblemsPath();
+    const customPath = this.requireCustomPath();
     const filePath = join(customPath, `${problem.slug}.json`);
 
     if (!(await pathExists(filePath))) {

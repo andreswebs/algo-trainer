@@ -145,6 +145,6 @@ bun test ./test/env-integration.test.ts
 
 ## Implementation Details
 
-- **Module:** `src/cli/env.ts`
+- **Module:** `src/config/env.ts`
 - **Integration:** `src/config/manager.ts`
 - **Tests:** `test/env.test.ts`, `test/env-integration.test.ts`
