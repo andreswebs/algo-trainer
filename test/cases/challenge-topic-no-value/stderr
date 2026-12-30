@@ -1,2 +1,3 @@
-❌ --topic requires a value
-ℹ️  Run "algo-trainer challenge --help" to see the flags
+error: a value is required for '--topic <TOPIC>' but none was supplied
+
+For more information, try '--help'.

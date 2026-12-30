@@ -1,3 +1,8 @@
+challenge-help
+challenge-help-short
+challenge-invalid-difficulty
+challenge-seed-invalid-empty
+challenge-topic-no-value
 config-help
 config-invalid-value
 config-missing-value
@@ -8,6 +13,7 @@ config-unsupported-language
 help
 help-command
 help-short
+init-help
 list-difficulty-invalid
 list-help
 list-limit-negative

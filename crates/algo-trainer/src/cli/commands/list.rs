@@ -3,16 +3,14 @@
 use problem_model::{Problem, to_json};
 use serde_json::json;
 
-use super::load_catalog;
+use super::{load_catalog, short_description};
 use crate::cli::args::ListArgs;
 use crate::cli::output::{Align, Column, Output};
 use crate::context::Context;
 use crate::error::{Error, Result};
 use crate::problem::{Query, QueryResult, filter};
-use crate::text::{truncate_utf16, utf16_len};
 
 const DEFAULT_LIMIT: usize = 20;
-const DESCRIPTION_LENGTH: usize = 100;
 
 /// `verbose` is the flag. The verbosity of the environment or the config file adds no details here.
 pub fn run(args: &ListArgs, verbose: bool, ctx: &mut Context) -> Result<()> {
@@ -99,14 +97,7 @@ fn print_table(result: &QueryResult, verbose: bool, output: &mut Output) {
 fn print_details(problem: &Problem, output: &mut Output) {
     output.log(&format!("{}:", problem.id));
     output.indented(|output| {
-        let description = &problem.description;
-        let more = if utf16_len(description) > DESCRIPTION_LENGTH {
-            "..."
-        } else {
-            ""
-        };
-        let start = truncate_utf16(description, DESCRIPTION_LENGTH);
-        output.log(&format!("Description: {start}{more}"));
+        output.log(&format!("Description: {}", short_description(problem)));
         if !problem.tags.is_empty() {
             output.log(&format!("Tags: {}", problem.tags.join(", ")));
         }

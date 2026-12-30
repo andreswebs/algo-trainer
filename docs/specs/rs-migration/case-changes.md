@@ -35,3 +35,9 @@ Each row is a case under `test/cases/` whose expected output is the output of th
 | `list-limit-negative` | 1 | 2 | clap words the usage error |
 | `list-help` | 1 | 2 | clap writes the help, on stdout, and the config file is not created before it |
 | `help-short` | 1 | 2 | clap writes the help, on stdout, and the config file is not created before it |
+| `challenge-help` | 1 | 3 | clap writes the help, on stdout, and the config file is not created before it |
+| `challenge-help-short` | 1 | 3 | clap writes the help, on stdout, and the config file is not created before it |
+| `init-help` | 1 | 3 | clap writes the help, on stdout, and the config file is not created before it |
+| `challenge-topic-no-value` | 1 | 3 | clap words the usage error |
+| `challenge-invalid-difficulty` | 1 | 3 | clap words the usage error |
+| `challenge-seed-invalid-empty` | 1 | 3 | clap words the usage error |

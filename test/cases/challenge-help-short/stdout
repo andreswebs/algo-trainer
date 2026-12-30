@@ -1,0 +1,31 @@
+Start a new coding challenge
+
+Usage: algo-trainer challenge [OPTIONS] [DIFFICULTY|SLUG]
+
+Arguments:
+  [DIFFICULTY|SLUG]  A difficulty (easy, medium, hard) or the slug of a problem
+
+Options:
+  -d, --difficulty <LEVEL>  Filter by difficulty (easy, medium, hard)
+  -c, --category <CAT>      Filter by category
+  -t, --topic <TOPIC>       Filter by topic
+  -l, --language <LANG>     Override default language
+  -f, --force               Overwrite existing files
+      --random              Start random problem (any difficulty)
+      --seed <INTEGER>      Repeat the random pick: the same seed picks the same problem
+  -h, --help                Print help
+  -V, --version             Print version
+
+Global options:
+      --verbose        Enable verbose output (in list: show full descriptions)
+      --quiet          Suppress non-essential output
+      --no-color       Disable colored output
+      --no-emoji       Disable emoji in output
+      --config <PATH>  Specify custom config file path
+
+EXAMPLES:
+    algo-trainer challenge easy               Start an easy random challenge
+    algo-trainer challenge two-sum            Start the "two-sum" problem
+    algo-trainer challenge -d medium          Start a medium difficulty challenge
+    algo-trainer challenge -d hard -c array   Start a hard array problem
+    algo-trainer challenge --random           Start any random problem

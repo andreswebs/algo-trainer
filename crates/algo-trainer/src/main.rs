@@ -87,6 +87,7 @@ fn main() -> ExitCode {
         zone: TimeZone::system(),
         seed: settings.seed,
         input: Box::new(io::stdin().lock()),
+        interactive: io::stdin().is_terminal() && io::stdout().is_terminal(),
         output,
     };
     match commands::run(&command, &cli.global, &mut ctx) {

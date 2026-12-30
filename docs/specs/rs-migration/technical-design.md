@@ -424,8 +424,9 @@ Replaces `template/templates.ts`. Step 3. The renderer is hand-written with no r
 
 ```rust
 // layout.rs
-pub struct Layout { pub root: PathBuf }
+pub struct Layout { root: PathBuf }
 impl Layout {
+    pub fn new(root: &Path, cwd: &Path) -> Result<Layout>;
     pub fn problems(&self) -> PathBuf;
     pub fn completed(&self) -> PathBuf;
     pub fn problem_dir(&self, slug: &Slug) -> PathBuf;
@@ -433,15 +434,16 @@ impl Layout {
 }
 pub struct Slug(String);
 impl Slug { pub fn parse(text: &str) -> Result<Slug>; }
-pub fn find_workspace(start: &Path, configured: Option<&Path>) -> Option<Layout>;
-pub fn folder_language(dir: &Path) -> Result<Option<LanguageId>>;
+pub fn find_workspace(start: &Path) -> Option<Layout>;
+pub enum FolderLanguage { Supported(LanguageId), Unsupported(String), Unknown }
+pub fn folder_language(problem_dir: &Path) -> FolderLanguage;
 
 // scaffold.rs
 pub enum Overwrite { Skip, Force }
-pub struct Scaffolded { pub created: Vec<String>, pub skipped: Vec<String> }
-pub fn init(layout: &Layout, force: bool) -> Result<Scaffolded>;
-pub fn scaffold(layout: &Layout, problem: &Problem, language: LanguageId,
-                style: TemplateStyle, now: Timestamp, overwrite: Overwrite) -> Result<Scaffolded>;
+pub struct Scaffolded { pub dir: PathBuf, pub created: Vec<PathBuf>, pub skipped: Vec<PathBuf> }
+pub fn init(layout: &Layout) -> Result<()>;
+pub fn scaffold(layout: &Layout, templates: &ProblemTemplates, overwrite: Overwrite)
+    -> Result<Scaffolded>;
 
 // metadata.rs
 pub fn read(dir: &Path) -> Result<Option<ProblemMeta>>;
@@ -563,8 +565,8 @@ impl Output {
 }
 
 // prompt.rs
-pub fn confirm(ctx: &mut Context, message: &str, default: bool) -> bool;
-pub fn select<T: Copy>(ctx: &mut Context, message: &str, options: &[(T, &str)], default: Option<T>) -> Option<T>;
+pub fn confirm(input: &mut dyn BufRead, output: &mut Output, message: &str) -> bool;
+pub fn select(input: &mut dyn BufRead, output: &mut Output, message: &str, options: &[&str]) -> Option<usize>;
 pub fn text(ctx: &mut Context, message: &str, default: Option<&str>) -> Option<String>;
 
 // commands/*.rs
@@ -702,25 +704,16 @@ pub struct Problem {
 ### ProblemMeta (`.problem.json`)
 
 ```rust
-#[derive(Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct ProblemMeta {
-    pub problem_id: String,
-    pub slug: String,
-    pub language: String,
-    pub generated_at: String,
-    pub template_style: TemplateStyle,
-    pub last_modified: String,
-    #[serde(flatten)]
-    pub rest: IndexMap<String, Value>,
-}
+pub struct ProblemMeta(serde_json::Map<String, Value>);
 ```
+
+The fields, in the order of the file: `problemId`, `slug`, `language`, `generatedAt`, `templateStyle`, `lastModified`. The record keeps the JSON object as it was read, because the program uses few of the fields and must write back all of them, also those with a type it does not expect.
 
 **Validation Rules**:
 
 - Times are UTC with milliseconds, as `2026-01-01T00:00:00.000Z`. [Configuration and state]
 - Two-space indentation, no final newline.
-- `rest` keeps every other key in the order it was added, so a file written by the TypeScript program is read and rewritten without loss. The source adds one such key, `hintsUsed`, a list of numbers, and keeps any other key it finds.
+- Every other key keeps the order in which it was added, so a file written by the TypeScript program is read and rewritten without loss. The source adds one such key, `hintsUsed`, a list of numbers, and keeps any other key it finds.
 - `language` is text here, not a `LanguageId`, because a folder with an unsupported language must be reported with today's message, not fail to parse.
 
 ### CaseFile (`case.toml`)

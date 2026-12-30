@@ -78,3 +78,6 @@ jobs:
 
       - name: Version
         run: ./target/release/algo-trainer --version | grep -F 'v0.0.1'
+
+      - name: Smoke test
+        run: ./scripts/smoke.sh "${GITHUB_WORKSPACE}/target/release/algo-trainer"

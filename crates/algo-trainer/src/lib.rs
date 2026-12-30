@@ -10,6 +10,7 @@ pub mod notice;
 pub mod problem;
 pub mod template;
 pub mod text;
+pub mod workspace;
 
 #[cfg(test)]
 mod testing;

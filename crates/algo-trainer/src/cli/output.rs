@@ -260,6 +260,11 @@ pub(crate) mod tests {
         verbosity: Verbosity::Normal,
     };
 
+    /// An output without colors that keeps its messages.
+    pub fn plain(err: &Buffer) -> Output {
+        Output::new(Box::new(Buffer::default()), Box::new(err.clone()), PLAIN)
+    }
+
     /// Gives what the function prints on standard output and standard error.
     fn printed(options: OutputOptions, print: impl FnOnce(&mut Output)) -> (String, String) {
         let (out, err) = (Buffer::default(), Buffer::default());

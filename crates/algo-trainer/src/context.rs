@@ -22,5 +22,7 @@ pub struct Context {
     /// The seed of `AT_SEED`.
     pub seed: Option<u64>,
     pub input: Box<dyn BufRead>,
+    /// Whether a person is at the terminal, who can answer a question.
+    pub interactive: bool,
     pub output: Output,
 }

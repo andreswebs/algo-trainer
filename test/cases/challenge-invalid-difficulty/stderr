@@ -1,2 +1,4 @@
-❌ Invalid difficulty: impossible
-ℹ️  Valid difficulties: easy, medium, hard
+error: invalid value 'impossible' for '--difficulty <LEVEL>'
+  [possible values: easy, medium, hard]
+
+For more information, try '--help'.

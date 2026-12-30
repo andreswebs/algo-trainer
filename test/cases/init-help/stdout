@@ -1,0 +1,23 @@
+Initialize a new workspace
+
+Usage: algo-trainer init [OPTIONS] [PATH]
+
+Arguments:
+  [PATH]  The directory of the workspace (default: the configured workspace, or the current directory)
+
+Options:
+  -f, --force    Reinitialize existing workspace
+  -h, --help     Print help
+  -V, --version  Print version
+
+Global options:
+      --verbose        Enable verbose output (in list: show full descriptions)
+      --quiet          Suppress non-essential output
+      --no-color       Disable colored output
+      --no-emoji       Disable emoji in output
+      --config <PATH>  Specify custom config file path
+
+EXAMPLES:
+    algo-trainer init                 Initialize in current directory
+    algo-trainer init ~/my-practice   Initialize algo-trainer specific path
+    algo-trainer init --force         Reinitialize existing workspace
