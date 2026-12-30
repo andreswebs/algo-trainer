@@ -375,33 +375,42 @@ export function resolveSignature(problem: Problem, language: SupportedLanguage):
 }
 
 /**
+ * Keep the text of a problem from ending the comment that a solution file holds it in
+ */
+function escapeCommentEnd(text: string): string {
+  return text.replaceAll('*/', '* /');
+}
+
+/**
  * Build placeholder values from template context
  *
  * @param context - The template context
+ * @param formatText - Changes each value that holds text of the problem, not code
  * @returns Object containing all placeholder values
  */
 function buildPlaceholderValues(
   context: TemplateContext,
+  formatText: (text: string) => string = (text) => text,
 ): PlaceholderValues & Record<string, string> {
   const { problem, config } = context;
   const signature = resolveSignature(problem, config.language);
 
   return {
-    PROBLEM_TITLE: problem.title,
+    PROBLEM_TITLE: formatText(problem.title),
     PROBLEM_SLUG: problem.slug,
     PROBLEM_ID: problem.id,
     PROBLEM_DIFFICULTY: problem.difficulty,
-    PROBLEM_DESCRIPTION: problem.description,
-    EXAMPLES: formatExamples(problem),
+    PROBLEM_DESCRIPTION: formatText(problem.description),
+    EXAMPLES: formatText(formatExamples(problem)),
     EXAMPLES_LC_INPUT: formatExamplesAsLCInput(problem),
     EXAMPLES_LC_OUTPUT: formatExamplesAsLCOutput(problem),
-    CONSTRAINTS: formatConstraints(problem.constraints),
-    HINTS: formatHints(problem.hints),
-    TAGS: formatTags(problem.tags),
-    COMPANIES: formatCompanies(problem.companies),
+    CONSTRAINTS: formatText(formatConstraints(problem.constraints)),
+    HINTS: formatText(formatHints(problem.hints)),
+    TAGS: formatText(formatTags(problem.tags)),
+    COMPANIES: formatText(formatCompanies(problem.companies)),
     LANGUAGE: config.language,
     TEMPLATE_STYLE: config.style,
-    LEETCODE_URL: problem.leetcodeUrl || 'N/A',
+    LEETCODE_URL: formatText(problem.leetcodeUrl || 'N/A'),
     DATE: context.now().toISOString().split('T')[0], // YYYY-MM-DD format
     ...LANGUAGES[config.language].solutionPlaceholders(signature, problem.harness),
   };
@@ -455,23 +464,27 @@ export function replacePlaceholders(
 
   // A placeholder alone on its line after indentation or a line comment marker repeats that
   // prefix on every line of its value, so multi-line values stay inside the block or comment.
-  let result = content.replace(
-    /^([ \t]*)(\/\/[/!]? )?\{\{([A-Z_]+)\}\}[ \t]*$/gm,
-    (line, indent: string, marker: string | undefined, key: string) => {
-      if (!(key in values)) return line;
-      const blankLine = marker ? indent + marker.trimEnd() : '';
+  // One pass over the template, so that text inside a value is never taken for a placeholder.
+  return content.replace(
+    /^([ \t]*)(\/\/[/!]? )?\{\{([A-Z_]+)\}\}[ \t]*$|\{\{([A-Z_]+)\}\}/gm,
+    (
+      match,
+      indent: string | undefined,
+      marker: string | undefined,
+      lineKey: string | undefined,
+      inlineKey: string | undefined,
+    ) => {
+      const key = lineKey ?? inlineKey ?? '';
+      if (!(key in values)) return match;
+      if (lineKey === undefined) return values[key];
+      const prefix = (indent ?? '') + (marker ?? '');
+      const blankLine = marker ? prefix.trimEnd() : '';
       return values[key]
         .split('\n')
-        .map((valueLine) => (valueLine ? indent + (marker ?? '') + valueLine : blankLine))
+        .map((valueLine) => (valueLine ? prefix + valueLine : blankLine))
         .join('\n');
     },
   );
-  for (const [key, value] of Object.entries(values)) {
-    const placeholder = `{{${key}}}`;
-    result = result.replaceAll(placeholder, value);
-  }
-
-  return result;
 }
 
 /**
@@ -522,7 +535,10 @@ export async function renderTemplate(
     const templateContent = await readFile(templatePath, 'utf8');
 
     // Build placeholder values
-    const placeholderValues = buildPlaceholderValues(context);
+    const placeholderValues =
+      kind === 'solution'
+        ? buildPlaceholderValues(context, escapeCommentEnd)
+        : buildPlaceholderValues(context);
 
     // Merge with custom placeholders if provided
     const allValues = {

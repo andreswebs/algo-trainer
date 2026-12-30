@@ -1,0 +1,18 @@
+ℹ️  Generating files for: Strip /* */ Comments for $& and $$
+✅ Started challenge: Strip /* */ Comments for $& and $$
+
+Strip /* */ Comments for $& and $$ [EASY]
+ID: 9001 | Slug: strip-comments
+Tags: custom*/
+
+Remove each comment from `/*` to `*/`.
+
+A line such as `a /* b */ c` becomes `a  c`.
+
+Examples: 1
+Hints available: 1
+
+ℹ️  Language: cpp
+ℹ️  Template style: comprehensive
+ℹ️  Problem directory: <TMP>/problems/strip-comments
+ℹ️  Created 7 file(s)

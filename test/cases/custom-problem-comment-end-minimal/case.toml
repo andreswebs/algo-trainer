@@ -1,0 +1,28 @@
+# The end of a comment and `$` patterns in the text of a problem do not break its files.
+args = ["challenge", "strip-comments"]
+exit_code = 0
+
+[env]
+SOURCE_DATE_EPOCH = "1767225600"
+AT_TEMPLATE_STYLE = "minimal"
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+file = "xdg/data/algo-trainer/problems/strip-comments.json"
+content = '''
+{
+  "id": "9001",
+  "slug": "strip-comments",
+  "title": "Strip /* */ Comments for $& and $$",
+  "difficulty": "easy",
+  "description": "Remove each comment from `/*` to `*/`.\n\nA line such as `a /* b */ c` becomes `a  c`.",
+  "examples": [{ "input": { "n": 1 }, "output": 2 }],
+  "constraints": ["A comment ends with */."],
+  "hints": ["Look for */ first."],
+  "tags": ["custom*/"],
+  "companies": ["acme*/"],
+  "signatures": { "cpp": "int strip(int n)" }
+}
+'''
