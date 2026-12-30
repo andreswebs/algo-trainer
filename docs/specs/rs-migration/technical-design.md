@@ -353,22 +353,16 @@ pub struct ScaffoldFile { pub template: &'static str, pub output: &'static str, 
 
 pub struct RunRequest<'a> { pub problem_dir: &'a Path, pub input_file: &'a Path, pub rebuild: bool }
 
-pub struct RunOutcome {
-    pub build_succeeded: bool,
-    pub build_skipped: bool,
-    pub build_output: String,
-    pub exit_code: i32,
-    pub stdout: String,
-    pub stderr: String,
-    pub duration: Duration,
-    pub binary_path: PathBuf,
-}
+pub enum Build { Ready(Command), Failed { output: String } }
+
+pub struct Execution { pub exit_code: i32, pub stdout: String, pub stderr: String }
+pub fn execute(command: &mut Command) -> Result<Execution>;
 
 pub trait Language {
     fn solution_file(&self) -> &'static str;
     fn files(&self) -> &'static [ScaffoldFile];
     fn placeholders(&self, signature: &Signature, harness: Option<Harness>) -> Result<Vec<(&'static str, String)>>;
-    fn run(&self, request: &RunRequest) -> Result<RunOutcome>;
+    fn build(&self, request: &RunRequest) -> Result<Build>;
 }
 
 pub fn definition(id: LanguageId) -> &'static dyn Language;
@@ -378,11 +372,11 @@ pub fn definition(id: LanguageId) -> &'static dyn Language;
 
 - `files` lists the rendered files (`input.txt`, `expected.txt`, `CMakeLists.txt`) and the copied one (`leetcode.hpp`), with `render` telling them apart. This replaces `extraFiles` and `sharedFiles`.
 - `placeholders` builds the solution placeholders from the signature and the harness kind. The harness contract is fixed byte for byte, and the golden files check it.
-- `run` configures and builds with `cmake`, starts the binary with the input file, and measures the time. A child ended by a signal reports `128 + signal`.
+- `build` checks the files, configures and builds with `cmake`, and returns the command that runs the solution, or what the failed build printed. The `run` command starts it with `execute` and measures the time, because only `cli/` may read the clock. A child ended by a signal reports `128 + signal`.
 
 The trait of the plan had `scaffold` return finished files. Here the language returns the file list and the placeholders, and `workspace/scaffold` renders. This keeps `language/` below `template/` in the layer list.
 
-Replaces `language/*`, `utils/process.ts`. Step 3 (`files`, `placeholders`), step 5 (`run`).
+Replaces `language/*`, `utils/process.ts`. Step 3 (`files`, `placeholders`), step 5 (`build`, `execute`).
 
 ### template
 
@@ -474,12 +468,11 @@ Replaces `workspace/*`, the workspace part of `cli/commands/shared.ts`, `utils/f
 
 ### runner
 
-**Purpose**: Run a solution and judge its output. [Runner]
+**Purpose**: Judge the output of a solution. [Runner]
 
 **Interface**:
 
 ```rust
-pub fn run(language: LanguageId, request: &RunRequest) -> Result<RunOutcome>;
 pub fn output_matches(expected: &str, actual: &str, order: OutputOrder) -> bool;
 pub fn diff(expected: &str, actual: &str) -> String;
 ```
@@ -488,7 +481,7 @@ pub fn diff(expected: &str, actual: &str) -> String;
 
 - `output_matches`: equal text matches. Under `Exact` nothing else does. Otherwise both sides are split at lines that are exactly `---`, each part is parsed as JSON, arrays are sorted by the JSON text of their items (one level for `Any`, every level for `AnyNested`), and the results are compared. A side that does not parse does not match.
 - The sort of the JSON texts uses `text::cmp_utf16`, and the texts come from `text::js_json`, so the comparison agrees with today's for every input.
-- `diff` is empty for equal text. Otherwise it lists every line by index: two spaces and the line when equal, a `-` line and a `+` line when not.
+- `diff` is empty for equal text. Otherwise it lists every line by index: two spaces, the number and the line when equal, a `-` line and a `+` line when not.
 
 Replaces `runner/runner.ts`. Step 5.
 

@@ -8,6 +8,7 @@ pub mod error;
 pub mod language;
 pub mod notice;
 pub mod problem;
+pub mod runner;
 pub mod template;
 pub mod text;
 pub mod workspace;

@@ -1,2 +1,3 @@
-❌ --input requires a value
-ℹ️  Run "algo-trainer run --help" to see the flags
+error: a value is required for '--input <PATH>' but none was supplied
+
+For more information, try '--help'.

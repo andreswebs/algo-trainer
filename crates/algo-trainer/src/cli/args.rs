@@ -178,22 +178,6 @@ pub enum Command {
     Completions(CompletionsArgs),
 }
 
-impl Command {
-    pub fn name(&self) -> &'static str {
-        match self {
-            Command::Challenge(_) => "challenge",
-            Command::Complete(_) => "complete",
-            Command::Hint(_) => "hint",
-            Command::Config(_) => "config",
-            Command::Init(_) => "init",
-            Command::List(_) => "list",
-            Command::Progress(_) => "progress",
-            Command::Run(_) => "run",
-            Command::Completions(_) => "completions",
-        }
-    }
-}
-
 #[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum)]
 pub enum DifficultyArg {
     Easy,

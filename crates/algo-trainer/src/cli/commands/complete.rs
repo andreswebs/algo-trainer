@@ -93,7 +93,7 @@ fn existing(name: &str, solution: &str, layout: &Layout) -> Result<Slug> {
             return Ok(slug);
         }
         if let FolderLanguage::Unsupported(language) = folder_language(&dir) {
-            return Err(unsupported_folder(&dir, &slug, &language));
+            return Err(unsupported_folder(&dir, &language));
         }
     }
     Err(Error::new(

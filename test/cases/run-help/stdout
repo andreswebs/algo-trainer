@@ -1,0 +1,29 @@
+Build and run the scaffolded solution; diff against expected.txt
+
+Usage: algo-trainer run [OPTIONS] [SLUG]
+
+Arguments:
+  [SLUG]  The slug of a problem (default: the problem in the current directory)
+
+Options:
+  -l, --language <LANG>  Override the language detected from .problem.json
+  -i, --input <PATH>     Input file (default: input.txt inside the problem dir)
+  -e, --expected <PATH>  Expected output file (default: expected.txt). Skip diff with --no-diff
+      --no-build         Skip cmake configure + build steps
+      --no-diff          Skip diff against expected.txt; just print stdout
+  -h, --help             Print help
+  -V, --version          Print version
+
+Global options:
+      --verbose        Enable verbose output (in list: show full descriptions)
+      --quiet          Suppress non-essential output
+      --no-color       Disable colored output
+      --no-emoji       Disable emoji in output
+      --config <PATH>  Specify custom config file path
+
+EXAMPLES:
+    algo-trainer run                             Run the problem in the current directory
+    algo-trainer run two-sum                     Run two-sum from anywhere inside the workspace
+    algo-trainer run two-sum --no-build          Re-execute the existing binary without rebuilding
+    algo-trainer run two-sum --no-diff           Just print stdout; ignore expected.txt
+    algo-trainer run two-sum --input custom.txt  Run with another input file

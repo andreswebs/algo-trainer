@@ -7,6 +7,7 @@ mod hint;
 mod init;
 mod list;
 mod progress;
+mod run;
 
 use std::path::{Path, PathBuf};
 
@@ -18,7 +19,7 @@ use crate::error::{Code, Error, Result};
 use crate::language::definition;
 use crate::problem::Catalog;
 use crate::text::{truncate_utf16, utf16_len};
-use crate::workspace::{Layout, Slug, find_workspace};
+use crate::workspace::{Layout, find_workspace};
 
 pub fn run(command: &Command, flags: &GlobalArgs, ctx: &mut Context) -> Result<()> {
     match command {
@@ -29,9 +30,10 @@ pub fn run(command: &Command, flags: &GlobalArgs, ctx: &mut Context) -> Result<(
         Command::Init(args) => init::run(args, ctx),
         Command::List(args) => list::run(args, flags.verbose, ctx),
         Command::Progress(args) => progress::run(args, ctx),
-        _ => Err(Error::new(
+        Command::Run(args) => run::run(args, ctx),
+        Command::Completions(_) => Err(Error::new(
             Code::Unknown,
-            format!("{} is not implemented yet", command.name()),
+            "completions is not implemented yet",
         )),
     }
 }
@@ -91,8 +93,9 @@ fn find_problem<'a>(catalog: &'a Catalog, name: &str) -> Option<&'a Problem> {
 ///
 /// It names the solution in a supported language when there is one, because `challenge --force`
 /// would overwrite it.
-fn unsupported_folder(problem_dir: &Path, slug: &Slug, language: &str) -> Error {
-    let slug = slug.as_str();
+fn unsupported_folder(problem_dir: &Path, language: &str) -> Error {
+    let slug = problem_dir.file_name().unwrap_or_default();
+    let slug = slug.to_string_lossy();
     let solution = LanguageId::ALL.iter().find_map(|&id| {
         let file = definition(id).solution_file();
         problem_dir.join(file).exists().then_some((id, file))

@@ -4,6 +4,7 @@ use std::path::{Path, PathBuf};
 
 use problem_model::{LanguageId, is_slug};
 
+use super::METADATA_FILE;
 use super::metadata::ProblemMeta;
 use crate::config::paths::normalize;
 use crate::error::{Code, Error, Result};
@@ -98,6 +99,14 @@ pub fn find_workspace(start: &Path) -> Option<Layout> {
             root: directory.to_owned(),
         })
         .find(Layout::is_initialized)
+}
+
+/// The nearest directory of a problem that holds a directory.
+pub fn find_problem_dir(start: &Path) -> Option<PathBuf> {
+    start
+        .ancestors()
+        .find(|directory| directory.join(METADATA_FILE).exists())
+        .map(Path::to_owned)
 }
 
 /// The name of a problem, which is also the name of its directory. No other text can name one, so

@@ -31,6 +31,8 @@ list-limit-zero
 no-arguments
 no-command-quiet
 progress-help
+run-help
+run-input-no-value
 unknown-command
 unknown-command-object-property
 unknown-command-with-flag

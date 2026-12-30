@@ -51,3 +51,5 @@ Each row is a case under `test/cases/` whose expected output is the output of th
 | `hint-level-negative` | 1 | 4 | clap words the usage error |
 | `hint-level-zero` | 1 | 4 | clap words the usage error |
 | `complete-unwritable` | 3 | 4 | the text of the operating system error comes from Rust and not from Node |
+| `run-help` | 1 | 5 | clap writes the help, on stdout, and the config file is not created before it |
+| `run-input-no-value` | 1 | 5 | clap words the usage error |

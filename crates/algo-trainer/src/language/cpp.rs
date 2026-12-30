@@ -1,8 +1,10 @@
 //! C++. A problem is a CMake project that includes the `leetcode.hpp` harness.
 
+use std::process::Command;
+
 use problem_model::{Harness, Signature};
 
-use super::{Language, ScaffoldFile};
+use super::{Build, Language, RunRequest, ScaffoldFile, execute};
 use crate::error::{Code, Error, Result};
 
 pub struct Cpp;
@@ -70,6 +72,63 @@ impl Language for Cpp {
             ("RUN_CALL", run_call(signature, harness)?),
         ])
     }
+
+    fn build(&self, request: &RunRequest) -> Result<Build> {
+        let &RunRequest {
+            problem_dir,
+            input_file,
+            rebuild,
+        } = request;
+        for name in ["CMakeLists.txt", self.solution_file()] {
+            if !problem_dir.join(name).exists() {
+                return missing(format!("Missing {name} in {}", problem_dir.display()));
+            }
+        }
+        if !input_file.exists() {
+            return missing(format!("Input file not found: {}", input_file.display()));
+        }
+
+        // CMakeLists.txt names the program after the problem, as the directory is.
+        let program = problem_dir
+            .join("bin")
+            .join(problem_dir.file_name().unwrap_or_default());
+        let mut output = String::new();
+        if rebuild {
+            let build_dir = problem_dir.join("build");
+            let mut configure = Command::new("cmake");
+            configure
+                .arg("-S")
+                .arg(problem_dir)
+                .arg("-B")
+                .arg(&build_dir);
+            let mut build = Command::new("cmake");
+            build.arg("--build").arg(&build_dir);
+            for mut step in [configure, build] {
+                let execution = execute(step.current_dir(problem_dir))?;
+                output += &execution.stdout;
+                output += &execution.stderr;
+                if execution.exit_code != 0 {
+                    return Ok(Build::Failed { output });
+                }
+            }
+        }
+        if program.exists() {
+            let mut command = Command::new(program);
+            command.arg(input_file).current_dir(problem_dir);
+            Ok(Build::Ready(command))
+        } else if rebuild {
+            Ok(Build::Failed { output })
+        } else {
+            missing(format!(
+                "Binary not found at {} (did you skip --rebuild without an existing build?)",
+                program.display()
+            ))
+        }
+    }
+}
+
+fn missing(message: String) -> Result<Build> {
+    Err(Error::new(Code::Workspace, message))
 }
 
 /// The call of the harness that runs the solution.

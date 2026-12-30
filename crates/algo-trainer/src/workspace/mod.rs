@@ -11,7 +11,7 @@ use std::fs;
 use std::path::Path;
 
 pub use archive::{Archived, archive};
-pub use layout::{FolderLanguage, Layout, Slug, find_workspace, folder_language};
+pub use layout::{FolderLanguage, Layout, Slug, find_problem_dir, find_workspace, folder_language};
 pub use metadata::ProblemMeta;
 pub use notes::append_notes;
 pub use scaffold::{Overwrite, Scaffolded, init, scaffold};
