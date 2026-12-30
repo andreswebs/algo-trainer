@@ -1,0 +1,2 @@
+args = ["complete", "two-sum", "--notes"]
+exit_code = 2

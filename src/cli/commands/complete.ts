@@ -84,9 +84,9 @@ function extractCompleteOptions(args: Args): CompleteOptions {
   const positionalArgs = args._.slice(1);
   return {
     problemSlug: positionalArgs[0] as string | undefined,
-    notes: (args.notes || args.n) as string | undefined,
+    notes: args.notes as string | undefined,
     noArchive: Boolean(args['no-archive']),
-    language: (args.language || args.l) as string | undefined,
+    language: args.language as string | undefined,
   };
 }
 
@@ -252,7 +252,7 @@ async function emitCompletionSummary(
 
 export async function completeCommand(args: Args, ctx: Context): Promise<CommandResult> {
   const { logger } = ctx;
-  if (args.help || args.h) {
+  if (args.help) {
     showHelp(logger);
     return { success: true, exitCode: ExitCode.SUCCESS };
   }

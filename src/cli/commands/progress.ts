@@ -108,8 +108,8 @@ interface ProgressStats {
  */
 function extractProgressOptions(args: Args): ProgressOptions {
   return {
-    detailed: !!args.detailed || !!args.d,
-    byCategory: !!args.category || !!args.c,
+    detailed: !!args.detailed,
+    byCategory: !!args.category,
     json: !!args.json,
   };
 }
@@ -363,7 +363,7 @@ function displayProgressTable(
 export async function progressCommand(args: Args, ctx: Context): Promise<CommandResult> {
   const { logger } = ctx;
   // Handle help flag
-  if (args.help || args.h) {
+  if (args.help) {
     showHelp(logger);
     return { success: true, exitCode: ExitCode.SUCCESS };
   }

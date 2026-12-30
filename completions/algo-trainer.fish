@@ -70,6 +70,7 @@ complete -c algo-trainer -n '__fish_seen_subcommand_from init' -s h -l help -d '
 
 # list command options
 complete -c algo-trainer -n '__fish_seen_subcommand_from list' -s d -l difficulty -d 'Filter by difficulty' -x -a 'easy medium hard'
+complete -c algo-trainer -n '__fish_seen_subcommand_from list' -s t -l tag -d 'Filter by tag' -x
 complete -c algo-trainer -n '__fish_seen_subcommand_from list' -s c -l category -d 'Filter by category'
 complete -c algo-trainer -n '__fish_seen_subcommand_from list' -s s -l search -d 'Search in title/description' -r
 complete -c algo-trainer -n '__fish_seen_subcommand_from list' -s l -l limit -d 'Limit results' -r

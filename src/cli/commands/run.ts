@@ -88,9 +88,9 @@ function extractRunOptions(args: Args): RunCommandOptions {
   const positional = args._.slice(1);
   return {
     slug: positional[0] as string | undefined,
-    language: (args.language || args.l) as string | undefined,
-    inputPath: (args.input || args.i) as string | undefined,
-    expectedPath: (args.expected || args.e) as string | undefined,
+    language: args.language as string | undefined,
+    inputPath: args.input as string | undefined,
+    expectedPath: args.expected as string | undefined,
     // parseArgs flips negatable booleans (default true); falsy means "passed --no-X"
     noBuild: args.build === false,
     noDiff: args.diff === false,
@@ -226,7 +226,7 @@ async function checkDiff(
 
 export async function runCommand(args: Args, ctx: Context): Promise<CommandResult> {
   const { logger } = ctx;
-  if (args.help || args.h) {
+  if (args.help) {
     showHelp(logger);
     return { success: true, exitCode: ExitCode.SUCCESS };
   }

@@ -1,0 +1,9 @@
+# A flag without a value does not take the slug.
+args = ["challenge", "--force", "two-sum"]
+exit_code = 0
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+args = ["challenge", "two-sum"]

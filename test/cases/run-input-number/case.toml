@@ -1,0 +1,9 @@
+# 5 is the name of a file.
+args = ["run", "two-sum", "--no-build", "-i", "5"]
+exit_code = 4
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+args = ["challenge", "two-sum"]

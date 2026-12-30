@@ -1,9 +1,2 @@
-ℹ️  No configuration found, creating default configuration
-ℹ️  Configuration saved successfully
-
-ID      Difficulty  Title
-──────  ──────────  ─────
-15      medium      3Sum 
-
-Total: 64 problems
-Showing the first 1. Use --limit 64 to show all.
+❌ Unknown flag: --bogus
+ℹ️  Run "algo-trainer list --help" to see the flags

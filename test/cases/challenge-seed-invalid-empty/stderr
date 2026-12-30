@@ -1,5 +1,2 @@
-ℹ️  No configuration found, creating default configuration
-ℹ️  Configuration saved successfully
-❌ Invalid seed: ""
-ℹ️  A seed is an integer from 0 to 18446744073709551615
-❌ Command failed
+❌ --seed requires a value
+ℹ️  Run "algo-trainer challenge --help" to see the flags

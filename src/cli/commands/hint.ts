@@ -61,7 +61,7 @@ function extractHintOptions(args: Args): HintOptions {
   return {
     problemSlug: positionalArgs[0] as string | undefined,
     level: args.level !== undefined ? Number(args.level) : undefined,
-    all: !!args.all || !!args.a,
+    all: !!args.all,
   };
 }
 
@@ -223,7 +223,7 @@ async function updateHintTracking(
 
 export async function hintCommand(args: Args, ctx: Context): Promise<CommandResult> {
   const { logger } = ctx;
-  if (args.help || args.h) {
+  if (args.help) {
     showHelp(logger);
     return { success: true, exitCode: ExitCode.SUCCESS };
   }

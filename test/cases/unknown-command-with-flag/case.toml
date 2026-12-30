@@ -1,0 +1,3 @@
+# The command is reported, not its flag.
+args = ["nope", "--bogus"]
+exit_code = 2

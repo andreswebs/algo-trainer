@@ -1,0 +1,6 @@
+# Text that looks like a number is still text.
+args = ["challenge", "easy", "-c", "5"]
+exit_code = 5
+
+[[setup]]
+args = ["init"]

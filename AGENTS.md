@@ -168,7 +168,7 @@ test/                      # Test files (*.test.ts), at the path that mirrors th
 ### New Command
 
 1. Create: `src/cli/commands/newcommand.ts`
-2. Register in: `src/cli/commands/mod.ts`
+2. Register in: `src/cli/commands/mod.ts`, with its flags. A flag that is not listed there is rejected; list it in the help text of the command and in the three files under `completions/` too
 3. Add tests: a case for each behaviour under `test/cases/`
 
 ### Command Template

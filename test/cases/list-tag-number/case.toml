@@ -1,0 +1,3 @@
+# Text that looks like a number is still text.
+args = ["list", "-t", "1"]
+exit_code = 0

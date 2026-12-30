@@ -678,7 +678,7 @@ Every command fails with this error when the configuration file names a language
 
 - `0` - Success
 - `1` - General error
-- `2` - Usage error (invalid arguments)
+- `2` - Usage error (invalid arguments, an unknown flag, or a flag without its value)
 - `3` - Config error (invalid setting or configuration file)
 - `4` - Workspace error (not initialized)
 - `5` - Problem error (problem not found)

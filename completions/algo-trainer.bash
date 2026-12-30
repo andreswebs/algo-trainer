@@ -44,7 +44,7 @@ _algo-trainer_completion() {
     local difficulties="easy medium hard"
 
     # Problem categories (common ones)
-    local categories="arrays strings hash-table linked-list trees graphs dynamic-programming sorting searching backtracking greedy binary-search depth-first-search breadth-first-search"
+    local categories="array string hash-table linked-list tree graph dynamic-programming sorting backtracking greedy binary-search depth-first-search breadth-first-search"
 
     # Template styles
     local template_styles="minimal documented comprehensive"
@@ -211,14 +211,14 @@ _algo-trainer_completion() {
 
         list)
             # list command flags
-            local list_flags="--difficulty --category --search --limit --json --verbose -d -c -s -l"
+            local list_flags="--difficulty --tag --category --search --limit --json --verbose -d -t -c -s -l"
 
             case "$prev" in
                 --difficulty|-d)
                     COMPREPLY=($(compgen -W "$difficulties" -- "$cur"))
                     return 0
                     ;;
-                --category|-c)
+                --tag|-t|--category|-c)
                     COMPREPLY=($(compgen -W "$categories" -- "$cur"))
                     return 0
                     ;;

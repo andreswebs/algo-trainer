@@ -1,0 +1,3 @@
+# The message names the flag only.
+args = ["list", "--bogus=secret"]
+exit_code = 2

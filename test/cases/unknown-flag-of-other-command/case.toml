@@ -1,0 +1,3 @@
+# A flag of another command counts as unknown.
+args = ["complete", "two-sum", "--json"]
+exit_code = 2

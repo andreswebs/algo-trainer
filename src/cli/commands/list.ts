@@ -50,7 +50,7 @@ function showHelp(logger: Logger): void {
         description: 'List problems with array tag',
       },
       {
-        command: 'algo-trainer list -c arrays',
+        command: 'algo-trainer list -c array',
         description: 'List array problems (same as -t)',
       },
       {
@@ -86,18 +86,13 @@ interface ListOptions {
  * Extract list options from command arguments
  */
 function extractListOptions(args: Args): ListOptions {
-  const difficulty =
-    (args.difficulty as Difficulty | undefined) || (args.d as Difficulty | undefined);
-  // Support both -t/--tag and -c/--category (aliases for the same thing)
-  const tag =
-    (args.tag as string | undefined) ||
-    (args.t as string | undefined) ||
-    (args.category as string | undefined) ||
-    (args.c as string | undefined);
-  const search = (args.search as string | undefined) || (args.s as string | undefined);
+  const difficulty = args.difficulty as Difficulty | undefined;
+  // Support both --tag and --category (aliases for the same thing)
+  const tag = (args.tag ?? args.category) as string | undefined;
+  const search = args.search as string | undefined;
 
   const result: ListOptions = {
-    limit: (args.limit as number | undefined) || (args.l as number | undefined) || 20,
+    limit: args.limit === undefined ? 20 : Number(args.limit),
     json: !!args.json,
     verbose: !!args.verbose,
   };
@@ -188,7 +183,7 @@ function displayProblemsTable(
 export async function listCommand(args: Args, ctx: Context): Promise<CommandResult> {
   const { logger } = ctx;
   // Handle help flag
-  if (args.help || args.h) {
+  if (args.help) {
     showHelp(logger);
     return { success: true, exitCode: ExitCode.SUCCESS };
   }

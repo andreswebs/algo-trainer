@@ -85,7 +85,7 @@ function showHelp(logger: Logger): void {
         description: 'Start a medium difficulty challenge',
       },
       {
-        command: 'algo-trainer challenge -d hard -c arrays',
+        command: 'algo-trainer challenge -d hard -c array',
         description: 'Start a hard array problem',
       },
       {
@@ -118,11 +118,11 @@ export function extractChallengeOptions(args: Args): ChallengeOptions {
 
   return {
     slug: !isDifficulty ? firstArg : undefined,
-    difficulty: isDifficulty ? firstArg : ((args.difficulty || args.d) as string | undefined),
-    category: (args.category || args.c) as string | undefined,
-    topic: (args.topic || args.t) as string | undefined,
-    language: (args.language || args.l) as string | undefined,
-    force: Boolean(args.force || args.f),
+    difficulty: isDifficulty ? firstArg : (args.difficulty as string | undefined),
+    category: args.category as string | undefined,
+    topic: args.topic as string | undefined,
+    language: args.language as string | undefined,
+    force: Boolean(args.force),
     random: Boolean(args.random),
     seed: args.seed,
   };
@@ -292,7 +292,7 @@ function renderChallengeOutput(
 
 export async function challengeCommand(args: Args, ctx: Context): Promise<CommandResult> {
   const { logger } = ctx;
-  if (args.help || args.h) {
+  if (args.help) {
     showHelp(logger);
     return { success: true, exitCode: ExitCode.SUCCESS };
   }

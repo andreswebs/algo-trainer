@@ -84,7 +84,7 @@ _algo-trainer_challenge() {
   _arguments \
     '1:difficulty or slug:(easy medium hard)' \
     '(-d --difficulty)'{-d,--difficulty}'[Filter by difficulty]:difficulty:(easy medium hard)' \
-    '(-c --category)'{-c,--category}'[Filter by category]:category:(array string hash-table dynamic-programming tree graph sorting searching binary-search backtracking greedy)' \
+    '(-c --category)'{-c,--category}'[Filter by category]:category:(array string hash-table dynamic-programming tree graph sorting binary-search backtracking greedy)' \
     '(-t --topic)'{-t,--topic}'[Filter by topic]:topic:' \
     '(-l --language)'{-l,--language}'[Override default language]:language:(cpp)' \
     '(-f --force)'{-f,--force}'[Overwrite existing files]' \
@@ -178,6 +178,7 @@ _algo-trainer_init() {
 _algo-trainer_list() {
   _arguments \
     '(-d --difficulty)'{-d,--difficulty}'[Filter by difficulty]:difficulty:(easy medium hard)' \
+    '(-t --tag)'{-t,--tag}'[Filter by tag]:tag:(array string hash-table dynamic-programming tree graph sorting)' \
     '(-c --category)'{-c,--category}'[Filter by category]:category:(array string hash-table dynamic-programming tree graph sorting)' \
     '(-s --search)'{-s,--search}'[Search in title/description]:search text:' \
     '(-l --limit)'{-l,--limit}'[Limit results]:limit:' \

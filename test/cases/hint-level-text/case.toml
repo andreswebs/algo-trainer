@@ -1,0 +1,2 @@
+args = ["hint", "two-sum", "--level", "x"]
+exit_code = 2

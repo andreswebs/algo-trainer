@@ -55,14 +55,14 @@ function extractInitOptions(args: Args): InitOptions {
   const positionalArgs = args._.slice(1);
   return {
     path: positionalArgs[0] as string | undefined,
-    force: Boolean(args.force || args.f),
+    force: Boolean(args.force),
   };
 }
 
 export async function initCommand(args: Args, ctx: Context): Promise<CommandResult> {
   const { logger } = ctx;
   // Handle help flag
-  if (args.help || args.h) {
+  if (args.help) {
     showHelp(logger);
     return { success: true, exitCode: ExitCode.SUCCESS };
   }

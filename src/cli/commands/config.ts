@@ -350,7 +350,7 @@ async function configReset(ctx: Context, key?: string): Promise<CommandResult> {
 export async function configCommand(args: Args, ctx: Context): Promise<CommandResult> {
   const { logger } = ctx;
   // Handle help flag
-  if (args.help || args.h) {
+  if (args.help) {
     showHelp(logger);
     return { success: true, exitCode: ExitCode.SUCCESS };
   }

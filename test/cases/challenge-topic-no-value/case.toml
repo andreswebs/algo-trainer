@@ -1,0 +1,4 @@
+# The command does not start, so there is no workspace.
+args = ["challenge", "-t"]
+exit_code = 2
+absent = ["problems"]

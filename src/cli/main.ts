@@ -6,7 +6,6 @@
  * @module cli/main
  */
 
-import { parseArgs } from '@std/cli/parse-args';
 import {
   getEnvConfigPath,
   getEnvSeed,
@@ -22,29 +21,10 @@ import { now } from '../utils/clock.ts';
 import { LineReader } from '../utils/input.ts';
 import { Logger, outputData } from '../utils/output.ts';
 import { VERSION } from '../version.ts';
-import { dispatch, getAvailableCommands } from './commands/mod.ts';
+import { dispatch, getAvailableCommands, getCommandFlags } from './commands/mod.ts';
 import { ExitCode, getExitCodeForError } from './exit-codes.ts';
+import { parseCommandLine } from './flags.ts';
 import { extractGlobalFlags, type GlobalFlags } from './types.ts';
-
-const PARSE_OPTIONS = {
-  alias: {
-    h: 'help',
-    v: 'version',
-  },
-  boolean: ['help', 'version', 'verbose', 'quiet'],
-  // Without this, text that looks like a number arrives as a number. `_` is the positional
-  // arguments. `seed` belongs to `challenge`, `search` and `s` to `list`.
-  string: ['_', 'config', 'seed', 'search', 's'],
-  negatable: ['color', 'emoji', 'build', 'diff'],
-  default: {
-    verbose: false,
-    quiet: false,
-    color: true,
-    emoji: true,
-    build: true,
-    diff: true,
-  },
-} as const;
 
 function formatCommandList(): string {
   return getAvailableCommands()
@@ -129,7 +109,7 @@ export async function main(inputArgs: string[] = process.argv.slice(2)): Promise
       process.exit(ExitCode.USAGE_ERROR);
     }
 
-    const args = parseArgs(inputArgs, PARSE_OPTIONS);
+    const { args, problem } = parseCommandLine(inputArgs, getCommandFlags);
     const globalFlags = extractGlobalFlags(args);
 
     if (globalFlags.version) {
@@ -139,8 +119,10 @@ export async function main(inputArgs: string[] = process.argv.slice(2)): Promise
 
     applyOutputOptions(logger, globalFlags);
 
-    if (globalFlags.config?.trim() === '') {
-      logger.error('--config requires a file path');
+    if (problem !== undefined) {
+      const command = args._.length > 0 ? `${args._[0]} ` : '';
+      logger.error(problem);
+      logger.info(`Run "algo-trainer ${command}--help" to see the flags`);
       process.exit(ExitCode.USAGE_ERROR);
     }
 

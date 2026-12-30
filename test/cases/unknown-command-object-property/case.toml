@@ -1,0 +1,3 @@
+# The name of a property that every JavaScript object has.
+args = ["constructor"]
+exit_code = 2

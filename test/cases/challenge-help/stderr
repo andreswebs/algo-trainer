@@ -18,9 +18,9 @@ OPTIONS:
     -h, --help                 Show this help message
 
 EXAMPLES:
-    algo-trainer challenge easy                Start an easy random challenge
-    algo-trainer challenge two-sum             Start the "two-sum" problem
-    algo-trainer challenge -d medium           Start a medium difficulty challenge
-    algo-trainer challenge -d hard -c arrays   Start a hard array problem
-    algo-trainer challenge --random            Start any random problem
+    algo-trainer challenge easy               Start an easy random challenge
+    algo-trainer challenge two-sum            Start the "two-sum" problem
+    algo-trainer challenge -d medium          Start a medium difficulty challenge
+    algo-trainer challenge -d hard -c array   Start a hard array problem
+    algo-trainer challenge --random           Start any random problem
 
