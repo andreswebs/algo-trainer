@@ -354,6 +354,8 @@ easy                  0          1     19
 hard                  0          0      7
 ```
 
+A problem that you solve more than once counts once. A completed problem that you started again counts as completed and as in progress.
+
 ### Archive Management
 
 Completed problems are moved to `completed/` with metadata:

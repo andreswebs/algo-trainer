@@ -1,4 +1,4 @@
-# The second folder of a problem has a timestamp in its name, and counts all the same.
+# A problem that was solved twice has two folders and counts once.
 args = ["progress", "--category"]
 exit_code = 0
 

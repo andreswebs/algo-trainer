@@ -229,22 +229,24 @@ function buildCategoryStats(
 }
 
 /**
- * Collect the difficulty and tags of each folder, from the problem database if it has the problem
+ * Collect the difficulty and tags of each problem, from the problem database if it has the problem
  *
  * The slug comes from the metadata, because the folder of a problem that was solved again has a
- * timestamp in its name.
+ * timestamp in its name. A problem with more than one folder counts once.
  */
-function collectWorkspaceMetadata(
+async function collectWorkspaceMetadata(
   folders: string[],
   dirPath: string,
   manager: ProblemManager,
 ): Promise<ProblemStatusMetadata[]> {
-  return Promise.all(
-    folders.map(async (folder) => {
+  const entries = await Promise.all(
+    folders.map(async (folder): Promise<[string, ProblemStatusMetadata]> => {
       const metadata = await readProblemMetadata(dirPath, folder);
-      return manager.getBySlug(metadata.slug ?? folder) ?? metadata;
+      const slug = metadata.slug ?? folder;
+      return [slug, manager.getBySlug(slug) ?? metadata];
     }),
   );
+  return [...new Map(entries).values()];
 }
 
 /**
@@ -254,12 +256,12 @@ async function calculateProgressStats(ctx: Context, workspaceRoot: string): Prom
   const structure = getWorkspaceStructure(workspaceRoot);
   const manager = await requireProblemManager(ctx);
 
-  const currentSlugs = await scanProblemDirectory(structure.problems);
-  const completedSlugs = await scanProblemDirectory(structure.completed);
+  const currentFolders = await scanProblemDirectory(structure.problems);
+  const completedFolders = await scanProblemDirectory(structure.completed);
 
   const [currentMeta, completedMeta] = await Promise.all([
-    collectWorkspaceMetadata(currentSlugs, structure.problems, manager),
-    collectWorkspaceMetadata(completedSlugs, structure.completed, manager),
+    collectWorkspaceMetadata(currentFolders, structure.problems, manager),
+    collectWorkspaceMetadata(completedFolders, structure.completed, manager),
   ]);
 
   const queryResult = manager.list({});
@@ -267,8 +269,8 @@ async function calculateProgressStats(ctx: Context, workspaceRoot: string): Prom
 
   return {
     totalProblems: queryResult.total,
-    currentProblems: currentSlugs.length,
-    completedProblems: completedSlugs.length,
+    currentProblems: currentMeta.length,
+    completedProblems: completedMeta.length,
     byDifficulty: buildDifficultyStats(
       countByDifficulty(currentMeta),
       countByDifficulty(completedMeta),
