@@ -13,8 +13,10 @@ The Rust program is built in this repository beside the TypeScript program. User
 The port comes first, and improvements come after the cutover.
 
 - **The internals are free to change.** The TypeScript source is a reference for behaviour, not for structure.
-- **The behaviour is not free to change.** What a user can see from outside the program stays as it is: output on both streams word for word, exit codes, written files, and the files the program reads. A difference from the TypeScript program is a defect, with the one exception below.
-- **The one exception is the command-line surface that clap produces.** Help text, usage errors and the conventions listed under [Command line](#command-line) follow clap. Only that changes: the same inputs are still accepted or rejected, and a usage error still exits with code 2.
+- **The behaviour is not free to change.** What a user can see from outside the program stays as it is: output on both streams word for word, exit codes, written files, and the files the program reads. A difference from the TypeScript program is a defect, with the three exceptions below.
+- **Exception 1: the command-line surface that clap produces.** Help text, usage errors and the conventions listed under [Command line](#command-line) follow clap. That includes three kinds of input that the TypeScript parser accepted by accident and clap rejects. A usage error still exits with code 2.
+- **Exception 2: the timestamp in the detail line of an unexpected error.** The TypeScript program prints it as JavaScript's `Date.toString()` does, in the local time zone with the zone's long name. The Rust program prints RFC 3339 in UTC, for example `timestamp: 2026-01-01T00:00:00Z`.
+- **Exception 3: text that comes from the runtime.** Where a message embeds an operating-system error or a JSON syntax error, that part is worded by the Rust standard library and `serde_json`, not by Node and the JavaScript engine. The program's own part of the message does not change.
 - **The harness contract is fixed byte for byte.** This is what a generated C++ project exchanges with the harness header: `input.txt`, `expected.txt`, the `run` call in the solution, and `CMakeLists.txt`.
 - **No new features during the port**, apart from the `completions` command that replaces the completion files. Everything else waits (see [After the cutover](#after-the-cutover)).
 - **Each step leaves both programs working.** `bun run verify` keeps passing until the cutover.
@@ -58,8 +60,11 @@ Cargo.toml                    workspace manifest, shared lints and profile
 rust-toolchain.toml           the pinned stable toolchain
 clippy.toml                   the banned calls of principle 3
 crates/
+  problem-model/
+    Cargo.toml                the types of a bundled problem, and nothing else
+    src/lib.rs                Problem, Example, Difficulty, Harness, OutputOrder, parse and check
   algo-trainer/
-    Cargo.toml                one package: library target and binary target
+    Cargo.toml                the program: library target and binary target
     build.rs                  validates and embeds data/
     src/
       main.rs                 parse arguments, build Context, run, map error to exit code
@@ -80,7 +85,7 @@ crates/
         paths.rs              XDG directories
       problem/
         mod.rs
-        model.rs              Problem, Example, Difficulty, Harness, OutputOrder
+        model.rs              re-exports the types of problem-model
         catalog.rs            embedded problems plus the user's custom problems, indexed
         query.rs              filter, search, sort, seeded pick
       template/
@@ -111,7 +116,9 @@ test/cases/  test/golden/     as they are now, until the cutover
 
 At the cutover, `test/cases/` and `test/golden/` move to `crates/algo-trainer/tests/cases/` and `crates/algo-trainer/tests/golden/`. Their format does not change.
 
-One package holds a library target and a binary target. A separate core crate would enforce principle 3 at compile time, but for a program of this size with one consumer that is more ceremony than benefit. A core crate is split out when a second front end appears.
+The program is one package with a library target and a binary target. A separate core crate would enforce principle 3 at compile time, but for a program of this size with one consumer that is more ceremony than benefit. A core crate is split out when a second front end appears.
+
+The second package, `problem-model`, exists for one reason: a build script cannot use the code of its own package. `build.rs` and the program both depend on it, so the bundled problems are parsed and checked at build time with the same types the program uses.
 
 ## Layers and how they are enforced
 
@@ -169,7 +176,7 @@ pub struct Context {
     pub config: Config,
     pub paths: Paths,
     pub cwd: PathBuf,
-    pub now: OffsetDateTime,
+    pub now: Timestamp,
     pub seed: Option<u64>,
     pub input: Box<dyn BufRead>,
     pub output: Output,
@@ -181,6 +188,8 @@ pub struct Context {
 ### Errors and exit codes
 
 One `Error` enum with a variant per failure class: usage (2), config (3), workspace (4), problem (5), and anything else (1). Each variant carries its message and context. `main.rs` prints it once and maps it to an exit code. The numbers stay as they are.
+
+The detail line of an unexpected error keeps its fields (`operation`, `timestamp`, `platform`, `version` and the ones a call adds). The timestamp is RFC 3339 in UTC (exception 2), and the platform keeps Node's names, such as `darwin` and `linux`.
 
 ### Command line
 
@@ -194,6 +203,10 @@ clap with derive macros defines the global flags and one subcommand enum. clap's
 | A `help` command | none | `algo-trainer help [command]` |
 | Usage error exit code | 2 | 2 |
 | Unknown flags | rejected | rejected |
+| Extra positional arguments (`list extra more`) | ignored | rejected |
+| A value on a boolean flag (`--json=false`) | accepted | rejected |
+| The positive form of `--no-color`, `--no-emoji`, `--no-build`, `--no-diff` | accepted (`--color`, and so on) | rejected: only the `--no-` form exists |
+| A flag given twice | the last value counts | the last value counts |
 
 Around that:
 
@@ -203,6 +216,7 @@ Around that:
 - The `AT_*` variables and `SOURCE_DATE_EPOCH` are read by the program's own code in `config/env.rs` and `main.rs`, not through clap's environment binding. Their warnings and errors keep today's wording.
 - Precedence stays: flag, then environment, then config file, then default.
 - Every message that the program writes itself, as opposed to clap, matches the TypeScript text word for word, with the same emoji and colour rules.
+- The words of today's help carry over: every flag keeps its description and every command keeps its examples. Only the layout is clap's.
 
 ### Completions
 
@@ -270,7 +284,7 @@ The config field and the `--language` flag hold a `LanguageId`, so the compiler 
 | Number semantics | 11 | Includes the 64-bit arithmetic of the seeded pick, which Rust does natively with `u64`. Check number parsing and printing elsewhere. |
 | Date parsing | 10 | `SOURCE_DATE_EPOCH`, the archive suffix, and the dates in problem files and their validation. |
 | Regular expressions | 6 | Every one uses `\d` or `\w`, which match only ASCII in JavaScript and any Unicode digit or word character in the Rust `regex` crate by default. Write `[0-9]`, or parse without a regular expression. They guard seeds, the epoch, numeric flags and problem ids. |
-| Locale-aware text | 2 | `progress` sorts categories with `localeCompare`. The Rust comparison must give the same order for the category names that exist. |
+| Locale-aware text | 2 | `progress` sorts categories with `localeCompare`. The Rust program sorts by UTF-16 code units, which gives the same order for the 37 bundled tags. A custom tag with a capital or an accented letter may sort differently; this is a known difference. |
 
 The classes the redesign removes by construction are not listed: promises (273 sites), exceptions (156), state outside the arguments (33), runtime shape checks (21), class inheritance (8).
 
@@ -285,9 +299,9 @@ The classes the redesign removes by construction are not listed: promises (273 s
 | Group | Which cases | Action |
 | --- | --- | --- |
 | Keep | Everything else | The Rust program passes the case unchanged. A failure is a defect in the Rust program. |
-| Recorded again | Cases that show what clap produces: help text, usage errors, the version flag, the `help` command | Recorded from the Rust program. The exit code in `case.toml` does not change unless the table under [Command line](#command-line) says the behaviour does. |
+| Recorded again | Cases that show what clap produces (help text, usage errors, the version flag, the `help` command), the timestamp of an unexpected error, or text from the runtime | Recorded from the Rust program. The exit code in `case.toml` does not change unless the table under [Command line](#command-line) says the behaviour does. |
 
-At the starting commit, 58 cases end with a usage error and 11 ask for help. Those are the bulk of the second group. No case is dropped, because no feature is removed.
+At the starting commit, 58 cases end with a usage error and 11 ask for help. Those are the bulk of the second group. 8 cases show the timestamp of an unexpected error, and 1 shows an operating-system error. No case is dropped, because no feature is removed.
 
 Each step lists the cases it recorded again in `docs/specs/rs-migration/case-changes.md`, with one line of reason for each. The owner's review before the cutover reads that list. A case is recorded again while both programs exist, so the two recordings can be compared.
 
@@ -318,7 +332,7 @@ A trial on 2026-12-29, on a copy of commit `533ff6b`, with the network blocked:
 - Exit codes: 114 cases with code 0, 115 with 2, 6 with 3, 97 with 4, 57 with 5, and none with 1. No trap input crashes the TypeScript program.
 - 26 of the 89 examples fail: 22 because a run in isolation has no workspace, and 4 because they come from an idea document under `docs/wip/`. No example in the user documentation is stale. The examples add little beside the project's own cases, which prepare a workspace first.
 
-How it is used: at the end of steps 3 and 6, record the TypeScript program and replay the recording against the Rust binary with `rust-anything app replay`, comparing stderr by status only. A crash or a different exit code is a defect, unless it falls under the clap exception. Nothing from the tool is committed, and it is not part of CI. The last recording is made before the cutover, because none can be made after it.
+How it is used: at the end of steps 3 and 6, record the TypeScript program and replay the recording against the Rust binary with `rust-anything app replay`, comparing stderr by status only. A crash is a defect. A different exit code is sorted into one of two piles: explained by one of the three exceptions, or a defect to fix. The count of each pile and every defect go into the note of the step's ticket. Nothing from the tool is committed, and it is not part of CI. The last recording is made before the cutover, because none can be made after it.
 
 `app replay` has not been run in this repository. If it does not work as its help text says, this check is left out and the cases are the only gate.
 
@@ -334,7 +348,8 @@ To be confirmed at step 0. Versions are not pinned here.
 | Case files | `toml` (tests only) |
 | Errors | `thiserror` |
 | Embedded data | `include_dir`, or `build.rs` writing a table |
-| Time | `time` or `jiff` |
+| Time | `jiff`, because the archive suffix is in local time and needs the time zone database |
+| Property tests | `proptest` (tests only) |
 | Seeded pick | none: SplitMix64 is a few lines |
 | Unseeded pick | `fastrand` |
 | Colour | `anstream` and `anstyle`, which clap uses |
@@ -350,7 +365,7 @@ To be confirmed at step 0. Versions are not pinned here.
 
 | Layer | What | Where |
 | --- | --- | --- |
-| Unit | pure modules: query, render, lcformat, compare, config merge | next to the code |
+| Unit and property | pure modules: query, render, lcformat, compare, config merge | next to the code |
 | Golden | generated files for every problem and style | the golden files |
 | Cases | arguments, exit code, stdout, stderr and files written | the cases |
 | End to end | scaffold, build with cmake, run, compare | the 13 cases that need `cmake`, skipped without it |
@@ -408,7 +423,7 @@ None of these is part of this plan. Each is its own decision.
 ## Costs and risks
 
 - **Word-for-word output is slow to port.** Every message, emoji and colour rule is checked. This is the price of a failing case always meaning a defect.
-- **clap may not allow everything listed.** The exact help layout, the colour of its own output under `--no-color`, and the wording of each error come from the library. A point where clap cannot be made to accept and reject the same inputs is raised with the owner, not worked around silently.
+- **clap may not allow everything listed.** The exact help layout, the colour of its own output under `--no-color`, and the wording of each error come from the library. A difference in which inputs are accepted, beyond the rows of the table under [Command line](#command-line), is raised with the owner, not worked around silently.
 - **A case compares only what it lists.** A file the program writes is checked only if it exists under `out/`. The Rust program can write a wrong file that no case lists. The golden test covers the generated problem directories in full.
 - **`run` needs a C++ toolchain.** 13 cases depend on `cmake` and a compiler. They compare only the exit code and the listed lines, because compiler output differs between machines.
 - **Two runners for one format, for a while.** Between step 6 and the cutover the Bun runner and the Rust runner both exist and must agree on every case.
