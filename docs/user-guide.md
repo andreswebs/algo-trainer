@@ -24,13 +24,13 @@ A comprehensive guide to using Algo-Trainer for practicing algorithmic problem s
 
 ### Installation
 
-Install the [Rust toolchain](https://rustup.rs/). From a clone of the repository, build the program:
+On macOS and Linux, install it with [Homebrew](https://brew.sh/):
 
 ```sh
-cargo build --release
+brew install andreswebs/tap/algo-trainer
 ```
 
-This creates the `target/release/algo-trainer` executable. Copy it to a directory on your `PATH`. These steps are temporary, until there are releases with prebuilt binaries.
+The [README](../README.md#installation) tells how to install it without Homebrew.
 
 `algo-trainer run` builds your solutions with `cmake` and a C++ compiler, so install both.
 

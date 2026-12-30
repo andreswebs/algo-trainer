@@ -26,6 +26,8 @@ use serde::Deserialize;
 const CASES_DIR: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/cases");
 /// Stands for the temporary directory of the case.
 const TMP: &str = "<TMP>";
+/// Stands for the version of the program, so that a new version changes no case.
+const VERSION: &str = "<VERSION>";
 
 type Outcome<T = ()> = Result<T, String>;
 
@@ -182,8 +184,10 @@ fn run_case(dir: &Path) -> Outcome<Option<String>> {
     // On macOS the temporary directory is behind a symbolic link, which the program resolves.
     let root = Root(temporary.path().canonicalize().map_err(at(dir))?);
     let tmp = root.0.to_string_lossy().into_owned();
-    let case: CaseFile =
-        toml::from_str(&source.replace(TMP, &tmp)).map_err(|error| error.to_string())?;
+    let source = source
+        .replace(TMP, &tmp)
+        .replace(VERSION, env!("CARGO_PKG_VERSION"));
+    let case: CaseFile = toml::from_str(&source).map_err(|error| error.to_string())?;
     if let Some(tool) = case.needs.iter().find(|tool| !is_installed(tool)) {
         return Ok(Some(tool.clone()));
     }
@@ -214,7 +218,7 @@ fn run_case(dir: &Path) -> Outcome<Option<String>> {
         let actual = normalize(actual, &tmp);
         let expected = dir.join(name);
         if let Some(lines) = lines {
-            for line in lines.iter().map(|line| line.replace(&tmp, TMP)) {
+            for line in lines.iter().map(|line| normalize(line, &tmp)) {
                 if !actual.split('\n').any(|actual| actual == line) {
                     return Err(format!("{name} lacks the line: {line}\n{actual}"));
                 }
@@ -349,10 +353,12 @@ fn run(
     })
 }
 
-/// Replaces what differs between two runs or two machines: the temporary directory, durations
-/// such as `12ms`, and the platform of an error message.
+/// Replaces what differs between two runs, machines or versions: the temporary directory, the
+/// version, durations such as `12ms`, and the platform of an error message.
 fn normalize(text: &str, tmp: &str) -> String {
-    let text = text.replace(tmp, TMP);
+    let text = text
+        .replace(tmp, TMP)
+        .replace(env!("CARGO_PKG_VERSION"), VERSION);
     let is_word = |character: char| character.is_ascii_alphanumeric() || character == '_';
     let mut pieces: Vec<&str> = Vec::new();
     let mut rest = text.as_str();

@@ -44,6 +44,9 @@ cargo test --test layering
 # Smoke test the built binary
 cargo build --release
 ./scripts/smoke.sh "${PWD}/target/release/algo-trainer"
+
+# Package a release archive into dist/, as the release workflow does
+./scripts/dist.sh darwin-arm64 aarch64-apple-darwin
 ```
 
 When you run the program by hand, unset the `AT_*` variables first or set `AT_WORKSPACE` to a temporary directory. A shell can have `AT_WORKSPACE` set to the real workspace of the user.

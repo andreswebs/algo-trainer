@@ -6,17 +6,28 @@ A CLI tool for practicing algorithmic problems offline. Work through coding chal
 
 ## Installation
 
-Build the program from source. These steps are temporary, until there are releases with prebuilt binaries.
+On macOS and Linux, install it with [Homebrew](https://brew.sh/):
 
-1. Install the [Rust toolchain](https://rustup.rs/). `rustup` then picks the version that `rust-toolchain.toml` names.
-2. Build the program and copy it to a directory on your `PATH`:
+```sh
+brew install andreswebs/tap/algo-trainer
+```
 
-   ```sh
-   git clone https://github.com/andreswebs/algo-trainer.git
-   cd algo-trainer
-   cargo build --release
-   cp ./target/release/algo-trainer ~/.local/bin # or somewhere else in your PATH
-   ```
+Without Homebrew, take the archive for your system from the [releases page](https://github.com/andreswebs/algo-trainer/releases). There are archives for macOS (`darwin`) and Linux, each for `amd64` and `arm64`:
+
+```sh
+VERSION="v0.1.0"
+PLATFORM="linux-amd64"
+NAME="algo-trainer-${PLATFORM}-${VERSION}"
+curl -fLO "https://github.com/andreswebs/algo-trainer/releases/download/${VERSION}/${NAME}.tar.gz"
+tar -xzf "${NAME}.tar.gz"
+cp "${NAME}/algo-trainer" ~/.local/bin/ # or somewhere else in your PATH
+```
+
+The notes of each release tell how to verify the archive. macOS blocks the program when a browser downloaded the archive. To allow it, run:
+
+```sh
+xattr -d com.apple.quarantine ~/.local/bin/algo-trainer
+```
 
 To build and run your solutions, `algo-trainer run` needs `cmake` and a C++ compiler.
 
@@ -80,6 +91,8 @@ The only available language is `cpp` (C++), which is also the default.
 
 ## Development
 
+To build from source, install the [Rust toolchain](https://rustup.rs/). `rustup` then picks the version that `rust-toolchain.toml` names.
+
 Check the format, lint, and run the tests (run this before and after every change):
 
 ```sh
@@ -98,6 +111,20 @@ cargo build --release            # build target/release/algo-trainer
 ./scripts/fix.sh                 # apply lint fixes, format, and build
 ./scripts/smoke.sh "${PWD}/target/release/algo-trainer"  # smoke test the built binary
 ```
+
+### Releases
+
+1. Set `version` in `Cargo.toml` and in the user guide, run `cargo check` to update `Cargo.lock`, commit and push.
+2. Optional: start the Release workflow by hand on `main`. It builds, tests and packages all platforms, and publishes nothing.
+3. Push the tag of the version:
+
+   ```sh
+   VERSION="v0.1.0"
+   git tag -a "${VERSION}" -m "${VERSION}"
+   git push origin "${VERSION}"
+   ```
+
+The workflow then publishes the release with checksums, signatures and build provenance. It stops when the tag and the version differ, or when a test fails on any platform. A version with a suffix, such as `0.2.0-rc1`, becomes a pre-release.
 
 ## Authors
 

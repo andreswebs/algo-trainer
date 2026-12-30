@@ -1,3 +1,3 @@
 ℹ️  No configuration found, creating default configuration
 ❌ Unexpected error occurred
-   CONFIG_ERROR: Failed to save configuration: FileSystemError: Failed to write file: /nonexistent/config.json (operation: saveConfig, timestamp: 2026-01-01T00:00:00Z, platform: <OS>, version: 0.1.0, path: /nonexistent/config.json, error: FileSystemError: Failed to write file: /nonexistent/config.json)
+   CONFIG_ERROR: Failed to save configuration: FileSystemError: Failed to write file: /nonexistent/config.json (operation: saveConfig, timestamp: 2026-01-01T00:00:00Z, platform: <OS>, version: <VERSION>, path: /nonexistent/config.json, error: FileSystemError: Failed to write file: /nonexistent/config.json)
