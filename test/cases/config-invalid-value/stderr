@@ -1,2 +1,2 @@
 ❌ Unexpected error occurred
-   CONFIG_ERROR: Invalid configuration: verbosity must be one of: quiet, normal, verbose (operation: loadConfig, timestamp: Thu Jan 01 2026 00:00:00 GMT+0000 (Coordinated Universal Time), platform: <OS>, version: 0.0.1, path: <TMP>/xdg/config/algo-trainer/config.json)
+   CONFIG_ERROR: Invalid configuration: verbosity must be one of: quiet, normal, verbose (operation: loadConfig, timestamp: 2026-01-01T00:00:00Z, platform: <OS>, version: 0.0.1, path: <TMP>/xdg/config/algo-trainer/config.json)

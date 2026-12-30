@@ -66,7 +66,7 @@ pub enum Report {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Error {
-    pub class: Class,
+    /// Decides the exit code, through its class.
     pub code: Code,
     pub message: String,
     /// A second line that says more.
@@ -92,7 +92,6 @@ pub struct ErrorEnv {
 impl Error {
     pub fn new(code: Code, message: impl Into<String>) -> Error {
         Error {
-            class: code.class(),
             code,
             message: message.into(),
             details: None,
@@ -127,7 +126,7 @@ impl Error {
     }
 
     pub fn exit_code(&self) -> u8 {
-        self.class as u8
+        self.code.class() as u8
     }
 
     /// `<CODE>: <message> (<field>: <value>, ...)`

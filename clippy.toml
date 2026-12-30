@@ -1,6 +1,8 @@
 # The core takes the environment, the clock and the current directory as values, and returns what it
 # has to say. Only main.rs and cli/ may use the calls below.
 allow-unwrap-in-tests = true
+# An error ends the run, so its size costs nothing.
+large-error-threshold = 256
 
 disallowed-methods = [
   { path = "jiff::Timestamp::now", reason = "take the time as a parameter" },

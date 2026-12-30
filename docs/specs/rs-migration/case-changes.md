@@ -17,3 +17,10 @@ Each row is a case under `test/cases/` whose expected output is the output of th
 | `unknown-command-object-property` | 1 | 0 | clap words the usage error, and the config file is not created before it |
 | `unknown-command-with-flag` | 1 | 0 | clap words the usage error, and the config file is not created before it |
 | `unknown-flag-no-command` | 1 | 0 | clap words the usage error |
+| `config-invalid-value` | 2 | 1 | the detail line shows the time in RFC 3339 |
+| `config-missing-value` | 2 | 1 | the detail line shows the time in RFC 3339 |
+| `config-path-unwritable` | 2 | 1 | the detail line shows the time in RFC 3339 |
+| `config-unsupported-language` | 2 | 1 | the detail line shows the time in RFC 3339 |
+| `config-path-flag-empty` | 1 | 1 | clap words the usage error |
+| `config-path-flag-no-value` | 1 | 1 | clap words the usage error |
+| `config-help` | 1 | 1 | clap writes the help, on stdout, and the config file is not created before it |

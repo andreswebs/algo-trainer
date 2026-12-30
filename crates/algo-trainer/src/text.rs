@@ -96,6 +96,25 @@ pub fn js_json_pretty(value: &Value, indent: usize) -> String {
     out
 }
 
+/// Prints a JSON value inside other text, as `String(value)` does.
+pub fn js_string(value: &Value) -> String {
+    match value {
+        Value::String(text) => text.clone(),
+        Value::Array(items) => {
+            let item = |item: &Value| {
+                if item.is_null() {
+                    String::new()
+                } else {
+                    js_string(item)
+                }
+            };
+            items.iter().map(item).collect::<Vec<_>>().join(",")
+        }
+        Value::Object(_) => "[object Object]".to_owned(),
+        Value::Null | Value::Bool(_) | Value::Number(_) => js_json(value),
+    }
+}
+
 fn write_json(out: &mut String, value: &Value, indent: Option<usize>, depth: usize) {
     match value {
         Value::Number(number) => out.push_str(&js_number(number)),
@@ -240,6 +259,20 @@ mod tests {
             js_json_pretty(&json(r#"{"b":1,"a":[true],"z":{"y":"x"}}"#), 2),
             "{\n  \"b\": 1,\n  \"a\": [\n    true\n  ],\n  \"z\": {\n    \"y\": \"x\"\n  }\n}"
         );
+    }
+
+    #[test]
+    fn values_in_text_print_as_in_javascript() {
+        // `String(JSON.parse(text))` of Bun 1.5.0
+        for (source, expected) in [
+            (r#""a""#, "a"),
+            ("null", "null"),
+            ("1.0", "1"),
+            ("[1,null,[2,\"x\"]]", "1,,2,x"),
+            ("{}", "[object Object]"),
+        ] {
+            assert_eq!(js_string(&json(source)), expected);
+        }
     }
 
     #[test]

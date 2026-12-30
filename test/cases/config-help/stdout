@@ -1,0 +1,28 @@
+Manage configuration settings
+
+Usage: algo-trainer config [OPTIONS] [ACTION] [KEY] [VALUE]
+
+Arguments:
+  [ACTION]  What to do: list, get, set or reset (default: list)
+  [KEY]     The setting to get, set or reset
+  [VALUE]   The new value, for set
+
+Options:
+      --json  Output in JSON format
+  -h, --help  Print help
+
+Global options:
+      --verbose        Enable verbose output (in list: show full descriptions)
+      --quiet          Suppress non-essential output
+      --no-color       Disable colored output
+      --no-emoji       Disable emoji in output
+      --config <PATH>  Specify custom config file path
+
+EXAMPLES:
+    algo-trainer config list                            List all configuration values
+    algo-trainer config get language                    Get the language setting
+    algo-trainer config set language cpp                Set default language to C++
+    algo-trainer config set preferences.useEmoji false  Turn off emoji in the output
+    algo-trainer config reset language                  Reset language to default
+    algo-trainer config reset                           Reset all settings to defaults
+    algo-trainer config list --json                     Get config as JSON

@@ -1,2 +1,3 @@
-❌ --config requires a value
-ℹ️  Run "algo-trainer list --help" to see the flags
+error: invalid value '' for '--config <PATH>': a value is required
+
+For more information, try '--help'.

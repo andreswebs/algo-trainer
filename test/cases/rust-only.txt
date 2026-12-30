@@ -1,3 +1,10 @@
+config-help
+config-invalid-value
+config-missing-value
+config-path-flag-empty
+config-path-flag-no-value
+config-path-unwritable
+config-unsupported-language
 help
 help-command
 no-arguments
