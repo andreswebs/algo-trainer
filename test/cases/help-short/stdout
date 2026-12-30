@@ -1,0 +1,30 @@
+List and filter available problems
+
+Usage: algo-trainer list [OPTIONS]
+
+Options:
+  -d, --difficulty <LEVEL>  Filter by difficulty (easy, medium, hard)
+  -t, --tag <TAG>           Filter by tag
+  -c, --category <CAT>      Filter by category (alias for --tag)
+  -s, --search <TEXT>       Search in title/description
+  -l, --limit <N>           Limit results (default: 20)
+      --json                Output in JSON format
+  -h, --help                Print help
+  -V, --version             Print version
+
+Global options:
+      --verbose        Enable verbose output (in list: show full descriptions)
+      --quiet          Suppress non-essential output
+      --no-color       Disable colored output
+      --no-emoji       Disable emoji in output
+      --config <PATH>  Specify custom config file path
+
+EXAMPLES:
+    algo-trainer list                List first 20 problems
+    algo-trainer list -d easy        List easy problems
+    algo-trainer list -t array       List problems with array tag
+    algo-trainer list -c array       List array problems (same as -t)
+    algo-trainer list -s "two sum"   Search for problems
+    algo-trainer list -l 50          List first 50 problems
+    algo-trainer list --verbose      Show detailed descriptions
+    algo-trainer list --json         Output as JSON

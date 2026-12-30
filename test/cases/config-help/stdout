@@ -8,8 +8,9 @@ Arguments:
   [VALUE]   The new value, for set
 
 Options:
-      --json  Output in JSON format
-  -h, --help  Print help
+      --json     Output in JSON format
+  -h, --help     Print help
+  -V, --version  Print version
 
 Global options:
       --verbose        Enable verbose output (in list: show full descriptions)

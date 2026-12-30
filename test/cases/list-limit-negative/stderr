@@ -1,2 +1,3 @@
-❌ --limit requires a whole number from 1, not "-1"
-ℹ️  Run "algo-trainer list --help" to see the flags
+error: invalid value '-1' for '--limit <N>': a whole number from 1 is required
+
+For more information, try '--help'.

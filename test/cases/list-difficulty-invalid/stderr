@@ -1,3 +1,4 @@
-ℹ️  No configuration found, creating default configuration
-ℹ️  Configuration saved successfully
-❌ Invalid difficulty: impossible. Must be one of: easy, medium, hard
+error: invalid value 'impossible' for '--difficulty <LEVEL>'
+  [possible values: easy, medium, hard]
+
+For more information, try '--help'.

@@ -154,10 +154,10 @@ pub enum Signature { Method(String), Class(Vec<String>) }
 pub struct Problem { /* see Data Models */ }
 pub struct Example { pub input: IndexMap<String, Value>, pub output: Value, pub explanation: Option<String> }
 
-pub struct ProblemFault { pub field: String, pub message: String }
+pub enum ProblemFault { Syntax, Rules(Vec<String>) }
 
-pub fn parse_problem(json: &str) -> Result<Problem, Vec<ProblemFault>>;
-pub fn to_json(problem: &Problem) -> String;
+pub fn parse_problem(json: &str) -> Result<Problem, ProblemFault>;
+pub fn to_json(problem: &Problem) -> Value;
 ```
 
 **Responsibilities**:
@@ -311,35 +311,33 @@ Replaces `config/*`, `utils/clock.ts`, the config part of `utils/validation.ts`.
 **Interface**:
 
 ```rust
-pub struct Catalog { /* problems in load order, indexes by slug and id */ }
+pub struct Catalog { /* problems in load order */ }
 
 impl Catalog {
-    pub fn load(custom_dir: Option<&Path>) -> Result<(Catalog, Vec<Notice>)>;
+    pub fn load(custom_dir: &Path, notices: &mut Vec<Notice>) -> Result<Catalog>;
     pub fn by_slug(&self, slug: &str) -> Option<&Problem>;
     pub fn by_id(&self, id: &str) -> Option<&Problem>;
     pub fn all(&self) -> &[Problem];
 }
 
 pub struct Query {
-    pub difficulties: Vec<Difficulty>,
+    pub difficulty: Option<Difficulty>,
     pub tags: Vec<String>,
     pub text: Option<String>,
     pub limit: Option<usize>,
-    pub sort: Option<Sort>,
 }
 
-pub fn filter<'a>(catalog: &'a Catalog, query: &Query) -> QueryResult<'a>;
+pub fn filter<'a>(problems: &'a [Problem], query: &Query) -> QueryResult<'a>;
 pub fn pick<'a>(candidates: &[&'a Problem], seed: u64) -> Option<&'a Problem>;
 pub fn seeded_index(seed: u64, len: usize) -> usize;
-pub fn parse_seed(text: &str) -> Option<u64>;
 ```
 
 **Responsibilities**:
 
 - Load the embedded problems first, in table order, then the files of the custom directory. A faulty custom file is reported with today's messages and does not stop the others.
-- Keep the candidate order the TypeScript program has, because the seeded pick indexes into it. The cases with `AT_SEED=7` fix this.
+- Sort the result of a query by title without case, and pick from that order, because the seeded pick of the TypeScript program indexes into the sorted list. The cases with `AT_SEED=7` fix this.
 - `seeded_index` is the first SplitMix64 output for the seed, modulo `len`, in wrapping `u64` arithmetic.
-- `parse_seed` accepts ASCII digits only, up to `u64::MAX`.
+- `config::env::parse_seed` reads a seed: ASCII digits only, up to `u64::MAX`. It is in `config`, because the environment check needs it and `config` does not use `problem`.
 - Text search is case-insensitive over title, description and tags, as now.
 
 Replaces `problem/database.ts`, `problem/manager.ts`, `utils/seed.ts`. Step 2.
@@ -676,7 +674,7 @@ pub struct Problem {
     pub tags: Vec<String>,
     pub companies: Option<Vec<String>>,
     pub leetcode_url: Option<String>,
-    pub signatures: Option<IndexMap<String, Signature>>,
+    pub signatures: Option<IndexMap<LanguageId, Signature>>,
     pub harness: Option<Harness>,
     pub output_order: Option<OutputOrder>,
     pub created_at: Option<String>,
@@ -946,7 +944,7 @@ None. The three questions of the first draft were settled on 2026-12-30, two by 
 
 ### Assumptions
 
-- The candidate order of the seeded pick is the load order of the catalog after the filters. It is confirmed against the `AT_SEED=7` cases in step 3, not by reading alone. [Problems]
+- The candidate order of the seeded pick is the order of the query result, sorted by title without case. The `AT_SEED=7` cases of step 3 confirm it. [Problems]
 - `truncate_utf16` stops before a character that JavaScript would cut in half. No bundled description has such a character at unit 100. [Behaviour that differs between JavaScript and Rust]
 - One reading of the clock per run is enough. No command depends on time passing during its run, apart from the duration of `run`, which is measured separately. [Context]
 - The version line stays `Algo Trainer v<version>`, with the display name set for it. [Command line]

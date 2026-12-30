@@ -1,2 +1,5 @@
-❌ Unknown flag: --bogus
-ℹ️  Run "algo-trainer list --help" to see the flags
+error: unexpected argument '--bogus' found
+
+Usage: algo-trainer list --limit <N>
+
+For more information, try '--help'.

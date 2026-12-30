@@ -1,2 +1,7 @@
-❌ Unknown flag: --dificulty
-ℹ️  Run "algo-trainer list --help" to see the flags
+error: unexpected argument '--dificulty' found
+
+  tip: a similar argument exists: '--difficulty'
+
+Usage: algo-trainer list --difficulty <LEVEL>
+
+For more information, try '--help'.

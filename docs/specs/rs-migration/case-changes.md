@@ -24,3 +24,14 @@ Each row is a case under `test/cases/` whose expected output is the output of th
 | `config-path-flag-empty` | 1 | 1 | clap words the usage error |
 | `config-path-flag-no-value` | 1 | 1 | clap words the usage error |
 | `config-help` | 1 | 1 | clap writes the help, on stdout, and the config file is not created before it |
+| `list-difficulty-invalid` | 1 | 2 | clap words the usage error, and the config file is not created before it |
+| `unknown-flag` | 1 | 2 | clap words the usage error |
+| `unknown-flag-value` | 1 | 2 | clap words the usage error |
+| `unknown-flag-short` | 1 | 2 | clap words the usage error |
+| `unknown-flag-misspelled` | 1 | 2 | clap words the usage error |
+| `list-limit-zero` | 1 | 2 | clap words the usage error |
+| `list-limit-no-value` | 1 | 2 | clap words the usage error |
+| `list-limit-text` | 1 | 2 | clap words the usage error |
+| `list-limit-negative` | 1 | 2 | clap words the usage error |
+| `list-help` | 1 | 2 | clap writes the help, on stdout, and the config file is not created before it |
+| `help-short` | 1 | 2 | clap writes the help, on stdout, and the config file is not created before it |

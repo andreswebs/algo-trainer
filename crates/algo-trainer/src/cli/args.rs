@@ -1,6 +1,10 @@
 //! The command line: global flags, commands and their flags.
 
 use clap::{Args, Parser, Subcommand, ValueEnum};
+use problem_model::Difficulty;
+
+/// What the version line starts with, for the program and for each command.
+const DISPLAY_NAME: &str = "Algo Trainer";
 
 const GLOBAL_HEADING: &str = "Global options";
 
@@ -111,8 +115,9 @@ EXAMPLES:
 #[derive(Debug, Parser)]
 #[command(
     name = "algo-trainer",
-    display_name = "Algo Trainer",
+    display_name = DISPLAY_NAME,
     version = concat!("v", env!("CARGO_PKG_VERSION")),
+    propagate_version = true,
     after_help = PROGRAM_HELP,
     args_override_self = true
 )]
@@ -145,31 +150,31 @@ pub struct GlobalArgs {
 #[derive(Debug, Subcommand)]
 pub enum Command {
     /// Start a new coding challenge
-    #[command(after_help = CHALLENGE_HELP)]
+    #[command(display_name = DISPLAY_NAME, after_help = CHALLENGE_HELP)]
     Challenge(ChallengeArgs),
     /// Mark a problem as completed and archive it
-    #[command(after_help = COMPLETE_HELP)]
+    #[command(display_name = DISPLAY_NAME, after_help = COMPLETE_HELP)]
     Complete(CompleteArgs),
     /// Get progressive hints for a problem
-    #[command(after_help = HINT_HELP)]
+    #[command(display_name = DISPLAY_NAME, after_help = HINT_HELP)]
     Hint(HintArgs),
     /// Manage configuration settings
-    #[command(after_help = CONFIG_HELP)]
+    #[command(display_name = DISPLAY_NAME, after_help = CONFIG_HELP)]
     Config(ConfigArgs),
     /// Initialize a new workspace
-    #[command(after_help = INIT_HELP)]
+    #[command(display_name = DISPLAY_NAME, after_help = INIT_HELP)]
     Init(InitArgs),
     /// List and filter available problems
-    #[command(after_help = LIST_HELP)]
+    #[command(display_name = DISPLAY_NAME, after_help = LIST_HELP)]
     List(ListArgs),
     /// View progress stats and completion
-    #[command(after_help = PROGRESS_HELP)]
+    #[command(display_name = DISPLAY_NAME, after_help = PROGRESS_HELP)]
     Progress(ProgressArgs),
     /// Build and run the scaffolded solution; diff against expected.txt
-    #[command(after_help = RUN_HELP)]
+    #[command(display_name = DISPLAY_NAME, after_help = RUN_HELP)]
     Run(RunArgs),
     /// Print the completion script for a shell
-    #[command(after_help = COMPLETIONS_HELP)]
+    #[command(display_name = DISPLAY_NAME, after_help = COMPLETIONS_HELP)]
     Completions(CompletionsArgs),
 }
 
@@ -194,6 +199,16 @@ pub enum DifficultyArg {
     Easy,
     Medium,
     Hard,
+}
+
+impl From<DifficultyArg> for Difficulty {
+    fn from(arg: DifficultyArg) -> Difficulty {
+        match arg {
+            DifficultyArg::Easy => Difficulty::Easy,
+            DifficultyArg::Medium => Difficulty::Medium,
+            DifficultyArg::Hard => Difficulty::Hard,
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, ValueEnum)]
@@ -434,10 +449,16 @@ mod tests {
             let error = parse(args).unwrap_err();
             assert_eq!((error.kind(), error.exit_code()), (kind, 0), "{args:?}");
         }
-        assert_eq!(
-            parse(&["-V"]).unwrap_err().to_string(),
-            "Algo Trainer v0.0.1\n"
-        );
+        let version = |args: &[&str]| parse(args).unwrap_err().to_string();
+        assert_eq!(version(&["-V"]), "Algo Trainer v0.0.1\n");
+        for command in Cli::command().get_subcommands() {
+            let name = command.get_name();
+            assert_eq!(
+                version(&[name, "--version"]),
+                "Algo Trainer v0.0.1\n",
+                "{name}"
+            );
+        }
     }
 
     #[test]

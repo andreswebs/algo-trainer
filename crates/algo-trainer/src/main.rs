@@ -89,7 +89,7 @@ fn main() -> ExitCode {
         input: Box::new(io::stdin().lock()),
         output,
     };
-    match commands::run(&command, &mut ctx) {
+    match commands::run(&command, &cli.global, &mut ctx) {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => fail(&error, now, &mut ctx.output),
     }

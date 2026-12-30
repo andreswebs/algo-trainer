@@ -1,2 +1,3 @@
-❌ --limit requires a whole number from 1
-ℹ️  Run "algo-trainer list --help" to see the flags
+error: a value is required for '--limit <N>' but none was supplied
+
+For more information, try '--help'.
