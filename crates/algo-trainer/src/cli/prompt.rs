@@ -2,7 +2,7 @@
 
 use std::io::BufRead;
 
-use super::output::Output;
+use crate::output::Output;
 
 /// Asks for a yes. Every other answer, and the end of the input, is a no.
 pub fn confirm(input: &mut dyn BufRead, output: &mut Output, message: &str) -> bool {
@@ -74,7 +74,26 @@ fn read_line(input: &mut dyn BufRead, output: &mut Output, prompt: &str) -> Opti
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::cli::output::tests::{Buffer, plain};
+    use crate::output::tests::{Buffer, plain};
+
+    #[test]
+    fn each_read_takes_one_line_until_the_input_ends() {
+        for (given, lines) in [
+            ("a\nb\nc\n", &["a", "b", "c"][..]),
+            ("x\r\ny", &["x", "y"]),
+            ("", &[]),
+        ] {
+            let mut input = given.as_bytes();
+            let mut output = plain(&Buffer::default());
+            for line in lines {
+                let read = read_line(&mut input, &mut output, "");
+                assert_eq!(read.as_deref(), Some(*line), "{given:?}");
+            }
+            for _ in 0..2 {
+                assert_eq!(read_line(&mut input, &mut output, ""), None, "{given:?}");
+            }
+        }
+    }
 
     #[test]
     fn only_a_yes_confirms() {

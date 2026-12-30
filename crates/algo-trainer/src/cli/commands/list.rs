@@ -5,9 +5,9 @@ use serde_json::json;
 
 use super::{load_catalog, short_description};
 use crate::cli::args::ListArgs;
-use crate::cli::output::{Align, Column, Output};
 use crate::context::Context;
 use crate::error::{Error, Result};
+use crate::output::{Align, Column, Output};
 use crate::problem::{Query, QueryResult, filter};
 
 const DEFAULT_LIMIT: usize = 20;

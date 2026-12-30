@@ -4,5 +4,4 @@
 
 pub mod args;
 pub mod commands;
-pub mod output;
 mod prompt;

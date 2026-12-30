@@ -39,7 +39,8 @@ flowchart TD
   main --> store["config (ConfigStore)"]
   main --> ctx["context"]
   main --> cmds["cli/commands"]
-  cmds --> output["cli/output"]
+  cmds --> output["output"]
+  ctx --> output
   cmds --> prompt["cli/prompt"]
   cmds --> ctx
   cmds --> workspace
@@ -92,7 +93,7 @@ The import order of the TypeScript files, from the graph, has 12 levels and no c
 
 | Level (graph) | TypeScript files | Rust home | Step |
 | --- | --- | --- | --- |
-| 0 | `cli/exit-codes`, `types/global`, `utils/clock`, `utils/output`, `utils/seed`, `version`, `data/problems.generated` | `error`, `problem-model`, `cli/output`, `problem/query`, `build.rs` | 0 to 2 |
+| 0 | `cli/exit-codes`, `types/global`, `utils/clock`, `utils/output`, `utils/seed`, `version`, `data/problems.generated` | `error`, `problem-model`, `output`, `problem/query`, `build.rs` | 0 to 2 |
 | 1 | `error`, `config/env`, `config/types`, `cli/flags`, `cli/commands/help`, `language/types`, `problem/types`, `workspace/types`, `utils/input`, `utils/process` | `error`, `config`, `cli/args`, `language`, `workspace/layout` | 0 to 3 |
 | 2 | `cli/prompts`, `utils/fs`, `utils/validation` | `cli/prompt`, standard library, types | 4 |
 | 3 | `config/manager`, `config/paths`, `language/cpp`, `problem/parser`, `workspace/notes` | `config`, `language/cpp`, `problem-model`, `workspace/notes` | 1 to 4 |
@@ -103,7 +104,7 @@ The import order of the TypeScript files, from the graph, has 12 levels and no c
 | 8 | `challenge`, `complete`, `hint`, `list`, `progress`, `run` | `cli/commands/*` | 1 to 5 |
 | 9 to 11 | `cli/commands/mod`, `cli/main`, `main` | `cli/args`, `main.rs` | 0 |
 
-Three files carry most of the coupling (graph: importers among the 49 files under `src/`): `types/global` with 33, `error` with 20, `utils/output` with 14. The first has no Rust counterpart, because each type moves next to its owner. The other two are the reason `error.rs` and `cli/output.rs` are designed first and frozen early.
+Three files carry most of the coupling (graph: importers among the 49 files under `src/`): `types/global` with 33, `error` with 20, `utils/output` with 14. The first has no Rust counterpart, because each type moves next to its owner. The other two are the reason `error.rs` and `output.rs` are designed first and frozen early.
 
 ### What gates each step
 
@@ -296,7 +297,7 @@ impl ConfigStore {
 
 - `validate_env` is the only reader of the `AT_*` values and `SOURCE_DATE_EPOCH`. It takes a snapshot, so the core never calls `std::env`. Its errors keep today's two-line wording and exit code 2.
 - Booleans accept `1`, `true`, `yes`, `on`, `0`, `false`, `no`, `off`, trimmed and in any case. Digits are matched as `[0-9]`, never with a Unicode digit class.
-- `load` creates the default file when none exists, and returns the two notices that the TypeScript program prints (`No configuration found, creating default configuration`, `Configuration saved successfully`). The store returns notices and does not print, because it sits below `cli/output`.
+- `load` creates the default file when none exists, and returns the two notices that the TypeScript program prints (`No configuration found, creating default configuration`, `Configuration saved successfully`). The store returns notices and does not print, because it sits below `output`.
 - `load` keeps unknown keys out, takes known keys over the defaults, and rejects an unsupported language and an invalid preference with today's messages, as an `Unexpected` config error.
 - `update` changes the file config, validates it, writes it with two-space indentation, and returns the saved notice. It never writes a value that came from the environment.
 - XDG paths on every platform: `XDG_CONFIG_HOME` or `~/.config`, `XDG_DATA_HOME` or `~/.local/share`.
@@ -545,7 +546,7 @@ pub enum Command {
     Progress(ProgressArgs), Run(RunArgs),
 }
 
-// output.rs
+// ../output.rs, a layer of its own below `context`, which holds an `Output`
 pub struct OutputOptions { pub use_colors: bool, pub use_emoji: bool, pub verbosity: Verbosity }
 pub struct Output { /* writers for stdout and stderr, options, indent level */ }
 impl Output {
@@ -884,7 +885,7 @@ _For all_ JSON values, `js_json` parses back to the same value, prints a whole n
 ### Unit testing
 
 - Next to the code: the query filters, `validate_env` for each variable, the output prefixes and table layout with buffers as writers, the exit code of each error class, the prompt functions with a scripted reader.
-- The 29 in-process TypeScript test files are each handled in step 6 as the plan says: moved to a Rust unit test, dropped because a type makes the state impossible, or replaced by `build.rs`, `tests/layering.rs` or the clippy list. The step's ticket holds the table.
+- The 29 in-process TypeScript test files are each handled in step 6 as the plan says: moved to a Rust unit test, dropped because a type makes the state impossible, or replaced by `build.rs`, the golden files, `tests/layering.rs` or the clippy list. The table is in `test-triage.md` in this directory.
 
 ### Integration testing
 
@@ -950,4 +951,4 @@ None. The three questions of the first draft were settled on 2026-12-30, two by 
 - `-h` on a command prints the same help as `--help`, as the trial showed for flags with one-line descriptions. No flag gets a long description. [Command line]
 - The extra keys of `.problem.json` are kept as untyped values. The TypeScript program keeps every key it finds in the file when it rewrites it, and adds only `hintsUsed`. [Configuration and state]
 - The `fish` completion script is not checked on a machine without `fish`. [Not verified]
-- The clippy list for principle 3 is `disallowed-methods` and `disallowed-macros` in `clippy.toml`, with `#![allow]` at the top of `main.rs` and `cli/mod.rs`. It is tried in step 0, and step 0 fails if a banned call outside those modules is not reported. [Not verified]
+- The clippy list for principle 3 is `disallowed-methods`, `disallowed-macros` and `disallowed-types` in `clippy.toml`, with `#![allow]` at the top of `main.rs` and `cli/mod.rs`. It is tried in step 0, and step 0 fails if a banned call outside those modules is not reported. [Not verified]

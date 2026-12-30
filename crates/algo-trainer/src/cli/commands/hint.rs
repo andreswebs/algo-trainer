@@ -4,10 +4,10 @@ use problem_model::Problem;
 
 use super::{find_problem, load_catalog, require_workspace};
 use crate::cli::args::HintArgs;
-use crate::cli::output::Output;
 use crate::context::Context;
 use crate::error::{Code, Error, Result};
 use crate::language::definition;
+use crate::output::Output;
 use crate::workspace::{ProblemMeta, Slug};
 
 const LEVEL_NAMES: [&str; 3] = [

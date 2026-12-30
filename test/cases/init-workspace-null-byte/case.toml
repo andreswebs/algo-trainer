@@ -1,0 +1,6 @@
+args = ["init"]
+exit_code = 2
+
+[[setup]]
+file = "xdg/config/algo-trainer/config.json"
+content = '''{ "language": "cpp", "workspace": "<TMP>/a\u0000b" }'''

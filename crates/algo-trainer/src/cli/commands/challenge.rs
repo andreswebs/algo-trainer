@@ -4,12 +4,12 @@ use problem_model::{Difficulty, Problem};
 
 use super::{chosen_language, load_catalog, problem_summary, with_kind, workspace_root};
 use crate::cli::args::ChallengeArgs;
-use crate::cli::output::Output;
 use crate::cli::prompt::{confirm, select};
 use crate::config::env::{SEED_FORMAT, parse_seed};
 use crate::context::Context;
 use crate::error::{Code, Error, Result};
 use crate::language::definition;
+use crate::output::Output;
 use crate::problem::{Catalog, Query, filter, pick};
 use crate::template::ProblemTemplates;
 use crate::workspace::{

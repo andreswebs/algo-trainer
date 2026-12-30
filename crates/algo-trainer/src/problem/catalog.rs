@@ -131,12 +131,14 @@ mod tests {
             ("b.json", problem("9002", "b")),
             ("c.json", problem("9002", "c")),
             ("d.json", problem("9004", "e")),
+            ("two-sum.json", problem("9005", "two-sum")),
             (".hidden.json", "{".to_owned()),
             ("notes.txt", "{".to_owned()),
         ] {
             fs::write(directory.path().join(name), content).unwrap();
         }
         fs::create_dir(directory.path().join("folder.json")).unwrap();
+        std::os::unix::fs::symlink("nowhere", directory.path().join("gone.json")).unwrap();
 
         let mut notices = Vec::new();
         let catalog = Catalog::load(directory.path(), &mut notices).unwrap();
@@ -158,6 +160,17 @@ mod tests {
                 skipped(
                     "d.json",
                     "Filename must match slug: expected 'e.json', got 'd.json'".to_owned()
+                ),
+                skipped(
+                    "gone.json",
+                    format!("Failed to read problem file: {}", path("gone.json"))
+                ),
+                skipped(
+                    "two-sum.json",
+                    format!(
+                        "Duplicate problem slug: 'two-sum' in {}",
+                        path("two-sum.json")
+                    )
                 ),
             ]
         );

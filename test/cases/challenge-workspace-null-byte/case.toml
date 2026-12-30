@@ -1,0 +1,6 @@
+args = ["challenge", "two-sum"]
+exit_code = 1
+
+[[setup]]
+file = "xdg/config/algo-trainer/config.json"
+content = '''{ "language": "cpp", "workspace": "<TMP>/a\u0000b" }'''

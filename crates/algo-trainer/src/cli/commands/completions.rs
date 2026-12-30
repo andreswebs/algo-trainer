@@ -4,7 +4,7 @@ use clap::CommandFactory;
 use clap_complete::{Shell, generate};
 
 use crate::cli::args::{Cli, CompletionsArgs, ShellArg};
-use crate::cli::output::Output;
+use crate::output::Output;
 
 pub fn run(args: &CompletionsArgs, output: &mut Output) {
     let shell = match args.shell {

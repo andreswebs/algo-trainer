@@ -6,9 +6,9 @@ use std::path::PathBuf;
 use jiff::Timestamp;
 use jiff::tz::TimeZone;
 
-use crate::cli::output::Output;
 use crate::config::ConfigStore;
 use crate::config::paths::Paths;
+use crate::output::Output;
 
 /// Only `cli` uses the whole value. Other code takes the single value it needs.
 pub struct Context {

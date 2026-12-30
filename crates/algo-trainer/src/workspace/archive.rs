@@ -88,4 +88,14 @@ mod tests {
         );
         assert!(layout.problem_dir(&slug).exists());
     }
+
+    #[test]
+    fn a_problem_that_does_not_exist_is_not_archived() {
+        let root = tempfile::tempdir().unwrap();
+        let layout = Layout::new(root.path(), root.path()).unwrap();
+        init(&layout).unwrap();
+        let now = Timestamp::UNIX_EPOCH.to_zoned_datetime(TimeZone::UTC);
+        let error = archive(&layout, &Slug::parse("two-sum").unwrap(), &now).unwrap_err();
+        assert_eq!(error.code, Code::Workspace);
+    }
 }

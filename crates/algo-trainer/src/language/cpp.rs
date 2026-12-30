@@ -182,6 +182,9 @@ fn no_method_name(declaration: &str) -> Error {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::embedded::PROBLEMS;
+    use problem_model::{LanguageId, parse_problem};
+    use serde_json::Value;
 
     fn value(signature: Signature, harness: Option<Harness>, name: &str) -> String {
         let values = Cpp.placeholders(&signature, harness).unwrap();
@@ -213,6 +216,62 @@ mod tests {
             value(method(), Some(Harness::Graph), "HARNESS_INCLUDE"),
             "#include \"leetcode.hpp\"\nusing Node = lc::GraphNode;"
         );
+    }
+
+    /// Counts the parameters of a declaration. A comma inside template arguments separates none.
+    fn parameters(declaration: &str) -> usize {
+        let start = declaration.find('(').unwrap() + 1;
+        let list = &declaration[start..declaration.rfind(')').unwrap()];
+        let mut depth = 0;
+        let mut commas = 0;
+        for character in list.chars() {
+            match character {
+                '<' => depth += 1,
+                '>' => depth -= 1,
+                ',' if depth == 0 => commas += 1,
+                _ => {}
+            }
+        }
+        if list.trim().is_empty() {
+            0
+        } else {
+            commas + 1
+        }
+    }
+
+    #[test]
+    fn the_examples_of_every_bundled_problem_fit_its_signature() {
+        for (slug, json) in PROBLEMS {
+            let problem = parse_problem(json).unwrap();
+            let signature = &problem.signatures.as_ref().unwrap()[&LanguageId::Cpp];
+            for example in &problem.examples {
+                match signature {
+                    Signature::Method(method) => {
+                        // The position at which the list is closed is no parameter.
+                        let hidden = usize::from(problem.harness == Some(Harness::CyclicList));
+                        assert_eq!(example.input.len(), parameters(method) + hidden, "{slug}");
+                    }
+                    Signature::Class(declarations) => {
+                        let list = |value: &Value| value.as_array().unwrap().clone();
+                        let operations = list(&example.input["operations"]);
+                        let calls = list(&example.input["arguments"]);
+                        assert_eq!(list(&example.output).len(), operations.len(), "{slug}");
+                        assert_eq!(calls.len(), operations.len(), "{slug}");
+                        for (operation, arguments) in operations.iter().zip(&calls) {
+                            let method = declarations
+                                .iter()
+                                .find(|method| declared_name(method).unwrap() == operation)
+                                .unwrap_or_else(|| panic!("{slug}: unknown method {operation}"));
+                            assert_eq!(
+                                list(arguments).len(),
+                                parameters(method),
+                                "{slug}: {method}"
+                            );
+                        }
+                    }
+                }
+            }
+        }
     }
 
     #[test]

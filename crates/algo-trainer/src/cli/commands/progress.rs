@@ -4,9 +4,9 @@ use serde_json::json;
 
 use super::{load_catalog, workspace_root};
 use crate::cli::args::ProgressArgs;
-use crate::cli::output::{Align, Column, Output};
 use crate::context::Context;
 use crate::error::{Code, Error, Result};
+use crate::output::{Align, Column, Output};
 use crate::text::js_fixed1;
 use crate::workspace::{Counts, Layout, Stats, stats};
 

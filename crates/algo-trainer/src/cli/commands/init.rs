@@ -3,10 +3,10 @@
 use std::path::PathBuf;
 
 use crate::cli::args::InitArgs;
-use crate::cli::output::Output;
 use crate::config::paths::normalize;
 use crate::context::Context;
 use crate::error::{Error, Result};
+use crate::output::Output;
 use crate::workspace::{self, Layout};
 
 pub fn run(args: &InitArgs, ctx: &mut Context) -> Result<()> {

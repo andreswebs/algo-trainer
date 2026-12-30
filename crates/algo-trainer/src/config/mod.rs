@@ -495,6 +495,28 @@ mod tests {
     }
 
     #[test]
+    fn a_change_counts_at_once_unless_the_environment_overrides_it() {
+        let dir = tempfile::tempdir().unwrap();
+        let overrides = EnvOverrides {
+            template_style: Some(TemplateStyle::Comprehensive),
+            ..EnvOverrides::default()
+        };
+        let mut store = load(&dir.path().join("config.json"), overrides).unwrap();
+        store
+            .update(&mut Vec::new(), |file| {
+                file.companies = vec!["acme".to_owned()];
+                file.preferences.template_style = TemplateStyle::Minimal;
+            })
+            .unwrap();
+        let effective = store.effective();
+        assert_eq!(effective.companies, ["acme"]);
+        assert_eq!(
+            effective.preferences.template_style,
+            TemplateStyle::Comprehensive
+        );
+    }
+
+    #[test]
     fn every_fault_of_a_file_is_reported() {
         let faults = |value: Value| config_faults(&value);
         assert_eq!(faults(json!(null)), ["config must be an object"]);

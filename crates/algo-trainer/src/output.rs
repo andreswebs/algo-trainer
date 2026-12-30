@@ -370,9 +370,16 @@ pub(crate) mod tests {
     fn an_indented_part_is_two_spaces_further_in() {
         let print = |output: &mut Output| {
             output.key_value("a", "1", 4);
-            output.indented(|output| output.key_value("b", "2", 4));
+            output.indented(|output| {
+                output.log("one");
+                output.indented(|output| output.key_value("b", "2", 4));
+                output.log("one");
+            });
             output.log("end");
         };
-        assert_eq!(printed(PLAIN, print).1, "  a:   1\n    b:   2\nend\n");
+        assert_eq!(
+            printed(PLAIN, print).1,
+            "  a:   1\n  one\n      b:   2\n  one\nend\n"
+        );
     }
 }

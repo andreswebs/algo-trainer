@@ -131,12 +131,14 @@ mod tests {
     }
 
     #[test]
-    fn a_damaged_file_gives_nothing() {
+    fn a_missing_or_damaged_file_gives_nothing() {
         for content in ["", "{", "[]", "null", "7"] {
             let dir = tempfile::tempdir().unwrap();
             fs::write(dir.path().join(METADATA_FILE), content).unwrap();
             assert_eq!(ProblemMeta::read(dir.path()), None, "{content}");
         }
+        let missing = tempfile::tempdir().unwrap();
+        assert_eq!(ProblemMeta::read(missing.path()), None);
     }
 
     proptest! {

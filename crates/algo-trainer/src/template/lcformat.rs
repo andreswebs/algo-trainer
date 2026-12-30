@@ -68,6 +68,12 @@ mod tests {
     }
 
     #[test]
+    fn no_examples_give_no_text() {
+        assert_eq!(lc_input(&[]).unwrap(), "");
+        assert_eq!(lc_expected(&[]).unwrap(), "");
+    }
+
+    #[test]
     fn an_object_is_an_error() {
         let error = lc_value(&json!([{ "a": 1 }])).unwrap_err();
         assert_eq!(error.code, Code::Template);

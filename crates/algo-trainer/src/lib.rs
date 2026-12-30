@@ -7,6 +7,7 @@ pub mod embedded;
 pub mod error;
 pub mod language;
 pub mod notice;
+pub mod output;
 pub mod problem;
 pub mod runner;
 pub mod template;

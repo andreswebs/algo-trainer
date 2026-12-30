@@ -266,6 +266,13 @@ mod tests {
     }
 
     #[test]
+    fn a_template_that_does_not_exist_is_named() {
+        let error = shared_template(LanguageId::Cpp, "nothing.tpl").unwrap_err();
+        assert_eq!(error.code, Code::Template);
+        assert_eq!(error.message, "Template file not found: nothing.tpl");
+    }
+
+    #[test]
     fn a_problem_without_a_signature_gets_one_to_complete() {
         for (slug, name) in [
             ("two-sum", "twoSum"),

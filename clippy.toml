@@ -23,9 +23,24 @@ disallowed-methods = [
 ]
 
 disallowed-macros = [
-  { path = "std::dbg", reason = "print through cli::output" },
-  { path = "std::eprint", reason = "print through cli::output" },
-  { path = "std::eprintln", reason = "print through cli::output" },
-  { path = "std::print", reason = "print through cli::output" },
-  { path = "std::println", reason = "print through cli::output" },
+  { path = "std::dbg", reason = "print through output" },
+  { path = "std::eprint", reason = "print through output" },
+  { path = "std::eprintln", reason = "print through output" },
+  { path = "std::print", reason = "print through output" },
+  { path = "std::println", reason = "print through output" },
+  { path = "std::thread_local", reason = "keep state in the Context" },
+]
+
+# State belongs to the `Context`. A static that changes needs one of these, since the workspace
+# forbids unsafe code.
+disallowed-types = [
+  { path = "std::sync::LazyLock", reason = "keep state in the Context" },
+  { path = "std::sync::Mutex", reason = "keep state in the Context" },
+  { path = "std::sync::OnceLock", reason = "keep state in the Context" },
+  { path = "std::sync::RwLock", reason = "keep state in the Context" },
+  { path = "std::sync::atomic::AtomicBool", reason = "keep state in the Context" },
+  { path = "std::sync::atomic::AtomicI64", reason = "keep state in the Context" },
+  { path = "std::sync::atomic::AtomicU32", reason = "keep state in the Context" },
+  { path = "std::sync::atomic::AtomicU64", reason = "keep state in the Context" },
+  { path = "std::sync::atomic::AtomicUsize", reason = "keep state in the Context" },
 ]

@@ -8,11 +8,11 @@ use problem_model::{LanguageId, OutputOrder};
 
 use super::{chosen_language, load_catalog, require_workspace, unsupported_folder};
 use crate::cli::args::RunArgs;
-use crate::cli::output::Output;
 use crate::config::paths::normalize;
 use crate::context::Context;
 use crate::error::{Code, Error, Report, Result};
 use crate::language::{Build, Execution, RunRequest, definition, execute};
+use crate::output::Output;
 use crate::runner::{diff, output_matches};
 use crate::workspace::{FolderLanguage, Layout, Slug, find_problem_dir, folder_language};
 

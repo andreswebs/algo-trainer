@@ -30,6 +30,9 @@ impl Layout {
         if text.trim().is_empty() {
             return refuse("cannot be empty");
         }
+        if text.contains('\0') {
+            return refuse("contains invalid null bytes");
+        }
         let climbs = |slash: char| {
             text.contains(&format!("{slash}..{slash}")) || text.ends_with(&format!("{slash}.."))
         };
@@ -190,14 +193,16 @@ mod tests {
     }
 
     #[test]
-    fn a_root_that_climbs_up_or_is_blank_is_refused() {
+    fn a_root_that_climbs_up_or_is_no_path_is_refused() {
         let climbs = "Root directory contains potentially unsafe path traversal patterns";
         for (root, message) in [
             ("/srv/../etc", climbs),
             ("/srv/..", climbs),
             ("C:\\ws\\..\\x", climbs),
             ("ws\\..", climbs),
+            ("", "Root directory cannot be empty"),
             (" ", "Root directory cannot be empty"),
+            ("/srv/w\0s", "Root directory contains invalid null bytes"),
         ] {
             let error = layout(root).unwrap_err();
             assert_eq!(

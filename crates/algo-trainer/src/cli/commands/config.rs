@@ -4,10 +4,10 @@ use problem_model::LanguageId;
 use serde_json::{Value, json};
 
 use crate::cli::args::ConfigArgs;
-use crate::cli::output::Output;
 use crate::config::{Config, TemplateStyle, Verbosity};
 use crate::context::Context;
 use crate::error::{Code, Error, Result};
+use crate::output::Output;
 use crate::text::js_string;
 
 const KEY_WIDTH: usize = 20;

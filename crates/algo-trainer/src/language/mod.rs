@@ -64,14 +64,21 @@ pub fn definition(id: LanguageId) -> &'static dyn Language {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::config::TemplateStyle;
     use crate::embedded::TEMPLATES;
 
     #[test]
-    fn every_language_has_its_shared_files_and_the_two_that_run_reads() {
+    fn every_language_has_its_templates_and_the_two_files_that_run_reads() {
         for &id in LanguageId::ALL {
             let files = definition(id).files();
-            for file in files {
-                let path = format!("{}/_shared/{}", id.name(), file.template);
+            let shared = files
+                .iter()
+                .map(|file| format!("_shared/{}", file.template));
+            let styled = TemplateStyle::ALL.iter().flat_map(|style| {
+                ["solution", "readme"].map(|kind| format!("{}/{kind}.tpl", style.name()))
+            });
+            for path in shared.chain(styled) {
+                let path = format!("{}/{path}", id.name());
                 assert!(TEMPLATES.iter().any(|(name, _)| *name == path), "{path}");
             }
             for output in ["input.txt", "expected.txt"] {
