@@ -14,7 +14,7 @@ The port comes first, and improvements come after the cutover.
 
 - **The internals are free to change.** The TypeScript source is a reference for behaviour, not for structure.
 - **The behaviour is not free to change.** What a user can see from outside the program stays as it is: output on both streams word for word, exit codes, written files, and the files the program reads. A difference from the TypeScript program is a defect, with the three exceptions below.
-- **Exception 1: the command-line surface that clap produces.** Help text, usage errors and the conventions listed under [Command line](#command-line) follow clap. That includes three kinds of input that the TypeScript parser accepted by accident and clap rejects. A usage error still exits with code 2.
+- **Exception 1: the command-line surface that clap produces.** Help text, usage errors and the conventions listed under [Command line](#command-line) follow clap. That includes five kinds of input that the TypeScript parser accepted by accident and clap rejects. A usage error still exits with code 2.
 - **Exception 2: the timestamp in the detail line of an unexpected error.** The TypeScript program prints it as JavaScript's `Date.toString()` does, in the local time zone with the zone's long name. The Rust program prints RFC 3339 in UTC, for example `timestamp: 2026-01-01T00:00:00Z`.
 - **Exception 3: text that comes from the runtime.** Where a message embeds an operating-system error or a JSON syntax error, that part is worded by the Rust standard library and `serde_json`, not by Node and the JavaScript engine. The program's own part of the message does not change.
 - **The harness contract is fixed byte for byte.** This is what a generated C++ project exchanges with the harness header: `input.txt`, `expected.txt`, the `run` call in the solution, and `CMakeLists.txt`.
@@ -206,6 +206,8 @@ clap with derive macros defines the global flags and one subcommand enum. clap's
 | Extra positional arguments (`list extra more`) | ignored | rejected |
 | A value on a boolean flag (`--json=false`) | accepted | rejected |
 | The positive form of `--no-color`, `--no-emoji`, `--no-build`, `--no-diff` | accepted (`--color`, and so on) | rejected: only the `--no-` form exists |
+| A flag of a command before the command (`--json list`) | accepted | rejected: only global flags may stand first |
+| An invalid `--difficulty` when a positional argument wins (`challenge easy -d bogus`) | ignored | rejected |
 | A flag given twice | the last value counts | the last value counts |
 
 Around that:

@@ -295,6 +295,7 @@ algo-trainer challenge sum-of-digits
 - The values in the `input` of an example are in the order of the parameters of the method.
 - `signatures` holds the C++ declaration of the method. Without it, the solution file has a placeholder that you replace yourself.
 - `constraints`, `hints`, `tags`, `companies` and `leetcodeUrl` are optional.
+- `createdAt` and `updatedAt` are optional dates in ISO 8601 form, such as `2026-01-31` or `2026-01-31T09:00:00Z`. A time without an offset is read as UTC. A date in another form is ignored.
 - `outputOrder` is optional. Set it to `any` if `run` should accept the elements of the result in any order, or to `any-nested` if the order inside each element does not matter either.
 
 A file that breaks a rule is skipped, and every command that reads the problems prints a warning with the file and the reason.
