@@ -243,6 +243,58 @@ algo-trainer challenge valid-parentheses
 # Work on whichever you prefer
 ```
 
+### Add Your Own Problems
+
+Your own problems work in every command, like the bundled ones. Each problem is one JSON file in this directory:
+
+```txt
+~/.local/share/algo-trainer/problems/
+```
+
+If `XDG_DATA_HOME` is set, the directory is `${XDG_DATA_HOME}/algo-trainer/problems/`. Create it if it does not exist.
+
+This is a complete problem. Save it as `sum-of-digits.json`:
+
+```json
+{
+  "id": "my-1",
+  "slug": "sum-of-digits",
+  "title": "Sum of Digits",
+  "difficulty": "easy",
+  "description": "Return the sum of the decimal digits of the integer `n`.",
+  "examples": [
+    { "input": { "n": 38 }, "output": 11, "explanation": "3 + 8 = 11" },
+    { "input": { "n": 0 }, "output": 0 }
+  ],
+  "constraints": ["0 <= n <= 10^9"],
+  "hints": ["What does `n % 10` give you?"],
+  "tags": ["math"],
+  "signatures": {
+    "cpp": "int sumOfDigits(int n)"
+  }
+}
+```
+
+Then start it:
+
+```sh
+algo-trainer challenge sum-of-digits
+```
+
+**Rules:**
+
+- The file name is the `slug` followed by `.json`. A slug has lowercase letters, numbers and single hyphens.
+- The `id` and the `slug` must differ from those of every other problem. An `id` is any text; a prefix such as `my-` keeps it apart from the bundled problems, whose ids are numbers.
+- `id`, `slug`, `title`, `difficulty` (`easy`, `medium` or `hard`), `description` and at least one entry in `examples` are required.
+- The values in the `input` of an example are in the order of the parameters of the method.
+- `signatures` holds the C++ declaration of the method. Without it, the solution file has a placeholder that you replace yourself.
+- `constraints`, `hints`, `tags`, `companies` and `leetcodeUrl` are optional.
+- `outputOrder` is optional. Set it to `any` if `run` should accept the elements of the result in any order, or to `any-nested` if the order inside each element does not matter either.
+
+A file that breaks a rule is skipped, and every command that reads the problems prints a warning with the file and the reason.
+
+To change a problem, edit its file. To remove it, delete the file. The folders that `challenge` made in your workspace stay as they are.
+
 ### Problem Files Structure
 
 Each problem generates:
@@ -268,10 +320,10 @@ problems/two-sum/
 # Basic progress overview
 algo-trainer progress
 
-# Detailed breakdown by difficulty
+# All categories with activity
 algo-trainer progress --detailed
 
-# Progress by category/topic
+# The 10 categories with the most completed problems
 algo-trainer progress --category
 
 # Get JSON output for scripts
@@ -281,21 +333,20 @@ algo-trainer progress --json
 **Sample Output:**
 
 ```txt
-📊 Progress Summary
-═══════════════════════════════════════════
+=== Progress Summary ===
 
-Problems Solved: 12 / 16 (75%)
-Current Streak: 5 days 🔥
+Total Problems Available: 64
+Problems Completed: 2
+Problems In Progress: 1
+Overall Completion: 3.1%
 
-By Difficulty:
-  Easy:   ████████░░ 8/10 (80%)
-  Medium: ███░░░░░░░ 3/5  (60%)
-  Hard:   █░░░░░░░░░ 1/1  (100%)
+=== By Difficulty ===
 
-Recently Completed:
-  1. Two Sum (easy) - 2 days ago
-  2. Valid Parentheses (easy) - 3 days ago
-  3. Binary Search (easy) - 5 days ago
+Difficulty  In Progress  Completed  Total
+──────────  ───────────  ─────────  ─────
+medium                1          1     38
+easy                  0          1     19
+hard                  0          0      7
 ```
 
 ### Archive Management
@@ -308,15 +359,16 @@ ls completed/
 
 # Review a past solution
 cat completed/two-sum/solution.cpp
-cat completed/two-sum/.metadata.json
+cat completed/two-sum/.problem.json
 ```
 
 **Metadata includes:**
 
-- Completion date
+- Problem ID, slug and language
+- When the files were generated and last changed
 - Hints used
-- Time spent (if tracked)
-- Your notes
+
+Notes that you give to `complete` are printed but not saved. Keep them in the solution or in the README of the problem.
 
 ---
 

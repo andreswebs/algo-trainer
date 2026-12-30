@@ -39,7 +39,7 @@ algo-trainer list
 Get a hint:
 
 ```sh
-algo-trainer hint
+algo-trainer hint two-sum
 ```
 
 Mark a problem complete:
@@ -47,6 +47,8 @@ Mark a problem complete:
 ```sh
 algo-trainer complete
 ```
+
+To add problems of your own, see [Add Your Own Problems](docs/user-guide.md#add-your-own-problems).
 
 View your progress:
 

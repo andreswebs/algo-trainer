@@ -83,6 +83,7 @@ function displayHint(logger: Logger, level: number, hint: string, isUsed: boolea
  */
 function displayHints(
   logger: Logger,
+  slug: string,
   hints: string[],
   hintsUsed: number[],
   requestedLevel?: number,
@@ -156,7 +157,7 @@ function displayHints(
   if (newHintsUsed.length < hints.length) {
     logger.newline();
     logger.log(
-      `${logger.emoji('💬')}Use 'algo-trainer hint --level ${nextHintIndex + 2}' for the next hint`,
+      `${logger.emoji('💬')}Use 'algo-trainer hint ${slug} --level ${nextHintIndex + 2}' for the next hint`,
     );
   }
 
@@ -271,6 +272,7 @@ export async function hintCommand(args: Args, ctx: Context): Promise<CommandResu
 
     const updatedHintsUsed = displayHints(
       logger,
+      problem.slug,
       problem.hints,
       hintsUsed,
       options.level,

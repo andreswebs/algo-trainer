@@ -56,7 +56,7 @@ ${getEnvVarDocumentation()}
 EXAMPLES:
     algo-trainer challenge easy           Start an easy challenge
     algo-trainer complete two-sum         Mark 'two-sum' as completed
-    algo-trainer hint                     Get a hint for current problem
+    algo-trainer hint two-sum             Get a hint for 'two-sum'
     algo-trainer config set language cpp  Set default language to C++
     algo-trainer init ~/my-practice       Initialize workspace
 
