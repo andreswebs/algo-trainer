@@ -225,7 +225,7 @@ A new command, `algo-trainer completions <shell>`, prints the completion script 
 ### Configuration and state
 
 - The config file keeps its location under the XDG config directory, its JSON format and its fields, including `preferences.useEmoji` and `preferences.useColors`. XDG paths are used on every platform, which rules out crates that switch to platform-native directories on macOS.
-- The `version` field is read and never checked, and is rewritten with the running version on the next save, as now.
+- The `version` field is read and never checked, and a save keeps the value that the file holds, as now. Only a new file and `config reset` get the running version.
 - A file that still holds a removed field (`theme`, `autoSave`) loads, and the field is left out on the next save, as now.
 - `AT_CONFIG_PATH` and `--config` override the file's location, as now.
 - Progress is derived from each problem's `.problem.json`. There is no separate state file.

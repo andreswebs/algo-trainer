@@ -7,6 +7,7 @@
 
 import { test } from 'bun:test';
 import { deepStrictEqual } from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { getAvailableCommands, getCommandFlags } from '../src/cli/commands/mod.ts';
@@ -86,8 +87,12 @@ for (const { name } of getAvailableCommands()) {
     });
   }
 
-  test(`the recorded help of ${name} names exactly its flags`, async () => {
-    const help = await readFile(join(import.meta.dir, 'cases', `${name}-help`, 'stderr'), 'utf8');
+  test(`the help of ${name} names exactly its flags`, () => {
+    // Not the recorded case: that one can hold the help text of the Rust program.
+    const main = join(import.meta.dir, '..', 'src', 'main.ts');
+    const { stderr: help } = spawnSync(process.execPath, [main, name, '--help'], {
+      encoding: 'utf8',
+    });
     const options = help.split('OPTIONS:')[1].split('EXAMPLES:')[0];
     deepStrictEqual(
       own(Array.from(options.matchAll(/^ +(?:-\w, )?--([\w-]+)/gm), (match) => match[1])),

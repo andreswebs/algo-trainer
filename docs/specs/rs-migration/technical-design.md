@@ -656,7 +656,7 @@ pub struct Preferences {
 - The file is JSON, written with two-space indentation, keys in the order above. [Configuration and state]
 - Defaults: `cpp`, an empty workspace, no companies, `normal`, `documented`, emoji on, colours on, the running version.
 - A missing key takes its default. An unknown key, such as the removed `theme` and `autoSave`, is ignored on load and absent after the next save.
-- `version` is never checked, and is written as the running version on save.
+- `version` is never checked, and a save keeps the value that the file holds. Only a new file and `config reset` get the running version.
 - An unsupported `language` and an invalid preference value are config errors with today's messages.
 
 ### Problem (a problem file)
