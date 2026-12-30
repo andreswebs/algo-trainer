@@ -1,3 +1,2 @@
 ❌ Workspace error:
    Problem 'two-sum' was created in python, which is not supported. Supported languages: cpp. To start again, replacing README.md but keeping your old solution file, run: algo-trainer challenge two-sum --force
-❌ Command failed

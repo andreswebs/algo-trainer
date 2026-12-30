@@ -1,3 +1,2 @@
 ❌ Failed to set configuration value
    Failed to save configuration: FileSystemError: Failed to write file: <TMP>/xdg/config/algo-trainer/config.json
-❌ Command failed

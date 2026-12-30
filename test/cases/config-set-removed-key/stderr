@@ -2,4 +2,3 @@
 ℹ️  Configuration saved successfully
 ❌ Invalid configuration key: preferences.theme
 ℹ️  Valid keys: language, workspace, companies, preferences.verbosity, preferences.templateStyle, preferences.useEmoji, preferences.useColors
-❌ Command failed

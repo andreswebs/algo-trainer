@@ -19,7 +19,7 @@ import type { CommandResult, Difficulty } from '../../types/global.ts';
 import { pathExists } from '../../utils/fs.ts';
 import { type Logger, outputData } from '../../utils/output.ts';
 import { getWorkspaceStructure, isWorkspaceInitialized } from '../../workspace/manager.ts';
-import { ExitCode } from '../exit-codes.ts';
+import { ExitCode, getExitCodeForError } from '../exit-codes.ts';
 import { showCommandHelp } from './help.ts';
 import { requireProblemManager, resolveWorkspaceRoot } from './shared.ts';
 
@@ -379,7 +379,6 @@ export async function progressCommand(args: Args, ctx: Context): Promise<Command
       logger.error('Workspace not initialized. Run "algo-trainer init" first.');
       return {
         success: false,
-        error: 'Workspace not initialized',
         exitCode: ExitCode.WORKSPACE_ERROR,
       };
     }
@@ -405,8 +404,7 @@ export async function progressCommand(args: Args, ctx: Context): Promise<Command
     logger.error(`Error calculating progress: ${message}`);
     return {
       success: false,
-      error: message,
-      exitCode: ExitCode.GENERAL_ERROR,
+      exitCode: getExitCodeForError(error),
     };
   }
 }

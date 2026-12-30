@@ -1,4 +1,3 @@
 ℹ️  Archiving problem: two-sum
 ❌ Workspace error:
    Failed to move directory: EACCES: permission denied, rename '<TMP>/problems/two-sum' -> '<TMP>/completed/two-sum'
-❌ Command failed

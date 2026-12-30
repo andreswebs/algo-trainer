@@ -11,7 +11,7 @@ import type { Args } from '@std/cli/parse-args';
 import type { Context } from '../../context.ts';
 import type { CommandResult, Difficulty, ProblemQuery } from '../../types/global.ts';
 import { type Logger, outputData } from '../../utils/output.ts';
-import { ExitCode } from '../exit-codes.ts';
+import { ExitCode, getExitCodeForError } from '../exit-codes.ts';
 import { showCommandHelp } from './help.ts';
 import { requireProblemManager } from './shared.ts';
 
@@ -249,8 +249,7 @@ export async function listCommand(args: Args, ctx: Context): Promise<CommandResu
     logger.error(`Error listing problems: ${message}`);
     return {
       success: false,
-      error: message,
-      exitCode: ExitCode.GENERAL_ERROR,
+      exitCode: getExitCodeForError(error),
     };
   }
 }

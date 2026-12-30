@@ -67,7 +67,6 @@ EXIT CODES:
     3    Config error - Configuration issues
     4    Workspace error - Workspace not initialized or invalid
     5    Problem error - Problem not found or invalid
-    7    Permission error - File permission denied
 
 For more information about a specific command, run:
     algo-trainer <command> --help
@@ -148,7 +147,9 @@ export async function main(inputArgs: string[] = process.argv.slice(2)): Promise
     const result = await dispatch(command, args, ctx);
 
     if (!result.success) {
-      logger.error(result.error ?? 'Command failed');
+      if (result.error !== undefined) {
+        logger.error(result.error);
+      }
       process.exit(result.exitCode);
     }
   } catch (error) {

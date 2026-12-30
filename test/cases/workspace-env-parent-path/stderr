@@ -1,4 +1,3 @@
 ℹ️  No configuration found, creating default configuration
 ℹ️  Configuration saved successfully
 ❌ Error: Failed to validate workspace: Root directory contains potentially unsafe path traversal patterns
-❌ Failed to validate workspace: Root directory contains potentially unsafe path traversal patterns

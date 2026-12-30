@@ -138,7 +138,7 @@ export function loadEnvConfig(logger: Logger): EnvConfig {
   const language = validateLanguage(process.env[ENV_VARS.LANGUAGE]);
   if (language) {
     envConfig.language = language;
-  } else if (process.env[ENV_VARS.LANGUAGE]) {
+  } else if (process.env[ENV_VARS.LANGUAGE]?.trim()) {
     logger.warn(
       `Warning: Invalid ${ENV_VARS.LANGUAGE} value. Supported: ${SUPPORTED_LANGUAGES.join(', ')}`,
     );
@@ -148,7 +148,7 @@ export function loadEnvConfig(logger: Logger): EnvConfig {
   const templateStyle = validateTemplateStyle(process.env[ENV_VARS.TEMPLATE_STYLE]);
   if (templateStyle) {
     preferences.templateStyle = templateStyle;
-  } else if (process.env[ENV_VARS.TEMPLATE_STYLE]) {
+  } else if (process.env[ENV_VARS.TEMPLATE_STYLE]?.trim()) {
     logger.warn(
       `Warning: Invalid ${ENV_VARS.TEMPLATE_STYLE} value. Supported: ${SUPPORTED_TEMPLATE_STYLES.join(
         ', ',

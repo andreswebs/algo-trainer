@@ -238,7 +238,7 @@ export async function hintCommand(args: Args, ctx: Context): Promise<CommandResu
     if (!options.problemSlug) {
       // FUTURE ENHANCEMENT(CLI-021): Auto-detect current problem from workspace
       logger.error('Problem slug is required. Usage: algo-trainer hint <slug>');
-      return { success: false, exitCode: ExitCode.USAGE_ERROR, error: 'Problem slug is required' };
+      return { success: false, exitCode: ExitCode.USAGE_ERROR };
     }
 
     const problem = resolveProblem(options.problemSlug, manager);
@@ -250,7 +250,6 @@ export async function hintCommand(args: Args, ctx: Context): Promise<CommandResu
       return {
         success: false,
         exitCode: ExitCode.PROBLEM_ERROR,
-        error: `Problem '${options.problemSlug}' not found`,
       };
     }
 
@@ -258,7 +257,7 @@ export async function hintCommand(args: Args, ctx: Context): Promise<CommandResu
     if (levelError) {
       logger.error(levelError);
       logger.info(`Available hint levels for this problem: 1-${problem.hints.length}`);
-      return { success: false, exitCode: ExitCode.USAGE_ERROR, error: levelError };
+      return { success: false, exitCode: ExitCode.USAGE_ERROR };
     }
 
     const { exists, hintsUsed } = await loadProblemState(
@@ -294,6 +293,6 @@ export async function hintCommand(args: Args, ctx: Context): Promise<CommandResu
     const exitCode = getExitCodeForError(error);
     const message = error instanceof Error ? error.message : String(error);
     logger.error(`Error: ${message}`);
-    return { success: false, exitCode, error: message };
+    return { success: false, exitCode };
   }
 }

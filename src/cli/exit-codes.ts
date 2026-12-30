@@ -35,9 +35,6 @@ export const ExitCode = {
 
   /** Problem not found or invalid problem identifier */
   PROBLEM_ERROR: 5,
-
-  /** File permission errors or access denied */
-  PERMISSION_ERROR: 7,
 } as const;
 
 /**
@@ -79,20 +76,6 @@ export function getExitCodeForError(error: unknown): ExitCodeValue {
         return ExitCode.USAGE_ERROR;
       case 'CommandError':
         return ExitCode.USAGE_ERROR;
-      case 'FileSystemError': {
-        // Check if it's a permission error
-        if (error instanceof Error) {
-          const message = error.message.toLowerCase();
-          if (
-            message.includes('permission') ||
-            message.includes('access denied') ||
-            message.includes('eacces')
-          ) {
-            return ExitCode.PERMISSION_ERROR;
-          }
-        }
-        return ExitCode.GENERAL_ERROR;
-      }
       default:
         return ExitCode.GENERAL_ERROR;
     }

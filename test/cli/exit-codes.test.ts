@@ -9,11 +9,6 @@ describe('exit code of an error that no command lets through', () => {
     ['a ValidationError', new ValidationError('Invalid input'), ExitCode.USAGE_ERROR],
     ['a CommandError', new CommandError('Invalid command'), ExitCode.USAGE_ERROR],
     ['a FileSystemError', new FileSystemError('File not found'), ExitCode.GENERAL_ERROR],
-    [
-      'a FileSystemError about permission',
-      new FileSystemError('Permission denied: /root/file.txt'),
-      ExitCode.PERMISSION_ERROR,
-    ],
     ['another error', new Error('Unknown error'), ExitCode.GENERAL_ERROR],
     ['a string', 'Some error string', ExitCode.GENERAL_ERROR],
     ['null', null, ExitCode.GENERAL_ERROR],

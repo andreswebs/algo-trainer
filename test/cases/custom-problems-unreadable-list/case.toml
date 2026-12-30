@@ -1,5 +1,5 @@
 args = ["list"]
-exit_code = 1
+exit_code = 5
 
 [[setup]]
 args = ["init"]

@@ -2,4 +2,3 @@
 ℹ️  Configuration saved successfully
 ❌ Key and value are required for "set" subcommand
 ℹ️  Usage: algo-trainer config set <key> <value>
-❌ Command failed

@@ -195,7 +195,7 @@ export interface CommandResult<T = unknown> {
   success: boolean;
   /** Result data (if successful) */
   data?: T;
-  /** Error message (if failed) */
+  /** Error message that `main` prints. Leave it out if the command has reported the error itself */
   error?: string;
   /** Exit code */
   exitCode: number;

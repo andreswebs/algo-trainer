@@ -149,7 +149,6 @@ export async function initCommand(args: Args, ctx: Context): Promise<CommandResu
     return {
       success: false,
       exitCode: getExitCodeForError(error),
-      error: error instanceof Error ? error.message : String(error),
     };
   }
 }

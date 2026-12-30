@@ -4,6 +4,8 @@ exit_code = 0
 
 [env]
 AT_WORKSPACE = "  "
+AT_LANGUAGE = "  "
+AT_TEMPLATE_STYLE = "  "
 AT_VERBOSE = "  "
 AT_QUIET = "  "
 AT_NO_COLOR = "  "

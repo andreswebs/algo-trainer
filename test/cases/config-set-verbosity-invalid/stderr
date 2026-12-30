@@ -2,4 +2,3 @@
 ℹ️  Configuration saved successfully
 ❌ Failed to set configuration value
    Invalid verbosity: loud. Valid options: quiet, normal, verbose
-❌ Command failed
