@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 // Options of test/cases.test.ts, not settings of the program.
-const CASE_OPTIONS = ['AT_TEST_BINARY', 'AT_CASES_UPDATE'];
+const CASE_OPTIONS = ['AT_TEST_BINARY', 'AT_CASES_UPDATE', 'AT_TEST_RUST', 'AT_TEST_PENDING'];
 
 for (const key of Object.keys(process.env)) {
   if (CASE_OPTIONS.includes(key)) continue;

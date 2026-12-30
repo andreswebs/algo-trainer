@@ -2,7 +2,8 @@
  * Runs the process-level cases under test/cases/, described in test/cases/README.md.
  *
  * AT_TEST_BINARY names the program to run in place of the source. AT_CASES_UPDATE=1 records the
- * actual output as the expected one.
+ * actual output as the expected one. AT_TEST_RUST=1 says that the program is the Rust one, and
+ * AT_TEST_PENDING=1 runs the cases that it does not pass yet.
  *
  * @module test/cases
  */
@@ -71,6 +72,8 @@ const TIMEOUT_MS = 120_000;
 
 const binary = process.env.AT_TEST_BINARY;
 const update = process.env.AT_CASES_UPDATE === '1';
+const rust = process.env.AT_TEST_RUST === '1';
+const pending = process.env.AT_TEST_PENDING === '1';
 const program = binary ? [binary] : [process.execPath, join(import.meta.dir, '../src/main.ts')];
 
 async function run(root: string, invocation: Invocation): Promise<Result> {
@@ -185,12 +188,30 @@ async function runCase(name: string, source: string): Promise<void> {
   }
 }
 
+const names = readdirSync(CASES_DIR, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name);
+
+/** Reads a list of case names, one per line. */
+function readList(file: string): Set<string> {
+  const listed = readFileSync(join(CASES_DIR, file), 'utf8').split('\n').filter(Boolean);
+  const unknown = listed.filter((name) => !names.includes(name));
+  deepStrictEqual(unknown, [], `${file} names cases that do not exist`);
+  return new Set(listed);
+}
+
+const rustOnly = readList('rust-only.txt');
+const rustPending = readList('rust-pending.txt');
+
+function isSkipped(name: string): boolean {
+  return rust ? rustPending.has(name) && !pending : rustOnly.has(name);
+}
+
 describe.concurrent('cases', () => {
-  for (const entry of readdirSync(CASES_DIR, { withFileTypes: true })) {
-    if (!entry.isDirectory()) continue;
-    const source = readFileSync(join(CASES_DIR, entry.name, 'case.toml'), 'utf8');
+  for (const name of names) {
+    const source = readFileSync(join(CASES_DIR, name, 'case.toml'), 'utf8');
     const { needs = [] } = Bun.TOML.parse(source) as Partial<Case>;
-    const runnable = needs.every((tool) => Bun.which(tool) !== null);
-    test.skipIf(!runnable)(entry.name, () => runCase(entry.name, source), TIMEOUT_MS);
+    const runnable = !isSkipped(name) && needs.every((tool) => Bun.which(tool) !== null);
+    test.skipIf(!runnable)(name, () => runCase(name, source), TIMEOUT_MS);
   }
 });

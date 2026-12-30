@@ -1,0 +1,5 @@
+error: unexpected argument '-v' found
+
+Usage: algo-trainer [OPTIONS] [COMMAND]
+
+For more information, try '--help'.

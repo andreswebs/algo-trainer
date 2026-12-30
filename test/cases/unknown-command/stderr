@@ -1,3 +1,5 @@
-ℹ️  No configuration found, creating default configuration
-ℹ️  Configuration saved successfully
-❌ Unknown command: bogus. Available commands: challenge, complete, hint, config, init, list, progress, run
+error: unrecognized subcommand 'bogus'
+
+Usage: algo-trainer [OPTIONS] [COMMAND]
+
+For more information, try '--help'.

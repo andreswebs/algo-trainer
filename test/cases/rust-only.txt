@@ -1,0 +1,9 @@
+help
+help-command
+no-arguments
+no-command-quiet
+unknown-command
+unknown-command-object-property
+unknown-command-with-flag
+unknown-flag-no-command
+version-short

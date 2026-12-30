@@ -1,2 +1,3 @@
+# The short flag for the version is -V. -v is not a flag.
 args = ["-v"]
-exit_code = 0
+exit_code = 2

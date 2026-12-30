@@ -47,3 +47,34 @@ jobs:
 
       - name: Smoke test the binary
         run: ./scripts/smoke.sh "${GITHUB_WORKSPACE}/bin/algo-trainer"
+
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Format
+        run: cargo fmt --check
+
+      - name: Lint
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Test
+        run: cargo test
+
+      - name: Build
+        run: cargo build --release
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun ci
+
+      - name: Cases
+        env:
+          AT_TEST_RUST: '1'
+          AT_TEST_BINARY: ${{ github.workspace }}/target/release/algo-trainer
+        run: bun test test/cases.test.ts
+
+      - name: Version
+        run: ./target/release/algo-trainer --version | grep -F 'v0.0.1'
