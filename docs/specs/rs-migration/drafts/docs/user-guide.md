@@ -157,7 +157,7 @@ algo-trainer hint two-sum
 # Get a specific hint level (1-3)
 algo-trainer hint two-sum --level 2
 
-# Show all hints algo-trainer once
+# Show all hints at once
 algo-trainer hint two-sum --all
 ```
 

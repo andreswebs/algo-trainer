@@ -1,6 +1,6 @@
 # Environment Variable Configuration Guide
 
-This document describes the environment variable support for Algo Trainer CLI (CLI-003).
+This document describes the environment variable support for Algo Trainer CLI.
 
 ## Overview
 
@@ -71,6 +71,21 @@ algo-trainer challenge easy
 export AT_TEMPLATE_STYLE=minimal
 algo-trainer challenge two-sum
 ```
+
+### Output Settings
+
+**Type:** Boolean\
+**Valid values:** `1`, `0`, `true`, `false`, `yes`, `no`\
+**Default:** none, the configuration file decides
+
+| Variable      | Effect when true                                                        |
+| ------------- | ----------------------------------------------------------------------- |
+| `AT_VERBOSE`  | Shows more messages. It wins over `AT_QUIET`, with a warning             |
+| `AT_QUIET`    | Suppresses non-essential messages                                       |
+| `AT_NO_COLOR` | Prints without colors                                                   |
+| `AT_NO_EMOJI` | Prints without emoji                                                    |
+
+The flags `--verbose`, `--quiet`, `--no-color` and `--no-emoji` do the same for a single command. Only the flag `--verbose` adds descriptions to `list`.
 
 ### Random Pick
 
