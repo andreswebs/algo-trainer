@@ -16,7 +16,7 @@ import { TEMPLATES_DIR } from '../helpers/paths.ts';
 
 const ctx = createTestContext();
 
-const manager = new ProblemManager({ logger: ctx.logger, now: ctx.now, loadCustomProblems: false });
+const manager = new ProblemManager({ logger: ctx.logger, loadCustomProblems: false });
 await manager.init();
 
 /** Counts the parameters of a C++ method. */

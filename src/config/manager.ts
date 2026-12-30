@@ -12,7 +12,6 @@ import {
   type Config,
   isSupportedLanguage,
   SUPPORTED_LANGUAGES,
-  type SupportedLanguage,
   type UserPreferences,
 } from '../types/global.ts';
 import { pathExists, readJsonFile, writeJsonFile } from '../utils/fs.ts';
@@ -207,13 +206,6 @@ export class ConfigManager {
     };
     this.applyEnv();
     await this.save();
-  }
-
-  /**
-   * Set default language
-   */
-  async setLanguage(language: SupportedLanguage): Promise<void> {
-    await this.updateConfig({ language });
   }
 
   /**

@@ -6,16 +6,13 @@
 
 import { test } from 'bun:test';
 import { deepStrictEqual } from 'node:assert/strict';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ProblemError } from '../../src/error.ts';
 import { ProblemManager } from '../../src/problem/manager.ts';
-import { normalizeProblem } from '../../src/problem/parser.ts';
 import type { RawProblemJson } from '../../src/problem/types.ts';
-import type { Problem } from '../../src/types/global.ts';
-import { pathExists } from '../../src/utils/fs.ts';
-import { assertRejectsWith, assertThrowsWith } from '../helpers/assert.ts';
+import { assertThrowsWith } from '../helpers/assert.ts';
 import { createTestContext } from '../helpers/context.ts';
 
 const ctx = createTestContext();
@@ -89,7 +86,6 @@ test('ProblemManager.list - filters by all of several tags', async () => {
   try {
     const manager = new ProblemManager({
       logger: ctx.logger,
-      now: ctx.now,
       builtInPath: builtInDir,
       loadCustomProblems: false,
     });
@@ -112,7 +108,6 @@ test('ProblemManager.list - filters by companies', async () => {
   try {
     const manager = new ProblemManager({
       logger: ctx.logger,
-      now: ctx.now,
       builtInPath: builtInDir,
       loadCustomProblems: false,
     });
@@ -132,7 +127,6 @@ test('ProblemManager.list - sorting', async () => {
   try {
     const manager = new ProblemManager({
       logger: ctx.logger,
-      now: ctx.now,
       builtInPath: builtInDir,
       loadCustomProblems: false,
     });
@@ -161,7 +155,6 @@ test('ProblemManager.list - pagination', async () => {
   try {
     const manager = new ProblemManager({
       logger: ctx.logger,
-      now: ctx.now,
       builtInPath: builtInDir,
       loadCustomProblems: false,
     });
@@ -179,231 +172,9 @@ test('ProblemManager.list - pagination', async () => {
   }
 });
 
-test('ProblemManager.add - adds custom problem', async () => {
-  const builtInDir = await createTestProblemsDirectory([PROBLEM_1]);
-  const customDir = await mkdtemp(join(tmpdir(), 'manager-test-custom-'));
-
-  try {
-    const manager = new ProblemManager({
-      logger: ctx.logger,
-      now: ctx.now,
-      builtInPath: builtInDir,
-      customPath: customDir,
-      loadCustomProblems: true,
-    });
-    await manager.init();
-
-    const newProblem = {
-      ...PROBLEM_2,
-      id: 'custom-1', // Ensure unique ID
-    };
-
-    await manager.add(normalizeProblem(newProblem));
-
-    // Verify it's in the manager
-    const retrieved = manager.getById('custom-1');
-    deepStrictEqual(retrieved?.slug, 'reverse-string');
-
-    // Verify file exists
-    const filePath = join(customDir, 'reverse-string.json');
-    deepStrictEqual(await pathExists(filePath), true);
-  } finally {
-    await rm(builtInDir, { recursive: true, force: true });
-    await rm(customDir, { recursive: true, force: true });
-  }
-});
-
-test('ProblemManager.add - prevents duplicates', async () => {
-  const builtInDir = await createTestProblemsDirectory([PROBLEM_1]);
-  const customDir = await mkdtemp(join(tmpdir(), 'manager-test-custom-'));
-
-  try {
-    const manager = new ProblemManager({
-      logger: ctx.logger,
-      now: ctx.now,
-      builtInPath: builtInDir,
-      customPath: customDir,
-      loadCustomProblems: true,
-    });
-    await manager.init();
-
-    await assertRejectsWith(
-      async () => {
-        await manager.add(normalizeProblem(PROBLEM_1)); // Same ID as built-in
-      },
-      ProblemError,
-      'Problem with ID',
-    );
-  } finally {
-    await rm(builtInDir, { recursive: true, force: true });
-    await rm(customDir, { recursive: true, force: true });
-  }
-});
-
-test('ProblemManager.update - updates custom problem', async () => {
-  const builtInDir = await createTestProblemsDirectory([PROBLEM_1]);
-  const customDir = await mkdtemp(join(tmpdir(), 'manager-test-custom-'));
-
-  try {
-    const manager = new ProblemManager({
-      logger: ctx.logger,
-      now: ctx.now,
-      builtInPath: builtInDir,
-      customPath: customDir,
-      loadCustomProblems: true,
-    });
-
-    // Add initial custom problem
-    const original = { ...PROBLEM_2, id: 'custom-1' };
-    const filePath = join(customDir, `${original.slug}.json`);
-    await writeFile(filePath, JSON.stringify(original));
-
-    await manager.init();
-
-    // Update it
-    await manager.update('custom-1', {
-      title: 'Updated Title',
-      difficulty: 'hard',
-    });
-
-    const updated = manager.getById('custom-1');
-    deepStrictEqual(updated?.title, 'Updated Title');
-    deepStrictEqual(updated?.difficulty, 'hard');
-
-    // Verify file content
-    const fileContent = JSON.parse(await readFile(filePath, 'utf8'));
-    deepStrictEqual(fileContent.title, 'Updated Title');
-  } finally {
-    await rm(builtInDir, { recursive: true, force: true });
-    await rm(customDir, { recursive: true, force: true });
-  }
-});
-
-test('ProblemManager.update - prevents updating built-in problems', async () => {
-  const builtInDir = await createTestProblemsDirectory([PROBLEM_1]);
-  const customDir = await mkdtemp(join(tmpdir(), 'manager-test-custom-'));
-
-  try {
-    const manager = new ProblemManager({
-      logger: ctx.logger,
-      now: ctx.now,
-      builtInPath: builtInDir,
-      customPath: customDir,
-      loadCustomProblems: true,
-    });
-    await manager.init();
-
-    await assertRejectsWith(
-      async () => {
-        await manager.update('1', { title: 'New Title' });
-      },
-      ProblemError,
-      'Cannot update built-in problem',
-    );
-  } finally {
-    await rm(builtInDir, { recursive: true, force: true });
-    await rm(customDir, { recursive: true, force: true });
-  }
-});
-
-test('ProblemManager.update - handles slug change', async () => {
-  const builtInDir = await createTestProblemsDirectory([PROBLEM_1]);
-  const customDir = await mkdtemp(join(tmpdir(), 'manager-test-custom-'));
-
-  try {
-    const manager = new ProblemManager({
-      logger: ctx.logger,
-      now: ctx.now,
-      builtInPath: builtInDir,
-      customPath: customDir,
-      loadCustomProblems: true,
-    });
-
-    const original = { ...PROBLEM_2, id: 'custom-1' };
-    const oldPath = join(customDir, `${original.slug}.json`);
-    await writeFile(oldPath, JSON.stringify(original));
-
-    await manager.init();
-
-    // Update slug
-    await manager.update('custom-1', {
-      slug: 'new-slug',
-    });
-
-    // Check memory
-    const updated = manager.getById('custom-1');
-    deepStrictEqual(updated?.slug, 'new-slug');
-
-    // Check files
-    const newPath = join(customDir, 'new-slug.json');
-    deepStrictEqual(await pathExists(newPath), true);
-    deepStrictEqual(await pathExists(oldPath), false);
-  } finally {
-    await rm(builtInDir, { recursive: true, force: true });
-    await rm(customDir, { recursive: true, force: true });
-  }
-});
-
-test('ProblemManager.remove - removes custom problem', async () => {
-  const builtInDir = await createTestProblemsDirectory([PROBLEM_1]);
-  const customDir = await mkdtemp(join(tmpdir(), 'manager-test-custom-'));
-
-  try {
-    const manager = new ProblemManager({
-      logger: ctx.logger,
-      now: ctx.now,
-      builtInPath: builtInDir,
-      customPath: customDir,
-      loadCustomProblems: true,
-    });
-
-    const original = { ...PROBLEM_2, id: 'custom-1' };
-    const filePath = join(customDir, `${original.slug}.json`);
-    await writeFile(filePath, JSON.stringify(original));
-
-    await manager.init();
-
-    await manager.remove('custom-1');
-
-    deepStrictEqual(manager.getById('custom-1'), null);
-    deepStrictEqual(await pathExists(filePath), false);
-  } finally {
-    await rm(builtInDir, { recursive: true, force: true });
-    await rm(customDir, { recursive: true, force: true });
-  }
-});
-
-test('ProblemManager.remove - prevents removing built-in problems', async () => {
-  const builtInDir = await createTestProblemsDirectory([PROBLEM_1]);
-  const customDir = await mkdtemp(join(tmpdir(), 'manager-test-custom-'));
-
-  try {
-    const manager = new ProblemManager({
-      logger: ctx.logger,
-      now: ctx.now,
-      builtInPath: builtInDir,
-      customPath: customDir,
-      loadCustomProblems: true,
-    });
-    await manager.init();
-
-    await assertRejectsWith(
-      async () => {
-        await manager.remove('1');
-      },
-      ProblemError,
-      'Cannot remove built-in problem',
-    );
-  } finally {
-    await rm(builtInDir, { recursive: true, force: true });
-    await rm(customDir, { recursive: true, force: true });
-  }
-});
-
 test('ProblemManager - throws error when not initialized', () => {
   const manager = new ProblemManager({
     logger: ctx.logger,
-    now: ctx.now,
     loadCustomProblems: false,
   });
 
@@ -423,7 +194,6 @@ test('ProblemManager.list - company filtering with "all" match mode', async () =
   try {
     const manager = new ProblemManager({
       logger: ctx.logger,
-      now: ctx.now,
       builtInPath: builtInDir,
       loadCustomProblems: false,
     });
@@ -448,46 +218,12 @@ test('ProblemManager.list - company filtering with "all" match mode', async () =
   }
 });
 
-test('ProblemManager.add - prevents duplicate slugs', async () => {
-  const builtInDir = await createTestProblemsDirectory([PROBLEM_1]);
-  const customDir = await mkdtemp(join(tmpdir(), 'manager-test-custom-'));
-
-  try {
-    const manager = new ProblemManager({
-      logger: ctx.logger,
-      now: ctx.now,
-      builtInPath: builtInDir,
-      customPath: customDir,
-      loadCustomProblems: true,
-    });
-    await manager.init();
-
-    // Try to add a problem with a different ID but same slug as built-in
-    const duplicateSlug = {
-      ...PROBLEM_1,
-      id: 'different-id',
-    };
-
-    await assertRejectsWith(
-      async () => {
-        await manager.add(normalizeProblem(duplicateSlug));
-      },
-      ProblemError,
-      'slug',
-    );
-  } finally {
-    await rm(builtInDir, { recursive: true, force: true });
-    await rm(customDir, { recursive: true, force: true });
-  }
-});
-
 test('ProblemManager.list - pagination edge cases', async () => {
   const builtInDir = await createTestProblemsDirectory([PROBLEM_1, PROBLEM_2, PROBLEM_3]);
 
   try {
     const manager = new ProblemManager({
       logger: ctx.logger,
-      now: ctx.now,
       builtInPath: builtInDir,
       loadCustomProblems: false,
     });
@@ -519,7 +255,6 @@ test('ProblemManager.list - sorting by different fields', async () => {
   try {
     const manager = new ProblemManager({
       logger: ctx.logger,
-      now: ctx.now,
       builtInPath: builtInDir,
       loadCustomProblems: false,
     });
@@ -546,251 +281,5 @@ test('ProblemManager.list - sorting by different fields', async () => {
     deepStrictEqual(byDiffDesc.problems[0].difficulty, 'hard');
   } finally {
     await rm(builtInDir, { recursive: true, force: true });
-  }
-});
-
-test('ProblemManager.update - rejects non-existent problem', async () => {
-  const builtInDir = await createTestProblemsDirectory([PROBLEM_1]);
-  const customDir = await mkdtemp(join(tmpdir(), 'manager-test-custom-'));
-
-  try {
-    const manager = new ProblemManager({
-      logger: ctx.logger,
-      now: ctx.now,
-      builtInPath: builtInDir,
-      customPath: customDir,
-      loadCustomProblems: true,
-    });
-    await manager.init();
-
-    await assertRejectsWith(
-      async () => {
-        await manager.update('non-existent-id', { title: 'New Title' });
-      },
-      ProblemError,
-      'not found',
-    );
-  } finally {
-    await rm(builtInDir, { recursive: true, force: true });
-    await rm(customDir, { recursive: true, force: true });
-  }
-});
-
-test('ProblemManager.remove - rejects non-existent problem', async () => {
-  const builtInDir = await createTestProblemsDirectory([PROBLEM_1]);
-  const customDir = await mkdtemp(join(tmpdir(), 'manager-test-custom-'));
-
-  try {
-    const manager = new ProblemManager({
-      logger: ctx.logger,
-      now: ctx.now,
-      builtInPath: builtInDir,
-      customPath: customDir,
-      loadCustomProblems: true,
-    });
-    await manager.init();
-
-    await assertRejectsWith(
-      async () => {
-        await manager.remove('non-existent-id');
-      },
-      ProblemError,
-      'not found',
-    );
-  } finally {
-    await rm(builtInDir, { recursive: true, force: true });
-    await rm(customDir, { recursive: true, force: true });
-  }
-});
-
-test('ProblemManager.add - validates problem data', async () => {
-  const builtInDir = await createTestProblemsDirectory([PROBLEM_1]);
-  const customDir = await mkdtemp(join(tmpdir(), 'manager-test-custom-'));
-
-  try {
-    const manager = new ProblemManager({
-      logger: ctx.logger,
-      now: ctx.now,
-      builtInPath: builtInDir,
-      customPath: customDir,
-      loadCustomProblems: true,
-    });
-    await manager.init();
-
-    // Missing required fields should fail validation
-    const invalidProblem: Problem = {
-      id: 'test-id',
-      slug: 'test-slug',
-      title: '', // Empty title should be invalid
-      difficulty: 'easy',
-      description: 'Test',
-      tags: [],
-      examples: [],
-      constraints: [],
-      hints: [],
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
-
-    await assertRejectsWith(
-      async () => {
-        await manager.add(invalidProblem);
-      },
-      ProblemError,
-      'Invalid problem data',
-    );
-  } finally {
-    await rm(builtInDir, { recursive: true, force: true });
-    await rm(customDir, { recursive: true, force: true });
-  }
-});
-
-test('ProblemManager.update - validates problem data', async () => {
-  const builtInDir = await createTestProblemsDirectory([PROBLEM_1]);
-  const customDir = await mkdtemp(join(tmpdir(), 'manager-test-custom-'));
-
-  try {
-    const manager = new ProblemManager({
-      logger: ctx.logger,
-      now: ctx.now,
-      builtInPath: builtInDir,
-      customPath: customDir,
-      loadCustomProblems: true,
-    });
-
-    const original = { ...PROBLEM_2, id: 'custom-1' };
-    const filePath = join(customDir, `${original.slug}.json`);
-    await writeFile(filePath, JSON.stringify(original));
-
-    await manager.init();
-
-    // Update with invalid data should fail
-    await assertRejectsWith(
-      async () => {
-        await manager.update('custom-1', { title: '' }); // Empty title
-      },
-      ProblemError,
-      'Invalid problem data',
-    );
-  } finally {
-    await rm(builtInDir, { recursive: true, force: true });
-    await rm(customDir, { recursive: true, force: true });
-  }
-});
-
-test('ProblemManager.addMany - adds multiple problems efficiently', async () => {
-  const builtInDir = await createTestProblemsDirectory([PROBLEM_1]);
-  const customDir = await mkdtemp(join(tmpdir(), 'manager-test-custom-'));
-
-  try {
-    const manager = new ProblemManager({
-      logger: ctx.logger,
-      now: ctx.now,
-      builtInPath: builtInDir,
-      customPath: customDir,
-      loadCustomProblems: true,
-    });
-    await manager.init();
-
-    const problem1 = normalizeProblem({ ...PROBLEM_2, id: 'custom-1', slug: 'custom-1' });
-    const problem2 = normalizeProblem({ ...PROBLEM_3, id: 'custom-2', slug: 'custom-2' });
-
-    await manager.addMany([problem1, problem2]);
-
-    // Verify both problems were added
-    deepStrictEqual(manager.getById('custom-1')?.title, 'Reverse String');
-    deepStrictEqual(manager.getById('custom-2')?.title, 'Hard Problem');
-
-    // Verify files exist
-    deepStrictEqual(await pathExists(join(customDir, 'custom-1.json')), true);
-    deepStrictEqual(await pathExists(join(customDir, 'custom-2.json')), true);
-  } finally {
-    await rm(builtInDir, { recursive: true, force: true });
-    await rm(customDir, { recursive: true, force: true });
-  }
-});
-
-test('ProblemManager.addMany - detects duplicate IDs in batch', async () => {
-  const builtInDir = await createTestProblemsDirectory([PROBLEM_1]);
-  const customDir = await mkdtemp(join(tmpdir(), 'manager-test-custom-'));
-
-  try {
-    const manager = new ProblemManager({
-      logger: ctx.logger,
-      now: ctx.now,
-      builtInPath: builtInDir,
-      customPath: customDir,
-      loadCustomProblems: true,
-    });
-    await manager.init();
-
-    const problem1 = normalizeProblem({ ...PROBLEM_2, id: 'duplicate', slug: 'slug-1' });
-    const problem2 = normalizeProblem({ ...PROBLEM_3, id: 'duplicate', slug: 'slug-2' });
-
-    await assertRejectsWith(
-      async () => {
-        await manager.addMany([problem1, problem2]);
-      },
-      ProblemError,
-      'Duplicate problem ID',
-    );
-  } finally {
-    await rm(builtInDir, { recursive: true, force: true });
-    await rm(customDir, { recursive: true, force: true });
-  }
-});
-
-test('ProblemManager.addMany - detects duplicate slugs in batch', async () => {
-  const builtInDir = await createTestProblemsDirectory([PROBLEM_1]);
-  const customDir = await mkdtemp(join(tmpdir(), 'manager-test-custom-'));
-
-  try {
-    const manager = new ProblemManager({
-      logger: ctx.logger,
-      now: ctx.now,
-      builtInPath: builtInDir,
-      customPath: customDir,
-      loadCustomProblems: true,
-    });
-    await manager.init();
-
-    const problem1 = normalizeProblem({ ...PROBLEM_2, id: 'id-1', slug: 'duplicate' });
-    const problem2 = normalizeProblem({ ...PROBLEM_3, id: 'id-2', slug: 'duplicate' });
-
-    await assertRejectsWith(
-      async () => {
-        await manager.addMany([problem1, problem2]);
-      },
-      ProblemError,
-      'Duplicate problem slug',
-    );
-  } finally {
-    await rm(builtInDir, { recursive: true, force: true });
-    await rm(customDir, { recursive: true, force: true });
-  }
-});
-
-test('ProblemManager.addMany - handles empty array', async () => {
-  const builtInDir = await createTestProblemsDirectory([PROBLEM_1]);
-  const customDir = await mkdtemp(join(tmpdir(), 'manager-test-custom-'));
-
-  try {
-    const manager = new ProblemManager({
-      logger: ctx.logger,
-      now: ctx.now,
-      builtInPath: builtInDir,
-      customPath: customDir,
-      loadCustomProblems: true,
-    });
-    await manager.init();
-
-    // Should not throw
-    await manager.addMany([]);
-
-    // DB should remain unchanged
-    deepStrictEqual(manager.getById('1')?.slug, 'two-sum');
-  } finally {
-    await rm(builtInDir, { recursive: true, force: true });
-    await rm(customDir, { recursive: true, force: true });
   }
 });

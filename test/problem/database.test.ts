@@ -49,7 +49,7 @@ const PROBLEM_2: RawProblemJson = {
   companies: ['Facebook'],
 };
 
-const PROBLEM_3: RawProblemJson = {
+const _PROBLEM_3: RawProblemJson = {
   id: '3',
   slug: 'binary-search',
   title: 'Binary Search',
@@ -64,7 +64,7 @@ const PROBLEM_3: RawProblemJson = {
   tags: ['array', 'binary-search'],
 };
 
-const PROBLEM_4: RawProblemJson = {
+const _PROBLEM_4: RawProblemJson = {
   id: '4',
   slug: 'merge-intervals',
   title: 'Merge Intervals',
@@ -97,124 +97,6 @@ async function createTestProblemsDirectory(problems: RawProblemJson[]): Promise<
 }
 
 // The commands load only valid bundled problems, and filter and count without these methods.
-test('ProblemDatabase.load - builds byDifficulty index correctly', async () => {
-  const tempDir = await createTestProblemsDirectory([PROBLEM_1, PROBLEM_2, PROBLEM_3, PROBLEM_4]);
-
-  try {
-    const db = await ProblemDatabase.load({
-      logger: ctx.logger,
-      builtInPath: tempDir,
-      loadCustomProblems: false,
-    });
-
-    const easy = db.getByDifficulty('easy');
-    const medium = db.getByDifficulty('medium');
-    const hard = db.getByDifficulty('hard');
-
-    deepStrictEqual(easy.length, 2);
-    deepStrictEqual(medium.length, 1);
-    deepStrictEqual(hard.length, 1);
-
-    deepStrictEqual(easy.map((p) => p.slug).sort(), ['reverse-string', 'two-sum']);
-    deepStrictEqual(medium[0].slug, 'binary-search');
-    deepStrictEqual(hard[0].slug, 'merge-intervals');
-  } finally {
-    await rm(tempDir, { recursive: true, force: true });
-  }
-});
-
-test('ProblemDatabase.load - builds byTag index correctly', async () => {
-  const tempDir = await createTestProblemsDirectory([PROBLEM_1, PROBLEM_2, PROBLEM_3, PROBLEM_4]);
-
-  try {
-    const db = await ProblemDatabase.load({
-      logger: ctx.logger,
-      builtInPath: tempDir,
-      loadCustomProblems: false,
-    });
-
-    const arrayProblems = db.getByTag('array');
-    const stringProblems = db.getByTag('string');
-    const sortingProblems = db.getByTag('sorting');
-    const nonExistent = db.getByTag('non-existent');
-
-    deepStrictEqual(arrayProblems.length, 3);
-    deepStrictEqual(stringProblems.length, 1);
-    deepStrictEqual(sortingProblems.length, 1);
-    deepStrictEqual(nonExistent.length, 0);
-  } finally {
-    await rm(tempDir, { recursive: true, force: true });
-  }
-});
-
-test('ProblemDatabase.load - builds byCompany index correctly', async () => {
-  const tempDir = await createTestProblemsDirectory([PROBLEM_1, PROBLEM_2, PROBLEM_4]);
-
-  try {
-    const db = await ProblemDatabase.load({
-      logger: ctx.logger,
-      builtInPath: tempDir,
-      loadCustomProblems: false,
-    });
-
-    const googleProblems = db.getByCompany('google');
-    const amazonProblems = db.getByCompany('amazon');
-    const facebookProblems = db.getByCompany('facebook');
-    const nonExistent = db.getByCompany('non-existent');
-
-    deepStrictEqual(googleProblems.length, 2);
-    deepStrictEqual(amazonProblems.length, 1);
-    deepStrictEqual(facebookProblems.length, 1);
-    deepStrictEqual(nonExistent.length, 0);
-  } finally {
-    await rm(tempDir, { recursive: true, force: true });
-  }
-});
-
-test('ProblemDatabase.load - byTag is case-insensitive', async () => {
-  const tempDir = await createTestProblemsDirectory([PROBLEM_1]);
-
-  try {
-    const db = await ProblemDatabase.load({
-      logger: ctx.logger,
-      builtInPath: tempDir,
-      loadCustomProblems: false,
-    });
-
-    const lower = db.getByTag('array');
-    const upper = db.getByTag('ARRAY');
-    const mixed = db.getByTag('Array');
-
-    deepStrictEqual(lower.length, 1);
-    deepStrictEqual(upper.length, 1);
-    deepStrictEqual(mixed.length, 1);
-  } finally {
-    await rm(tempDir, { recursive: true, force: true });
-  }
-});
-
-test('ProblemDatabase.load - byCompany is case-insensitive', async () => {
-  const tempDir = await createTestProblemsDirectory([PROBLEM_1]);
-
-  try {
-    const db = await ProblemDatabase.load({
-      logger: ctx.logger,
-      builtInPath: tempDir,
-      loadCustomProblems: false,
-    });
-
-    const lower = db.getByCompany('google');
-    const upper = db.getByCompany('GOOGLE');
-    const mixed = db.getByCompany('Google');
-
-    deepStrictEqual(lower.length, 1);
-    deepStrictEqual(upper.length, 1);
-    deepStrictEqual(mixed.length, 1);
-  } finally {
-    await rm(tempDir, { recursive: true, force: true });
-  }
-});
-
 test('ProblemDatabase.load - fails on duplicate ID in built-in problems', async () => {
   const duplicate = { ...PROBLEM_2, id: '1', slug: 'duplicate-id' };
   const tempDir = await createTestProblemsDirectory([PROBLEM_1, duplicate]);
@@ -305,98 +187,6 @@ test('ProblemDatabase - getAll returns copy of problems array', async () => {
 
     deepStrictEqual(all1 !== all2, true);
     deepStrictEqual(all1.length, all2.length);
-  } finally {
-    await rm(tempDir, { recursive: true, force: true });
-  }
-});
-
-test('ProblemDatabase - getAllTags returns sorted unique tags', async () => {
-  const tempDir = await createTestProblemsDirectory([PROBLEM_1, PROBLEM_2, PROBLEM_3]);
-
-  try {
-    const db = await ProblemDatabase.load({
-      logger: ctx.logger,
-      builtInPath: tempDir,
-      loadCustomProblems: false,
-    });
-
-    const tags = db.getAllTags();
-
-    deepStrictEqual(tags.length, 5);
-    deepStrictEqual(tags, ['array', 'binary-search', 'hash-table', 'string', 'two-pointers']);
-  } finally {
-    await rm(tempDir, { recursive: true, force: true });
-  }
-});
-
-test('ProblemDatabase - getAllCompanies returns sorted unique companies', async () => {
-  const tempDir = await createTestProblemsDirectory([PROBLEM_1, PROBLEM_2, PROBLEM_4]);
-
-  try {
-    const db = await ProblemDatabase.load({
-      logger: ctx.logger,
-      builtInPath: tempDir,
-      loadCustomProblems: false,
-    });
-
-    const companies = db.getAllCompanies();
-
-    deepStrictEqual(companies.length, 4);
-    deepStrictEqual(companies, ['amazon', 'facebook', 'google', 'microsoft']);
-  } finally {
-    await rm(tempDir, { recursive: true, force: true });
-  }
-});
-
-test('ProblemDatabase - getDifficultyDistribution returns correct counts', async () => {
-  const tempDir = await createTestProblemsDirectory([PROBLEM_1, PROBLEM_2, PROBLEM_3, PROBLEM_4]);
-
-  try {
-    const db = await ProblemDatabase.load({
-      logger: ctx.logger,
-      builtInPath: tempDir,
-      loadCustomProblems: false,
-    });
-
-    const dist = db.getDifficultyDistribution();
-
-    deepStrictEqual(dist.easy, 2);
-    deepStrictEqual(dist.medium, 1);
-    deepStrictEqual(dist.hard, 1);
-  } finally {
-    await rm(tempDir, { recursive: true, force: true });
-  }
-});
-
-test('ProblemDatabase - hasId returns correct values', async () => {
-  const tempDir = await createTestProblemsDirectory([PROBLEM_1]);
-
-  try {
-    const db = await ProblemDatabase.load({
-      logger: ctx.logger,
-      builtInPath: tempDir,
-      loadCustomProblems: false,
-    });
-
-    deepStrictEqual(db.hasId('1'), true);
-    deepStrictEqual(db.hasId('999'), false);
-  } finally {
-    await rm(tempDir, { recursive: true, force: true });
-  }
-});
-
-test('ProblemDatabase - hasSlug returns correct values', async () => {
-  const tempDir = await createTestProblemsDirectory([PROBLEM_1]);
-
-  try {
-    const db = await ProblemDatabase.load({
-      logger: ctx.logger,
-      builtInPath: tempDir,
-      loadCustomProblems: false,
-    });
-
-    deepStrictEqual(db.hasSlug('two-sum'), true);
-    deepStrictEqual(db.hasSlug('non-existent'), false);
   } finally {
     await rm(tempDir, { recursive: true, force: true });
   }

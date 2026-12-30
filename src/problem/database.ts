@@ -10,7 +10,7 @@
 
 import { getAllProblemSlugs, getProblemJson } from '../data/problems.generated.ts';
 import { createErrorContext, ProblemError } from '../error.ts';
-import type { Difficulty, Problem } from '../types/global.ts';
+import type { Problem } from '../types/global.ts';
 import { listDirectory, pathExists } from '../utils/fs.ts';
 import type { Logger } from '../utils/output.ts';
 import { parseProblemFromFile, parseProblemFromJson } from './parser.ts';
@@ -31,8 +31,7 @@ export interface ProblemDatabaseOptions {
   loadCustomProblems?: boolean;
 
   /**
-   * Directory of the custom user problems. Without it there are only built-in problems, and a
-   * problem cannot be added, updated or removed.
+   * Directory of the custom user problems. Without it there are only built-in problems.
    */
   customPath?: string;
 
@@ -55,9 +54,6 @@ export interface ProblemDatabaseOptions {
 interface ProblemIndices {
   byId: Map<string, Problem>;
   bySlug: Map<string, Problem>;
-  byDifficulty: Map<Difficulty, Problem[]>;
-  byTag: Map<string, Problem[]>;
-  byCompany: Map<string, Problem[]>;
 }
 
 /**
@@ -71,9 +67,7 @@ interface DedupTracker {
 /**
  * Problem database with indexed access
  *
- * Provides fast lookups by various criteria through pre-built indices.
- * The database is immutable after creation - to add/remove problems,
- * create a new database instance.
+ * Looks problems up by ID and by slug. It does not change after creation.
  */
 export class ProblemDatabase {
   private readonly problems: Problem[];
@@ -149,79 +143,6 @@ export class ProblemDatabase {
    */
   getBySlug(slug: string): Problem | null {
     return this.indices.bySlug.get(slug) ?? null;
-  }
-
-  /**
-   * Get problems by difficulty
-   *
-   * @param difficulty - Difficulty level
-   * @returns Array of matching problems (empty if none)
-   */
-  getByDifficulty(difficulty: Difficulty): Problem[] {
-    return [...(this.indices.byDifficulty.get(difficulty) ?? [])];
-  }
-
-  /**
-   * Get problems by tag
-   *
-   * Tags are matched case-insensitively.
-   *
-   * @param tag - Tag to filter by
-   * @returns Array of matching problems (empty if none)
-   */
-  getByTag(tag: string): Problem[] {
-    return [...(this.indices.byTag.get(tag.toLowerCase()) ?? [])];
-  }
-
-  /**
-   * Get problems by company
-   *
-   * Companies are matched case-insensitively.
-   *
-   * @param company - Company to filter by
-   * @returns Array of matching problems (empty if none)
-   */
-  getByCompany(company: string): Problem[] {
-    return [...(this.indices.byCompany.get(company.toLowerCase()) ?? [])];
-  }
-
-  /**
-   * Get all unique tags across all problems
-   */
-  getAllTags(): string[] {
-    return [...this.indices.byTag.keys()].sort();
-  }
-
-  /**
-   * Get all unique companies across all problems
-   */
-  getAllCompanies(): string[] {
-    return [...this.indices.byCompany.keys()].sort();
-  }
-
-  /**
-   * Get count of problems per difficulty
-   */
-  getDifficultyDistribution(): Record<Difficulty, number> {
-    return {
-      easy: this.indices.byDifficulty.get('easy')?.length ?? 0,
-      medium: this.indices.byDifficulty.get('medium')?.length ?? 0,
-      hard: this.indices.byDifficulty.get('hard')?.length ?? 0,
-    };
-  }
-
-  /**
-   * Check if a problem ID exists
-   */
-  hasId(id: string): boolean {
-    return this.indices.byId.has(id);
-  }
-
-  /**
-   * Check if a problem slug exists
-   */
-  hasSlug(slug: string): boolean {
-    return this.indices.bySlug.has(slug);
   }
 }
 
@@ -393,41 +314,17 @@ async function discoverProblemFiles(dirPath: string): Promise<string[]> {
     .sort();
 }
 
-function appendTo<K>(index: Map<K, Problem[]>, key: K, problem: Problem): void {
-  const bucket = index.get(key);
-  if (bucket) {
-    bucket.push(problem);
-  } else {
-    index.set(key, [problem]);
-  }
-}
-
 /**
  * Build all indices from a list of problems
  */
 function buildIndices(problems: Problem[]): ProblemIndices {
   const byId = new Map<string, Problem>();
   const bySlug = new Map<string, Problem>();
-  const byDifficulty = new Map<Difficulty, Problem[]>();
-  const byTag = new Map<string, Problem[]>();
-  const byCompany = new Map<string, Problem[]>();
 
   for (const problem of problems) {
     byId.set(problem.id, problem);
     bySlug.set(problem.slug, problem);
-
-    appendTo(byDifficulty, problem.difficulty, problem);
-
-    for (const tag of problem.tags) {
-      appendTo(byTag, tag.toLowerCase(), problem);
-    }
-
-    if (problem.companies) {
-      for (const company of problem.companies) {
-        appendTo(byCompany, company.toLowerCase(), problem);
-      }
-    }
   }
 
-  return { byId, bySlug, byDifficulty, byTag, byCompany };
+  return { byId, bySlug };
 }

@@ -10,60 +10,10 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { FileSystemError } from '../../src/error.ts';
-import { listDirectory, pathExists, remove } from '../../src/utils/fs.ts';
+import { listDirectory } from '../../src/utils/fs.ts';
 import { assertRejectsWith } from '../helpers/assert.ts';
 
-// The commands do not remove files, and list only the folder of custom problems.
-describe('remove', () => {
-  let dir: string;
-
-  beforeEach(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'utils-fs-'));
-  });
-
-  afterEach(async () => {
-    await rm(dir, { recursive: true, force: true });
-  });
-
-  it('removes a file', async () => {
-    const file = join(dir, 'a.txt');
-    await writeFile(file, 'a');
-    await remove(file);
-    deepStrictEqual(await pathExists(file), false);
-  });
-
-  it('removes an empty directory without recursive', async () => {
-    const sub = join(dir, 'empty');
-    await mkdir(sub);
-    await remove(sub);
-    deepStrictEqual(await pathExists(sub), false);
-  });
-
-  it('refuses a non-empty directory without recursive', async () => {
-    const sub = join(dir, 'full');
-    await mkdir(sub);
-    await writeFile(join(sub, 'a.txt'), 'a');
-    await assertRejectsWith(() => remove(sub), FileSystemError, 'Failed to remove');
-    deepStrictEqual(await pathExists(sub), true);
-  });
-
-  it('removes a non-empty directory with recursive', async () => {
-    const sub = join(dir, 'full');
-    await mkdir(sub);
-    await writeFile(join(sub, 'a.txt'), 'a');
-    await remove(sub, { recursive: true });
-    deepStrictEqual(await pathExists(sub), false);
-  });
-
-  it('rejects a missing path', async () => {
-    await assertRejectsWith(
-      () => remove(join(dir, 'missing')),
-      FileSystemError,
-      'Failed to remove',
-    );
-  });
-});
-
+// The commands list only the folder of custom problems, without its subdirectories.
 describe('listDirectory', () => {
   let dir: string;
 

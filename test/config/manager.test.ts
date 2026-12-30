@@ -24,7 +24,7 @@ describe('ConfigManager after a change in the same process', () => {
   it('returns the new values', async () => {
     const { config } = createTestContext();
     await config.load();
-    await config.setLanguage('cpp');
+    await config.updateConfig({ language: 'cpp' });
     await config.updateConfig({ companies: ['acme'] });
 
     deepStrictEqual(config.getConfig().language, 'cpp');

@@ -114,7 +114,6 @@ export function createProblemManager(ctx: Context): ProblemManager {
   return new ProblemManager({
     customPath: ctx.paths.customProblemsDir,
     logger: ctx.logger,
-    now: ctx.now,
   });
 }
 

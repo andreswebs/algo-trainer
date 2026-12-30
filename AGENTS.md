@@ -113,7 +113,7 @@ bun run format:check
 bun run lint
 bun run lint:fix
 
-# Dead-code check (fallow). Findings for class members are warnings
+# Dead-code check (fallow): unused files, exports, types and class members
 bun run dead-code
 
 # Testing

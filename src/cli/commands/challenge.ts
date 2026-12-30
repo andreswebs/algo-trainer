@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import type { Args } from '@std/cli/parse-args';
 import type { Context } from '../../context.ts';
 import { ProblemError, WorkspaceError } from '../../error.ts';
+import type { ProblemManager } from '../../problem/manager.ts';
 import {
   type CommandResult,
   type Config,
@@ -131,10 +132,7 @@ export function extractChallengeOptions(args: Args): ChallengeOptions {
 async function resolveProblemSelection(
   ctx: Pick<Context, 'logger' | 'input'>,
   options: ChallengeOptions,
-  manager: {
-    getBySlug: (slug: string) => Problem | null;
-    getRandom: (query: ProblemQuery, seed?: bigint) => Problem | null;
-  },
+  manager: Pick<ProblemManager, 'getBySlug' | 'getRandom'>,
   seed?: bigint,
 ): Promise<Problem | null> {
   const { logger, input } = ctx;

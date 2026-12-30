@@ -6,7 +6,7 @@
  * @module utils/fs
  */
 
-import { lstat, mkdir, readdir, readFile, rm, rmdir, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { createErrorContext, FileSystemError } from '../error.ts';
 import type { FileOperationResult } from '../types/global.ts';
@@ -195,34 +195,6 @@ export async function createDirectory(path: string): Promise<FileOperationResult
     throw new FileSystemError(
       `Failed to create directory: ${path}`,
       createErrorContext('createDirectory', { path, error: String(error) }),
-    );
-  }
-}
-
-/**
- * Remove file or directory
- */
-export async function remove(
-  path: string,
-  options: { recursive?: boolean } = {},
-): Promise<FileOperationResult> {
-  try {
-    if (options.recursive) {
-      await rm(path, { recursive: true });
-    } else if ((await lstat(path)).isDirectory()) {
-      // rm refuses every directory without recursive, but an empty one must still be removable.
-      await rmdir(path);
-    } else {
-      await rm(path);
-    }
-    return {
-      success: true,
-      path,
-    };
-  } catch (error) {
-    throw new FileSystemError(
-      `Failed to remove: ${path}`,
-      createErrorContext('remove', { path, error: String(error) }),
     );
   }
 }

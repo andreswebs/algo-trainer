@@ -53,31 +53,6 @@ describe('Logger class', () => {
   });
 
   describe('core logging methods', () => {
-    it('should log error objects', () => {
-      logger.setOptions({ useEmoji: true, useColors: false, verbosity: 'normal' });
-      const error = new Error('Test error object');
-      logger.errorObject(error);
-      ok(capture.getOutput().includes('Test error object'));
-    });
-
-    it('should include stack trace in verbose mode', () => {
-      logger.setOptions({ useEmoji: true, useColors: false, verbosity: 'verbose' });
-      const error = new Error('Test error with stack');
-      logger.errorObject(error);
-      const output = capture.getOutput();
-      ok(output.includes('Test error with stack'));
-      ok(output.includes('at ')); // Stack trace line
-    });
-
-    it('should not include stack trace in normal mode', () => {
-      logger.setOptions({ useEmoji: true, useColors: false, verbosity: 'normal' });
-      const error = new Error('Test error without stack');
-      logger.errorObject(error);
-      const output = capture.getOutput();
-      ok(output.includes('Test error without stack'));
-      deepStrictEqual(output.includes('at '), false);
-    });
-
     it('should log debug messages in verbose mode', () => {
       logger.setOptions({ useEmoji: true, useColors: false, verbosity: 'verbose' });
       logger.debug('Test debug');
@@ -94,19 +69,6 @@ describe('Logger class', () => {
     it('should suppress debug messages in quiet mode', () => {
       logger.setOptions({ useEmoji: true, useColors: false, verbosity: 'quiet' });
       logger.debug('Test debug');
-      deepStrictEqual(capture.getOutput(), '');
-    });
-
-    it('should log progress messages in normal mode', () => {
-      logger.setOptions({ useEmoji: true, useColors: false, verbosity: 'normal' });
-      logger.progress('Test progress');
-      ok(capture.getOutput().includes('🔄'));
-      ok(capture.getOutput().includes('Test progress'));
-    });
-
-    it('should suppress progress messages in quiet mode', () => {
-      logger.setOptions({ useEmoji: true, useColors: false, verbosity: 'quiet' });
-      logger.progress('Test progress');
       deepStrictEqual(capture.getOutput(), '');
     });
   });
@@ -146,15 +108,6 @@ describe('Logger class', () => {
     it('should output separator lines with custom character', () => {
       logger.separator(5, '=');
       deepStrictEqual(capture.getOutput(), '=====');
-    });
-
-    it('should output titled boxes', () => {
-      logger.box('Title', 'Content line 1\nContent line 2');
-      const lines = capture.getLines();
-      deepStrictEqual(lines.length >= 5, true); // At least: sep, title, sep, content1, content2, sep
-      ok(lines.join('\n').includes('TITLE'));
-      ok(lines.join('\n').includes('Content line 1'));
-      ok(lines.join('\n').includes('Content line 2'));
     });
 
     it('should output empty tables gracefully', () => {

@@ -134,17 +134,10 @@ export function createErrorContext(
 }
 
 /**
- * Type guard to check if an error is an AlgoTrainerError
- */
-export function isAlgoTrainerError(error: unknown): error is AlgoTrainerError {
-  return error instanceof AlgoTrainerError;
-}
-
-/**
  * Format any error for display
  */
 export function formatError(error: unknown): string {
-  if (isAlgoTrainerError(error)) {
+  if (error instanceof AlgoTrainerError) {
     return error.getFormattedMessage();
   }
 

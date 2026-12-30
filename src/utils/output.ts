@@ -8,8 +8,6 @@
  * @module utils/output
  */
 
-import { formatError, isAlgoTrainerError } from '../error.ts';
-
 /**
  * Output configuration options
  */
@@ -142,20 +140,6 @@ export class Logger {
   }
 
   /**
-   * Log error object with formatted message and optional stack trace (verbose mode)
-   * Handles both AlgoTrainerError and standard Error types
-   * @example logger.errorObject(new ConfigError('Invalid value'))
-   */
-  errorObject(error: unknown): void {
-    const message = isAlgoTrainerError(error) ? error.getFormattedMessage() : formatError(error);
-    this.error(message);
-
-    if (this.options.verbosity === 'verbose' && error instanceof Error && error.stack) {
-      this.writeToStderr(this.colorize(error.stack, 'dim'));
-    }
-  }
-
-  /**
    * Log warning message with yellow color
    * @example logger.warn('Deprecated option used')
    * Output: ⚠️  Deprecated option used
@@ -193,21 +177,6 @@ export class Logger {
 
     const prefix = this.options.useEmoji ? '🐛 ' : 'DEBUG: ';
     const formatted = this.colorize(`${prefix}${message}`, 'dim');
-    this.writeToStderr(formatted);
-  }
-
-  /**
-   * Log progress message with blue color (suppressed in quiet mode)
-   * @example logger.progress('Generating templates...')
-   * Output: 🔄 Generating templates...
-   */
-  progress(message: string): void {
-    if (this.options.verbosity === 'quiet') {
-      return;
-    }
-
-    const prefix = this.options.useEmoji ? '🔄 ' : 'PROGRESS: ';
-    const formatted = this.colorize(`${prefix}${message}`, 'blue');
     this.writeToStderr(formatted);
   }
 
@@ -269,24 +238,6 @@ export class Logger {
    */
   separator(width = 50, char = '─'): void {
     this.writeToStderr(this.indent(char.repeat(width)));
-  }
-
-  /**
-   * Output titled box with content
-   * @example logger.box('Hint', hintContent)
-   */
-  box(title: string, content: string): void {
-    const lines = content.split('\n');
-    const maxWidth = Math.max(title.length, ...lines.map((line) => line.length));
-    const width = Math.min(maxWidth + 4, 80);
-
-    this.separator(width, '─');
-    this.log(this.colorize(title.toUpperCase(), 'bold'));
-    this.separator(width, '─');
-    for (const line of lines) {
-      this.log(line);
-    }
-    this.separator(width, '─');
   }
 
   /**

@@ -53,7 +53,7 @@ export async function readTree(root: string): Promise<Map<string, string>> {
 export async function generateProblemDirectories(): Promise<Map<string, string>> {
   const now = (): Date => new Date(GENERATION_TIME);
   const { templatesDir } = resolvePaths();
-  const manager = new ProblemManager({ logger, now });
+  const manager = new ProblemManager({ logger });
   await manager.init();
   const { problems } = manager.list();
 
