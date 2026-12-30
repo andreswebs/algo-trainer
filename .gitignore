@@ -1,5 +1,6 @@
 /node_modules
 /bin
+/target
 .claude/settings.local.json
 # bun build --compile leaves a temporary copy of the runtime in the working directory
 /.*.bun-build

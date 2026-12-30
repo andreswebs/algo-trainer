@@ -1,0 +1,24 @@
+# The core takes the environment, the clock and the current directory as values, and returns what it
+# has to say. Only main.rs and cli/ may use the calls below.
+allow-unwrap-in-tests = true
+
+disallowed-methods = [
+  { path = "std::env::args", reason = "take the arguments as a parameter" },
+  { path = "std::env::args_os", reason = "take the arguments as a parameter" },
+  { path = "std::env::current_dir", reason = "take the directory as a parameter" },
+  { path = "std::env::var", reason = "take the value as a parameter" },
+  { path = "std::env::var_os", reason = "take the value as a parameter" },
+  { path = "std::env::vars", reason = "take the values as a parameter" },
+  { path = "std::env::vars_os", reason = "take the values as a parameter" },
+  { path = "std::process::exit", reason = "return an error" },
+  { path = "std::time::Instant::now", reason = "take the time as a parameter" },
+  { path = "std::time::SystemTime::now", reason = "take the time as a parameter" },
+]
+
+disallowed-macros = [
+  { path = "std::dbg", reason = "print through cli::output" },
+  { path = "std::eprint", reason = "print through cli::output" },
+  { path = "std::eprintln", reason = "print through cli::output" },
+  { path = "std::print", reason = "print through cli::output" },
+  { path = "std::println", reason = "print through cli::output" },
+]
