@@ -41,3 +41,13 @@ Each row is a case under `test/cases/` whose expected output is the output of th
 | `challenge-topic-no-value` | 1 | 3 | clap words the usage error |
 | `challenge-invalid-difficulty` | 1 | 3 | clap words the usage error |
 | `challenge-seed-invalid-empty` | 1 | 3 | clap words the usage error |
+| `hint-help` | 1 | 4 | clap writes the help, on stdout, and the config file is not created before it |
+| `progress-help` | 1 | 4 | clap writes the help, on stdout, and the config file is not created before it |
+| `complete-help` | 1 | 4 | clap writes the help, on stdout, and the config file is not created before it |
+| `hint-level-fraction` | 1 | 4 | clap words the usage error |
+| `complete-notes-no-value` | 1 | 4 | clap words the usage error |
+| `unknown-flag-of-other-command` | 1 | 4 | clap words the usage error |
+| `hint-level-text` | 1 | 4 | clap words the usage error |
+| `hint-level-negative` | 1 | 4 | clap words the usage error |
+| `hint-level-zero` | 1 | 4 | clap words the usage error |
+| `complete-unwritable` | 3 | 4 | the text of the operating system error comes from Rust and not from Node |

@@ -446,12 +446,18 @@ pub fn scaffold(layout: &Layout, templates: &ProblemTemplates, overwrite: Overwr
     -> Result<Scaffolded>;
 
 // metadata.rs
-pub fn read(dir: &Path) -> Result<Option<ProblemMeta>>;
-pub fn write(dir: &Path, meta: &ProblemMeta) -> Result<()>;
+impl ProblemMeta {
+    pub fn read(problem_dir: &Path) -> Option<ProblemMeta>;
+    pub fn write(&self, problem_dir: &Path) -> Result<()>;
+    pub fn text(&self, field: &str) -> Option<&str>;
+    pub fn hints_used(&self) -> Vec<usize>;
+    pub fn set_hints_used(&mut self, hints: &[usize], now: Timestamp);
+}
 
 // notes.rs, archive.rs, stats.rs
-pub fn append_notes(dir: &Path, notes: &str, date: Date) -> Result<()>;
-pub fn archive(layout: &Layout, slug: &Slug, local_now: Zoned) -> Result<PathBuf>;
+pub fn append_notes(problem_dir: &Path, notes: &str, now: Timestamp) -> Result<()>;
+pub struct Archived { pub dir: PathBuf, pub renamed: bool }
+pub fn archive(layout: &Layout, slug: &Slug, now: &ZonedDateTime) -> Result<Archived>;
 pub fn stats(layout: &Layout, catalog: &Catalog) -> Result<Stats>;
 ```
 
@@ -567,7 +573,7 @@ impl Output {
 // prompt.rs
 pub fn confirm(input: &mut dyn BufRead, output: &mut Output, message: &str) -> bool;
 pub fn select(input: &mut dyn BufRead, output: &mut Output, message: &str, options: &[&str]) -> Option<usize>;
-pub fn text(ctx: &mut Context, message: &str, default: Option<&str>) -> Option<String>;
+pub fn text(input: &mut dyn BufRead, output: &mut Output, message: &str) -> Option<String>;
 
 // commands/*.rs
 pub fn run(args: &ListArgs, ctx: &mut Context) -> Result<()>;

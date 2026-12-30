@@ -1,16 +1,26 @@
 //! What the program reads and writes inside a workspace.
 
+mod archive;
 mod layout;
 mod metadata;
+mod notes;
 mod scaffold;
+mod stats;
 
 use std::fs;
 use std::path::Path;
 
+pub use archive::{Archived, archive};
 pub use layout::{FolderLanguage, Layout, Slug, find_workspace, folder_language};
+pub use metadata::ProblemMeta;
+pub use notes::append_notes;
 pub use scaffold::{Overwrite, Scaffolded, init, scaffold};
+pub use stats::{CategoryStats, Counts, DifficultyStats, Stats, stats};
 
 use crate::error::{Code, Error, Result};
+
+/// The notes of the user about a problem.
+pub const NOTES_FILE: &str = "NOTES.md";
 
 const METADATA_FILE: &str = ".problem.json";
 

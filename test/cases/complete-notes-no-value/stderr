@@ -1,2 +1,3 @@
-❌ --notes requires a value
-ℹ️  Run "algo-trainer complete --help" to see the flags
+error: a value is required for '--notes <TEXT>' but none was supplied
+
+For more information, try '--help'.

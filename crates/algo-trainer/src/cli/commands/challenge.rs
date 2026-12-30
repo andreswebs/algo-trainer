@@ -1,8 +1,8 @@
 //! The `challenge` command: writes a problem into the workspace.
 
-use problem_model::{Difficulty, LanguageId, Problem};
+use problem_model::{Difficulty, Problem};
 
-use super::{load_catalog, problem_summary, with_kind, workspace_root};
+use super::{chosen_language, load_catalog, problem_summary, with_kind, workspace_root};
 use crate::cli::args::ChallengeArgs;
 use crate::cli::output::Output;
 use crate::cli::prompt::{confirm, select};
@@ -28,14 +28,7 @@ pub fn run(args: &ChallengeArgs, ctx: &mut Context) -> Result<()> {
     let problem = choose(args, seed, &catalog, ctx)?;
 
     let config = ctx.config.effective();
-    let language = match args.language.as_deref() {
-        None => config.language,
-        Some(name) => LanguageId::parse(name).ok_or_else(|| {
-            let names: Vec<_> = LanguageId::ALL.iter().map(|id| id.name()).collect();
-            Error::new(Code::Validation, format!("Invalid language: {name}"))
-                .hint(format!("Valid languages: {}", names.join(", ")))
-        })?,
-    };
+    let language = chosen_language(args.language.as_deref(), ctx)?;
     let templates = ProblemTemplates {
         problem,
         language,

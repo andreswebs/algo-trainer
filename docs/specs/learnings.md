@@ -10,3 +10,4 @@ What the work on the specs showed and the code does not say by itself.
 - **Take expected values from the TypeScript program while it exists.** The number, date, URL, fault and seed tables in the Rust tests were printed by it, so they test its behaviour and not a reading of its source.
 - **Bun colours `console.error`.** In a terminal it puts a red code before each line. The recorded cases do not run in a terminal and cannot show it.
 - **`--verbose` and `AT_VERBOSE` differ in `list`.** Only the flag adds the descriptions.
+- **`toFixed(1)` and `{:.1}` round a tie differently.** 4 of 64 problems is 6.25 percent: JavaScript prints `6.3` and Rust prints `6.2`, because Rust rounds a tie to the even digit. `text::js_fixed1` gives the JavaScript result.

@@ -1,12 +1,10 @@
 //! Where things are in a workspace.
 
-use std::fs;
 use std::path::{Path, PathBuf};
 
 use problem_model::{LanguageId, is_slug};
-use serde_json::Value;
 
-use super::METADATA_FILE;
+use super::metadata::ProblemMeta;
 use crate::config::paths::normalize;
 use crate::error::{Code, Error, Result};
 
@@ -69,6 +67,10 @@ impl Layout {
 
     pub fn problem_dir(&self, slug: &Slug) -> PathBuf {
         self.problems().join(&slug.0)
+    }
+
+    pub fn completed_dir(&self, slug: &Slug) -> PathBuf {
+        self.completed().join(&slug.0)
     }
 
     pub(super) fn directories(&self) -> [PathBuf; 5] {
@@ -143,12 +145,10 @@ pub enum FolderLanguage {
 }
 
 pub fn folder_language(problem_dir: &Path) -> FolderLanguage {
-    let metadata: Option<Value> = fs::read(problem_dir.join(METADATA_FILE))
-        .ok()
-        .and_then(|bytes| serde_json::from_str(&String::from_utf8_lossy(&bytes)).ok());
+    let metadata = ProblemMeta::read(problem_dir);
     let name = metadata
         .as_ref()
-        .and_then(|value| value.get("language")?.as_str());
+        .and_then(|metadata| metadata.text("language"));
     match name {
         None => FolderLanguage::Unknown,
         Some(name) => LanguageId::parse(name).map_or_else(

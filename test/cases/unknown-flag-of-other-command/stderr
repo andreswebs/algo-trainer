@@ -1,2 +1,7 @@
-❌ Unknown flag: --json
-ℹ️  Run "algo-trainer complete --help" to see the flags
+error: unexpected argument '--json' found
+
+  tip: to pass '--json' as a value, use '-- --json'
+
+Usage: algo-trainer complete <SLUG>
+
+For more information, try '--help'.

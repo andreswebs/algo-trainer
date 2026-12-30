@@ -45,6 +45,15 @@ pub fn cmp_utf16(a: &str, b: &str) -> Ordering {
     a.encode_utf16().cmp(b.encode_utf16())
 }
 
+/// Prints a number with one decimal as `toFixed(1)` does.
+///
+/// Rust rounds a tie to the even digit, JavaScript rounds it up. Only a number that ends in .25 or
+/// .75 can be a tie, and for .75 both go up.
+pub fn js_fixed1(number: f64) -> String {
+    let tie = number.fract() == 0.25;
+    format!("{:.1}", if tie { number + 0.05 } else { number })
+}
+
 /// Prints a number as `String(number)` does.
 pub fn js_number(number: &Number) -> String {
     // Without the `arbitrary_precision` feature every number has an f64 value.
@@ -232,6 +241,27 @@ mod tests {
 
     fn json(text: &str) -> Value {
         serde_json::from_str(text).unwrap()
+    }
+
+    #[test]
+    fn one_decimal_is_rounded_as_in_javascript() {
+        for (part, total, expected) in [
+            (4.0, 64.0, "6.3"),
+            (20.0, 64.0, "31.3"),
+            (12.0, 64.0, "18.8"),
+            (1.0, 64.0, "1.6"),
+            (64.0, 64.0, "100.0"),
+            (1.0, 3.0, "33.3"),
+            (1.0, 80.0, "1.3"),
+            (3.0, 80.0, "3.8"),
+            (1.0, 400.0, "0.3"),
+            (9.0, 80.0, "11.3"),
+            (7.0, 1000.0, "0.7"),
+            (65.0, 64.0, "101.6"),
+            (0.0, 64.0, "0.0"),
+        ] {
+            assert_eq!(js_fixed1(part / total * 100.0), expected, "{part}/{total}");
+        }
     }
 
     #[test]

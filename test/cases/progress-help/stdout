@@ -1,0 +1,23 @@
+View progress stats and completion
+
+Usage: algo-trainer progress [OPTIONS]
+
+Options:
+  -d, --detailed  Show detailed breakdown
+  -c, --category  Group by category
+      --json      Output in JSON format
+  -h, --help      Print help
+  -V, --version   Print version
+
+Global options:
+      --verbose        Enable verbose output (in list: show full descriptions)
+      --quiet          Suppress non-essential output
+      --no-color       Disable colored output
+      --no-emoji       Disable emoji in output
+      --config <PATH>  Specify custom config file path
+
+EXAMPLES:
+    algo-trainer progress              Show overall progress summary
+    algo-trainer progress --detailed   Show detailed breakdown
+    algo-trainer progress --category   Group by category
+    algo-trainer progress --json       Output as JSON

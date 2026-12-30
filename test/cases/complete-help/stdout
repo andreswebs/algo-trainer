@@ -1,0 +1,26 @@
+Mark a problem as completed and archive it
+
+Usage: algo-trainer complete [OPTIONS] [SLUG]
+
+Arguments:
+  [SLUG]  The slug of a problem (default: the current problem)
+
+Options:
+  -n, --notes <TEXT>     Add notes to NOTES.md of the problem
+  -l, --language <LANG>  Language of the solution to complete (default: configured language)
+      --no-archive       Keep files in current (don't move)
+  -h, --help             Print help
+  -V, --version          Print version
+
+Global options:
+      --verbose        Enable verbose output (in list: show full descriptions)
+      --quiet          Suppress non-essential output
+      --no-color       Disable colored output
+      --no-emoji       Disable emoji in output
+      --config <PATH>  Specify custom config file path
+
+EXAMPLES:
+    algo-trainer complete two-sum                      Mark "two-sum" as completed
+    algo-trainer complete                              Complete current problem (interactive)
+    algo-trainer complete two-sum -n "Great problem!"  Complete with notes
+    algo-trainer complete --no-archive                 Mark as complete without archiving

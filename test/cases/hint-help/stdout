@@ -1,0 +1,25 @@
+Get progressive hints for a problem
+
+Usage: algo-trainer hint [OPTIONS] [SLUG|ID]
+
+Arguments:
+  [SLUG|ID]  The slug or the ID of a problem
+
+Options:
+      --level <N>  Get specific hint level (1-3)
+  -a, --all        Show all available hints
+  -h, --help       Print help
+  -V, --version    Print version
+
+Global options:
+      --verbose        Enable verbose output (in list: show full descriptions)
+      --quiet          Suppress non-essential output
+      --no-color       Disable colored output
+      --no-emoji       Disable emoji in output
+      --config <PATH>  Specify custom config file path
+
+EXAMPLES:
+    algo-trainer hint two-sum             Get next hint for "two-sum"
+    algo-trainer hint 1                   Get next hint by problem ID
+    algo-trainer hint two-sum --level 2   Get hint level 2
+    algo-trainer hint two-sum --all       Show all hints

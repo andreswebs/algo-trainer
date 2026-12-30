@@ -44,6 +44,11 @@ pub fn select(
     }
 }
 
+/// Asks for a text, which may be empty. The end of the input gives nothing.
+pub fn text(input: &mut dyn BufRead, output: &mut Output, message: &str) -> Option<String> {
+    read_line(input, output, &format!("{message}: ")).map(|line| line.trim().to_owned())
+}
+
 /// The number that the text starts with, so that `2.` and `2)` are answers too.
 fn leading_number(text: &str) -> Option<usize> {
     let end = text
@@ -86,6 +91,20 @@ mod tests {
             let confirmed = confirm(&mut answer.as_bytes(), &mut plain(&err), "Sure?");
             assert_eq!(confirmed, expected, "{answer:?}");
             assert_eq!(err.text(), "Sure? [y/N]: ");
+        }
+    }
+
+    #[test]
+    fn a_text_is_a_line_without_the_spaces_around_it() {
+        for (answer, expected) in [
+            (" a note \r\nmore\n", Some("a note")),
+            ("\n", Some("")),
+            ("", None),
+        ] {
+            let err = Buffer::default();
+            let given = text(&mut answer.as_bytes(), &mut plain(&err), "Note");
+            assert_eq!(given.as_deref(), expected, "{answer:?}");
+            assert_eq!(err.text(), "Note: ");
         }
     }
 
