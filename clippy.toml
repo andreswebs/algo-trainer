@@ -3,6 +3,11 @@
 allow-unwrap-in-tests = true
 
 disallowed-methods = [
+  { path = "jiff::Timestamp::now", reason = "take the time as a parameter" },
+  { path = "jiff::ZonedDateTime::now", reason = "take the time as a parameter" },
+  { path = "jiff::tz::TimeZone::system", reason = "take the time zone as a parameter" },
+  { path = "jiff::tz::TimeZone::try_system", reason = "take the time zone as a parameter" },
+  { path = "jiff::tz::TimeZone::try_system_with_tz_env", reason = "take the time zone as a parameter" },
   { path = "std::env::args", reason = "take the arguments as a parameter" },
   { path = "std::env::args_os", reason = "take the arguments as a parameter" },
   { path = "std::env::current_dir", reason = "take the directory as a parameter" },
