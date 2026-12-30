@@ -1,6 +1,6 @@
 # Technical Design: Rust migration
 
-Status: draft for the owner's review. Nothing here is implemented.
+Status: accepted by the owner on 2026-12-30. Nothing here is implemented.
 
 ## Overview
 
@@ -19,7 +19,7 @@ The facts about the TypeScript source come from two places. The first is the rep
 
 ### Key design decisions
 
-- **Two failure paths, one `Error` type.** The TypeScript program fails in two ways that print differently. A command that returns a failure prints one line: the error prefix and the message. An error that is thrown prints `Unexpected error occurred` after the error prefix, and a detail line with the error code and its context. 8 cases show the second form. `Error` therefore carries a `Report` that says which form to print. A single form was rejected because it changes the output of one of the two groups.
+- **Two failure paths, one `Error` type.** The TypeScript program fails in two ways that print differently. A command that returns a failure prints one line: the error prefix and the message. An error that is thrown prints `Unexpected error occurred` after the error prefix, and a detail line with the error code and its context. 5 cases show the second form, 4 of them with the detail line compared. `Error` therefore carries a `Report` that says which form to print. A single form was rejected because it changes the output of one of the two groups.
 - **The config store keeps two configs.** The file config is what is saved. The effective config is the file config with the `AT_*` values on top. `config set` changes the file config only, so a value from the environment never reaches the file. The plan's `Context.config: Config` becomes a `ConfigStore` for this reason.
 - **The environment is checked before clap runs.** Today an invalid `AT_*` value ends the run with code 2 before the arguments are read, even with `--version`. `main` keeps that order: validate the environment, then `Cli::try_parse`.
 - **clap's rules for what is accepted.** Extra positional arguments, a value on a boolean flag and the positive form of a `--no-` flag are rejected (owner decision, in the plan's table). One thing is configured against clap's default: a flag given twice is accepted and the last value counts, because a case requires it.
@@ -112,8 +112,8 @@ The cases linked to each command (graph), by expected exit code:
 | Step | Command | Cases | 0 | 1 | 2 | 3 | 4 | 5 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 0 | none (global flags, unknown command) | 10 | 5 | | 5 | | | |
-| 1 | `list` | 61 | 34 | | 21 | 5 | | 1 |
-| 2 | `config` | 56 | 42 | | 8 | 6 | | |
+| 1 | `config` | 56 | 42 | | 8 | 6 | | |
+| 2 | `list` | 61 | 34 | | 21 | 5 | | 1 |
 | 3 | `init` | 14 | 13 | | | | 1 | |
 | 3 | `challenge` | 73 | 54 | | 10 | | 2 | 7 |
 | 4 | `hint` | 36 | 23 | | 7 | | 2 | 4 |
@@ -124,7 +124,8 @@ The cases linked to each command (graph), by expected exit code:
 
 Two consequences for the order of work:
 
-- The 5 `list` cases with code 3 are config errors. They cannot pass at the end of step 1, because `config/` arrives in step 2. Step 1 ends with those 5 cases named as pending, and step 2 closes them.
+- Every command loads the config first. On a fresh machine that creates the default file and prints two lines, which 98 recorded cases show, and 5 `list` cases end with a config error. The config and the output are therefore built in step 1, before the problems and `list` in step 2 (owner decision).
+- A case prepares its workspace by running the program: 319 setup steps are runs of `init`, `challenge`, `config`, `complete` or `hint`. A case can pass only when the commands of its setup exist too. One `config` case and two `list` cases run `init` in their setup and stay pending until step 3.
 - 87 cases compare written files, 13 need `cmake`, and 4 feed standard input. The Rust case runner of step 6 must support all of these from its first version.
 
 ## Components and Interfaces
@@ -138,6 +139,13 @@ Each component names the TypeScript files it replaces and the step that builds i
 **Interface**:
 
 ```rust
+pub enum LanguageId { Cpp }
+impl LanguageId {
+    pub const ALL: &'static [LanguageId];
+    pub fn name(self) -> &'static str;
+    pub fn parse(text: &str) -> Option<LanguageId>;
+}
+
 pub enum Difficulty { Easy, Medium, Hard }
 pub enum Harness { CyclicList, Graph, InPlace }
 pub enum OutputOrder { Exact, Any, AnyNested }
@@ -156,9 +164,10 @@ pub fn to_json(problem: &Problem) -> String;
 
 - Parse with serde, then apply the checks that types cannot express (slug format, id format, non-empty lists, dates).
 - Report every fault of a file, not only the first, with the wording the TypeScript validation uses, because the same text is shown when a user's custom problem is skipped.
-- Depend on `serde`, `serde_json` and `indexmap` only. No file access, no knowledge of languages beyond the signature map's keys.
+- Hold `LanguageId`, the list of practice languages. The build script needs it to require a signature for every language, and `config` needs it below `language/` in the layer order.
+- Depend on `serde`, `serde_json` and `indexmap` only. No file access, and nothing of a language beyond its name.
 
-Replaces `problem/parser.ts`, `problem/types.ts`, the problem part of `utils/validation.ts` and of `types/global.ts`. Step 1.
+Replaces `problem/parser.ts`, `problem/types.ts`, the problem part of `utils/validation.ts` and of `types/global.ts`. Step 1 for `LanguageId`, which `config` needs; step 2 for the rest.
 
 ### build.rs
 
@@ -173,7 +182,7 @@ Replaces `problem/parser.ts`, `problem/types.ts`, the problem part of `utils/val
 
 The program parses a problem's JSON again at run time, on first use. Parsing 64 small files is cheap, and it keeps `build.rs` free of code generation for nested values.
 
-Replaces `scripts/generate-problems.ts`, `data/problems.generated.ts`, `test/problem/signatures.test.ts` and the CI freshness check. Step 1.
+Replaces `scripts/generate-problems.ts`, `data/problems.generated.ts`, `test/problem/signatures.test.ts` and the CI freshness check. Step 2.
 
 ### error
 
@@ -218,7 +227,7 @@ pub struct ErrorEnv { pub now: Timestamp, pub platform: &'static str, pub versio
 - Print the timestamp as RFC 3339 in UTC (exception 2). Print the platform with Node's names: `darwin` for macOS, `linux`, `win32`.
 - Hold no timestamp itself. The time is supplied when the line is printed, so creating an error does not read the clock.
 
-Replaces `error.ts` and `cli/exit-codes.ts`. Step 1, with the detail line finished in step 2.
+Replaces `error.ts` and `cli/exit-codes.ts`. Step 1.
 
 ### text
 
@@ -293,7 +302,7 @@ impl ConfigStore {
 - XDG paths on every platform: `XDG_CONFIG_HOME` or `~/.config`, `XDG_DATA_HOME` or `~/.local/share`.
 - `Paths` loses `templatesDir` and `workspaceDataDir`, because the templates and the workspace guide are embedded.
 
-Replaces `config/*`, `utils/clock.ts`, the config part of `utils/validation.ts`. Step 2.
+Replaces `config/*`, `utils/clock.ts`, the config part of `utils/validation.ts`. Step 1.
 
 ### problem
 
@@ -333,7 +342,7 @@ pub fn parse_seed(text: &str) -> Option<u64>;
 - `parse_seed` accepts ASCII digits only, up to `u64::MAX`.
 - Text search is case-insensitive over title, description and tags, as now.
 
-Replaces `problem/database.ts`, `problem/manager.ts`, `utils/seed.ts`. Step 1.
+Replaces `problem/database.ts`, `problem/manager.ts`, `utils/seed.ts`. Step 2.
 
 ### language
 
@@ -342,8 +351,6 @@ Replaces `problem/database.ts`, `problem/manager.ts`, `utils/seed.ts`. Step 1.
 **Interface**:
 
 ```rust
-pub enum LanguageId { Cpp }
-
 pub struct ScaffoldFile { pub template: &'static str, pub output: &'static str, pub render: bool }
 
 pub struct RunRequest<'a> { pub problem_dir: &'a Path, pub input_file: &'a Path, pub rebuild: bool }
@@ -366,12 +373,7 @@ pub trait Language {
     fn run(&self, request: &RunRequest) -> Result<RunOutcome>;
 }
 
-impl LanguageId {
-    pub const ALL: &'static [LanguageId];
-    pub fn name(self) -> &'static str;
-    pub fn parse(text: &str) -> Option<LanguageId>;
-    pub fn definition(self) -> &'static dyn Language;
-}
+pub fn definition(id: LanguageId) -> &'static dyn Language;
 ```
 
 **Responsibilities**:
@@ -455,7 +457,7 @@ pub fn stats(layout: &Layout, catalog: &Catalog) -> Result<Stats>;
 - `stats` counts each problem once, from the metadata under `problems/` and `completed/`.
 - Category names are sorted by completed count, then by name with `text::cmp_utf16` (owner decision). For the 37 tags of the bundled problems, all lowercase ASCII, this order is identical to the `localeCompare` order, checked by running both. A custom problem's tag with a capital or an accented letter may sort to a different place than before. This is a known difference, and no collation crate is added.
 
-Replaces `workspace/*`, the workspace part of `cli/commands/shared.ts`, `utils/fs.ts`. Steps 3 and 4.
+Replaces `workspace/*`, the workspace part of `cli/commands/shared.ts`, `utils/fs.ts`. Step 3 (`layout`, `scaffold`, and `metadata::write`, because a scaffolded problem holds `.problem.json`), step 4 (the rest).
 
 ### runner
 
@@ -504,7 +506,7 @@ pub struct Context {
 - `interactive` is true when standard input and standard output are terminals, read once in `main`.
 - `zone` is the local time zone, used only for the archive suffix.
 
-Replaces `context.ts`. Step 2.
+Replaces `context.ts`. Step 1.
 
 ### cli
 
@@ -596,7 +598,7 @@ pub fn run(args: &ListArgs, ctx: &mut Context) -> Result<()>;
 - Help goes to stdout. An unknown command is a clap error, not the line `Unknown command: ...`.
 - The hint `Run "algo-trainer <command> --help" to see the flags` is replaced by clap's own hint.
 
-Replaces `cli/*`, `utils/output.ts`, `utils/input.ts`, `completions/*`. Step 0 (`args`), step 2 (`output`), step 4 (`prompt`), commands in the step of their module.
+Replaces `cli/*`, `utils/output.ts`, `utils/input.ts`, `completions/*`. Step 0 (`args`), step 1 (`output`), step 3 (`confirm`, which `challenge` uses), step 4 (`select` and `text`), commands in the step of their module.
 
 ### main.rs
 
@@ -621,6 +623,7 @@ Replaces `cli/*`, `utils/output.ts`, `utils/input.ts`, `completions/*`. Step 0 (
 - **`tests/golden.rs`** generates the 64 problems in 3 styles with the fixed clock and compares with the golden files, in both directions. `AT_GOLDEN_UPDATE=1` records.
 - **`tests/layering.rs`** reads the `use crate::` paths of every file under `src/` and fails on one that points to a higher layer.
 - **The Rust-only list.** `test/cases/rust-only.txt` holds one case name per line. The Bun runner skips these cases when it runs the TypeScript program and runs them when `AT_TEST_BINARY` names the Rust binary. A second variable, `AT_TEST_RUST=1`, tells the runner which program the binary is. The list and `case-changes.md` name the same cases; a check in `tests/cases.rs` fails when they differ.
+- **The pending list.** `test/cases/rust-pending.txt` holds the cases the Rust program does not pass yet, one name per line. It starts with all 345 names. With `AT_TEST_RUST=1` the Bun runner skips the cases on it. Each step removes the cases it makes pass, so the CI job holds what the finished steps reached. It is empty at the end of step 5, and step 6 deletes it.
 
 Step 0 (the list and the runner change), step 3 (`golden.rs`), step 6 (`cases.rs`, `layering.rs`).
 
@@ -879,7 +882,7 @@ _For all_ JSON values, `js_json` parses back to the same value, prints a whole n
 - Each test carries the tag `Feature: rs-migration, Property <number>: <text>` in a comment above it.
 - Generators: strings from a set that includes accented letters, CJK characters, characters outside the Basic Multilingual Plane, `{{`, `}}`, `*/` and line breaks; JSON values up to depth 3; `Problem` values built from valid parts.
 - No mocks. The properties cover pure functions and two functions that write to a temporary directory (Properties 8 and 9).
-- Properties 6 and 11 also hold fixed vectors recorded from the TypeScript program while it exists. After the cutover those vectors are the only link to the old behaviour, so they are recorded in step 1.
+- Properties 6 and 11 also hold fixed vectors recorded from the TypeScript program while it exists. After the cutover those vectors are the only link to the old behaviour, so each is recorded in the step that builds its function: step 1 for the JSON and number format, step 2 for the seeded pick.
 
 ### Unit testing
 

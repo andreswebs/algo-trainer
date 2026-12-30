@@ -62,7 +62,7 @@ clippy.toml                   the banned calls of principle 3
 crates/
   problem-model/
     Cargo.toml                the types of a bundled problem, and nothing else
-    src/lib.rs                Problem, Example, Difficulty, Harness, OutputOrder, parse and check
+    src/lib.rs                Problem, Example, Difficulty, Harness, OutputOrder, LanguageId, parse and check
   algo-trainer/
     Cargo.toml                the program: library target and binary target
     build.rs                  validates and embeds data/
@@ -93,7 +93,7 @@ crates/
         render.rs             placeholder substitution, one pass
         lcformat.rs           values as the C++ harness reads them (input.txt, expected.txt)
       language/
-        mod.rs                LanguageId enum, Language trait, the mapping between them
+        mod.rs                Language trait, and the definition of each LanguageId
         cpp.rs                scaffold files, placeholders, build and run
       workspace/
         mod.rs
@@ -250,21 +250,23 @@ The header `leetcode.hpp` is a copy owned by the separate `leetcode-cpp-harness`
 The language has two parts: an enum for its identity and a trait for its behaviour.
 
 ```rust
+// problem-model
 pub enum LanguageId { Cpp }
 
+// language/
 pub trait Language {
     fn scaffold(&self, problem: &Problem, style: TemplateStyle) -> Result<Vec<ScaffoldFile>>;
     fn run(&self, request: &RunRequest) -> Result<RunOutcome>;
 }
 
-impl LanguageId {
-    pub fn definition(self) -> &'static dyn Language {
-        match self {
-            LanguageId::Cpp => &cpp::Cpp,
-        }
+pub fn definition(id: LanguageId) -> &'static dyn Language {
+    match id {
+        LanguageId::Cpp => &cpp::Cpp,
     }
 }
 ```
+
+The enum lives in `problem-model`, not in `language/`, for two reasons: the build script checks that each bundled problem has a signature for every language, and `config/` holds a `LanguageId` while sitting below `language/` in the layer order.
 
 The config field and the `--language` flag hold a `LanguageId`, so the compiler checks them. A new practice language is a new variant, which fails the build until `definition` maps it, and one new file that implements the trait.
 
@@ -301,11 +303,13 @@ The classes the redesign removes by construction are not listed: promises (273 s
 | Keep | Everything else | The Rust program passes the case unchanged. A failure is a defect in the Rust program. |
 | Recorded again | Cases that show what clap produces (help text, usage errors, the version flag, the `help` command), the timestamp of an unexpected error, or text from the runtime | Recorded from the Rust program. The exit code in `case.toml` does not change unless the table under [Command line](#command-line) says the behaviour does. |
 
-At the starting commit, 58 cases end with a usage error and 11 ask for help. Those are the bulk of the second group. 8 cases show the timestamp of an unexpected error, and 1 shows an operating-system error. No case is dropped, because no feature is removed.
+At the starting commit, 58 cases end with a usage error and 11 ask for help. Those are the bulk of the second group. 4 cases show the timestamp of an unexpected error, and 1 shows an operating-system error. No case is dropped, because no feature is removed.
 
 Each step lists the cases it recorded again in `docs/specs/rs-migration/case-changes.md`, with one line of reason for each. The owner's review before the cutover reads that list. A case is recorded again while both programs exist, so the two recordings can be compared.
 
 Until the cutover, a recorded-again case fails against the TypeScript program. The Bun runner therefore reads a list of case names that only the Rust program must pass, kept beside the cases, and skips them when it runs the TypeScript program.
+
+A second list beside it, the pending list, names the cases that the Rust program does not pass yet. It starts with every case, and each step removes the cases of the commands it builds. The Bun runner skips the pending cases when it runs the Rust binary, so CI holds every case that a finished step made pass. The list is empty at the end of step 5 and is deleted in step 6.
 
 ### Golden files
 
@@ -332,7 +336,7 @@ A trial on 2026-12-29, on a copy of commit `533ff6b`, with the network blocked:
 - Exit codes: 114 cases with code 0, 115 with 2, 6 with 3, 97 with 4, 57 with 5, and none with 1. No trap input crashes the TypeScript program.
 - 26 of the 89 examples fail: 22 because a run in isolation has no workspace, and 4 because they come from an idea document under `docs/wip/`. No example in the user documentation is stale. The examples add little beside the project's own cases, which prepare a workspace first.
 
-How it is used: at the end of steps 3 and 6, record the TypeScript program and replay the recording against the Rust binary with `rust-anything app replay`, comparing stderr by status only. A crash is a defect. A different exit code is sorted into one of two piles: explained by one of the three exceptions, or a defect to fix. The count of each pile and every defect go into the note of the step's ticket. Nothing from the tool is committed, and it is not part of CI. The last recording is made before the cutover, because none can be made after it.
+How it is used: at the end of steps 3 and 6, record the TypeScript program and replay the recording against the Rust binary with `rust-anything app replay`, comparing stderr by status only. A crash is a defect. A different exit code is sorted into one of two piles: explained by one of the three exceptions, or a defect to fix. The count of each pile and every defect go into the note of the step's ticket. The tool writes its recording into the tree it records, under `rust/app-cases/`, so it runs on a copy of the repository, as in the trial. Nothing from the tool is committed, and it is not part of CI. The last recording is made before the cutover, because none can be made after it.
 
 `app replay` has not been run in this repository. If it does not work as its help text says, this check is left out and the cases are the only gate.
 
@@ -379,13 +383,15 @@ The Rust binary reports `0.0.1` during the migration, the same as the TypeScript
 
 Each step ends with a working command, with the cases of that command passing or recorded again and listed.
 
+The config comes before the problems because every command loads the config first: on a fresh machine it creates the default file and prints two lines, which 98 recorded cases show. `list` cannot pass a case without it.
+
 | Step | Build | Result |
 | --- | --- | --- |
-| 0 | Workspace, toolchain file, clippy list, CI job, binary with `--version` and `--help`, the Bun case runner pointed at it with its list of Rust-only cases | skeleton; the global flag cases |
-| 1 | `error`, `problem/` with embedded data and `build.rs` | `list` |
-| 2 | `config/`, `context`, `cli/output` | `config`, and the environment cases |
-| 3 | `template/`, `language/`, `workspace/layout` and `scaffold`; `tests/golden.rs` | `init`, `challenge`; first trap replay |
-| 4 | `workspace/metadata`, `notes`, `stats`, `archive`, `cli/prompt` | `hint`, `progress`, `complete` |
+| 0 | Workspace, toolchain file, clippy list, CI job, binary with `--version` and `--help`, the Bun case runner pointed at it with its two lists (Rust-only cases, pending cases) | skeleton; the global flag cases |
+| 1 | `error`, `config/`, `context`, `cli/output` | `config`, and the environment cases |
+| 2 | `problem/` with embedded data and `build.rs` | `list` |
+| 3 | `template/`, `language/`, `workspace/layout` and `scaffold`, the writing of `.problem.json`, the confirm prompt; `tests/golden.rs` | `init`, `challenge`; first trap replay |
+| 4 | the rest of `workspace/metadata`, `notes`, `stats`, `archive`, the other prompts | `hint`, `progress`, `complete` |
 | 5 | `runner/` | `run` |
 | 6 | `tests/cases.rs`, `tests/layering.rs`, unit tests from the in-process tests, the `completions` command, documentation drafts; second trap replay | feature complete |
 | 7 | Cutover | Rust only |
@@ -398,7 +404,8 @@ One change, made after the owner has reviewed the result of step 6.
 - Move `test/cases/` and `test/golden/` to `crates/algo-trainer/tests/`, and delete the list of Rust-only cases, which has no purpose any more.
 - Set the version to `0.1.0` and record the cases that show it.
 - Keep `data/` and `scripts/smoke.sh`, which then reads the version from `Cargo.toml`.
-- Rewrite `AGENTS.md`, `README.md`, `docs/shell-completions.md`, the other files under `docs/` that describe the build and the checks, and the CI workflows.
+- Rewrite `AGENTS.md`, `README.md`, `docs/shell-completions.md`, the other files under `docs/` that describe the build and the checks, and the CI workflows, including the Copilot setup workflow, which installs Bun today.
+- Rewrite the three helper scripts `scripts/fix.sh`, `scripts/init.sh` and `scripts/validate.sh` for cargo. They keep their names and purposes.
 - `README.md` gives the install steps as building from source with `cargo build --release` and copying the binary, with a note that these steps are temporary until release binaries exist.
 
 ## Tracking
@@ -408,7 +415,7 @@ The work is one epic with a ticket for each build step. Tickets for steps 0 to 6
 1. A review after step 6: every case passes or is listed in `case-changes.md`, and the list has been read.
 2. The cutover, step 7.
 
-The tickets are cut when the owner asks for them, not before.
+The tickets were cut on 2026-12-30. Steps 0, 1 and 3 are each two tickets, step 6 is five, and the first trap replay is a ticket of its own.
 
 ## After the cutover
 
