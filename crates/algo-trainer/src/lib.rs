@@ -5,8 +5,10 @@ pub mod config;
 pub mod context;
 pub mod embedded;
 pub mod error;
+pub mod language;
 pub mod notice;
 pub mod problem;
+pub mod template;
 pub mod text;
 
 #[cfg(test)]

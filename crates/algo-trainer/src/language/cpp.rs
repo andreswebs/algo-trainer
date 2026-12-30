@@ -1,0 +1,175 @@
+//! C++. A problem is a CMake project that includes the `leetcode.hpp` harness.
+
+use problem_model::{Harness, Signature};
+
+use super::{Language, ScaffoldFile};
+use crate::error::{Code, Error, Result};
+
+pub struct Cpp;
+
+impl Language for Cpp {
+    fn solution_file(&self) -> &'static str {
+        "solution.cpp"
+    }
+
+    fn files(&self) -> &'static [ScaffoldFile] {
+        &[
+            ScaffoldFile {
+                template: "cmakelists.tpl",
+                output: "CMakeLists.txt",
+                render: true,
+            },
+            ScaffoldFile {
+                template: "input.tpl",
+                output: "input.txt",
+                render: true,
+            },
+            ScaffoldFile {
+                template: "expected.tpl",
+                output: "expected.txt",
+                render: true,
+            },
+            ScaffoldFile {
+                template: "leetcode.hpp",
+                output: "leetcode.hpp",
+                render: false,
+            },
+        ]
+    }
+
+    fn placeholders(
+        &self,
+        signature: &Signature,
+        harness: Option<Harness>,
+    ) -> Result<Vec<(&'static str, String)>> {
+        let (class, declarations) = match signature {
+            Signature::Method(method) => ("Solution", std::slice::from_ref(method)),
+            Signature::Class(declarations) => {
+                let constructor = declarations.first().map_or("", String::as_str);
+                (declared_name(constructor)?, declarations.as_slice())
+            }
+        };
+        let include = "#include \"leetcode.hpp\"";
+        let include = match harness {
+            Some(Harness::Graph) => format!("{include}\nusing Node = lc::GraphNode;"),
+            _ => include.to_owned(),
+        };
+        let methods: Vec<_> = declarations
+            .iter()
+            .map(|declaration| {
+                format!(
+                    "{declaration} {{\n    // TODO: Implement your solution here\n    \
+                     throw std::runtime_error(\"Not implemented\");\n}}"
+                )
+            })
+            .collect();
+        Ok(vec![
+            ("CLASS_NAME", class.to_owned()),
+            ("HARNESS_INCLUDE", include),
+            ("METHODS", methods.join("\n\n")),
+            ("RUN_CALL", run_call(signature, harness)?),
+        ])
+    }
+}
+
+/// The call of the harness that runs the solution.
+fn run_call(signature: &Signature, harness: Option<Harness>) -> Result<String> {
+    match signature {
+        Signature::Class(declarations) => {
+            let (constructor, methods) = declarations
+                .split_first()
+                .ok_or_else(|| no_method_name(""))?;
+            let class = declared_name(constructor)?;
+            let mut call = format!("run_design(lc::Design<{constructor}>{{}}");
+            for method in methods {
+                let name = declared_name(method)?;
+                call += &format!("\n    .method(\"{name}\", &{class}::{name})");
+            }
+            Ok(call + ",\n    argc, argv);")
+        }
+        Signature::Method(method) => {
+            let method = format!("&Solution::{}", declared_name(method)?);
+            Ok(match harness {
+                Some(Harness::CyclicList) => {
+                    format!("run_as<lc::CyclicList>({method}, argc, argv);")
+                }
+                Some(Harness::InPlace) => format!("run_in_place({method}, argc, argv);"),
+                Some(Harness::Graph) | None => format!("run({method}, argc, argv);"),
+            })
+        }
+    }
+}
+
+/// The word before the first parenthesis that has one.
+fn declared_name(declaration: &str) -> Result<&str> {
+    declaration
+        .match_indices('(')
+        .find_map(|(index, _)| {
+            let before = declaration[..index].trim_end();
+            let is_word = |character: char| character.is_ascii_alphanumeric() || character == '_';
+            let name = &before[before.trim_end_matches(is_word).len()..];
+            (!name.is_empty()).then_some(name)
+        })
+        .ok_or_else(|| no_method_name(declaration))
+}
+
+fn no_method_name(declaration: &str) -> Error {
+    Error::new(
+        Code::Template,
+        format!("No method name in signature: {declaration}"),
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn value(signature: Signature, harness: Option<Harness>, name: &str) -> String {
+        let values = Cpp.placeholders(&signature, harness).unwrap();
+        let (_, value) = values.into_iter().find(|(key, _)| *key == name).unwrap();
+        value
+    }
+
+    fn method() -> Signature {
+        Signature::Method("vector<int> twoSum(vector<int>& nums, int target)".to_owned())
+    }
+
+    #[test]
+    fn the_harness_decides_how_a_method_is_run() {
+        for (harness, call) in [
+            (None, "run(&Solution::twoSum, argc, argv);"),
+            (Some(Harness::Graph), "run(&Solution::twoSum, argc, argv);"),
+            (
+                Some(Harness::InPlace),
+                "run_in_place(&Solution::twoSum, argc, argv);",
+            ),
+            (
+                Some(Harness::CyclicList),
+                "run_as<lc::CyclicList>(&Solution::twoSum, argc, argv);",
+            ),
+        ] {
+            assert_eq!(value(method(), harness, "RUN_CALL"), call);
+        }
+        assert_eq!(
+            value(method(), Some(Harness::Graph), "HARNESS_INCLUDE"),
+            "#include \"leetcode.hpp\"\nusing Node = lc::GraphNode;"
+        );
+    }
+
+    #[test]
+    fn the_name_of_a_method_is_the_word_before_its_parameters() {
+        for (declaration, name) in [
+            ("int top()", "top"),
+            ("int top ()", "top"),
+            ("MinStack()", "MinStack"),
+            ("vector<int> f_2(vector<int>& a)", "f_2"),
+            ("decltype(auto) g(int a)", "decltype"),
+            ("(x) h(int a)", "h"),
+        ] {
+            assert_eq!(declared_name(declaration).unwrap(), name, "{declaration}");
+        }
+        let error = declared_name("int top").unwrap_err();
+        assert_eq!(error.code, Code::Template);
+        assert_eq!(error.message, "No method name in signature: int top");
+    }
+}

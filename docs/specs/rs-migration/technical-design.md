@@ -367,7 +367,7 @@ pub struct RunOutcome {
 pub trait Language {
     fn solution_file(&self) -> &'static str;
     fn files(&self) -> &'static [ScaffoldFile];
-    fn placeholders(&self, signature: &Signature, harness: Option<Harness>) -> Vec<(&'static str, String)>;
+    fn placeholders(&self, signature: &Signature, harness: Option<Harness>) -> Result<Vec<(&'static str, String)>>;
     fn run(&self, request: &RunRequest) -> Result<RunOutcome>;
 }
 
@@ -395,7 +395,14 @@ pub fn render(template: &str, values: &[(&str, String)]) -> Result<String>;
 pub fn lc_value(value: &Value) -> Result<String>;
 pub fn lc_input(examples: &[Example]) -> Result<String>;
 pub fn lc_expected(examples: &[Example]) -> Result<String>;
-pub fn template_values(problem: &Problem, date: Date, style: TemplateStyle) -> Vec<(&'static str, String)>;
+pub fn shared_template(language: LanguageId, file: &str) -> Result<&'static str>;
+
+pub struct ProblemTemplates<'a> { pub problem: &'a Problem, pub language: LanguageId, pub style: TemplateStyle, pub now: Timestamp }
+impl ProblemTemplates<'_> {
+    pub fn solution(&self) -> Result<String>;
+    pub fn readme(&self) -> Result<String>;
+    pub fn shared(&self, template: &str) -> Result<String>;
+}
 ```
 
 **Responsibilities**:
