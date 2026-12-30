@@ -1,0 +1,4 @@
+args = ["completions", "fish"]
+exit_code = 0
+absent = ["xdg/config/algo-trainer"]
+stdout_lines = ["complete -c algo-trainer -n \"__fish_algo_trainer_needs_command\" -f -a \"run\" -d 'Build and run the scaffolded solution; diff against expected.txt'"]

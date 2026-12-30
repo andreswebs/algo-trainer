@@ -11,3 +11,4 @@ What the work on the specs showed and the code does not say by itself.
 - **Bun colours `console.error`.** In a terminal it puts a red code before each line. The recorded cases do not run in a terminal and cannot show it.
 - **`--verbose` and `AT_VERBOSE` differ in `list`.** Only the flag adds the descriptions.
 - **`toFixed(1)` and `{:.1}` round a tie differently.** 4 of 64 problems is 6.25 percent: JavaScript prints `6.3` and Rust prints `6.2`, because Rust rounds a tie to the even digit. `text::js_fixed1` gives the JavaScript result.
+- **A completion script that passes `bash -n` can still complete nothing.** `clap_complete` 4.6.12 writes the hyphen of `algo-trainer` in two ways in the bash script, so nothing after a command was completed. `cli/commands/completions.rs` corrects it, and its test completes in a real bash.

@@ -1,0 +1,4 @@
+error: invalid value 'nushell' for '<SHELL>'
+  [possible values: bash, zsh, fish]
+
+For more information, try '--help'.

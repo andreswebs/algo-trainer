@@ -53,3 +53,8 @@ Each row is a case under `test/cases/` whose expected output is the output of th
 | `complete-unwritable` | 3 | 4 | the text of the operating system error comes from Rust and not from Node |
 | `run-help` | 1 | 5 | clap writes the help, on stdout, and the config file is not created before it |
 | `run-input-no-value` | 1 | 5 | clap words the usage error |
+| `completions-bash` | new | 6 | new command |
+| `completions-zsh` | new | 6 | new command |
+| `completions-fish` | new | 6 | new command |
+| `completions-no-shell` | new | 6 | new command |
+| `completions-unknown-shell` | new | 6 | new command |

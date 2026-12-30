@@ -1,0 +1,4 @@
+args = ["completions", "zsh"]
+exit_code = 0
+absent = ["xdg/config/algo-trainer"]
+stdout_lines = ["#compdef algo-trainer"]

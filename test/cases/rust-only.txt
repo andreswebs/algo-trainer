@@ -43,3 +43,8 @@ unknown-flag-of-other-command
 unknown-flag-short
 unknown-flag-value
 version-short
+completions-bash
+completions-zsh
+completions-fish
+completions-no-shell
+completions-unknown-shell

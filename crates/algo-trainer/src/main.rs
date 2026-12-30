@@ -8,7 +8,7 @@ use std::path::Path;
 use std::process::ExitCode;
 
 use algo_trainer::VERSION;
-use algo_trainer::cli::args::{Cli, GlobalArgs};
+use algo_trainer::cli::args::{Cli, Command, GlobalArgs};
 use algo_trainer::cli::commands;
 use algo_trainer::cli::output::{Output, OutputOptions};
 use algo_trainer::config::env::{EnvVars, validate_env};
@@ -52,6 +52,11 @@ fn main() -> ExitCode {
 
     let now = settings.fixed_time.unwrap_or_else(Timestamp::now);
     output.set_options(with_flags(detected, &cli.global));
+    if let Command::Completions(args) = &command {
+        // A shell runs this at its start, where the messages about a new config are in the way.
+        commands::completions::run(args, &mut output);
+        return ExitCode::SUCCESS;
+    }
 
     let config_path = cli
         .global

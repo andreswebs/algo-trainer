@@ -1,0 +1,2 @@
+args = ["completions", "nushell"]
+exit_code = 2

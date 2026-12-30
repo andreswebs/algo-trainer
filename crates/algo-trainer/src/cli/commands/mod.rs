@@ -2,6 +2,7 @@
 
 mod challenge;
 mod complete;
+pub mod completions;
 mod config;
 mod hint;
 mod init;
@@ -23,6 +24,10 @@ use crate::workspace::{Layout, find_workspace};
 
 pub fn run(command: &Command, flags: &GlobalArgs, ctx: &mut Context) -> Result<()> {
     match command {
+        Command::Completions(args) => {
+            completions::run(args, &mut ctx.output);
+            Ok(())
+        }
         Command::Challenge(args) => challenge::run(args, ctx),
         Command::Complete(args) => complete::run(args, ctx),
         Command::Config(args) => config::run(args, ctx),
@@ -31,10 +36,6 @@ pub fn run(command: &Command, flags: &GlobalArgs, ctx: &mut Context) -> Result<(
         Command::List(args) => list::run(args, flags.verbose, ctx),
         Command::Progress(args) => progress::run(args, ctx),
         Command::Run(args) => run::run(args, ctx),
-        Command::Completions(_) => Err(Error::new(
-            Code::Unknown,
-            "completions is not implemented yet",
-        )),
     }
 }
 

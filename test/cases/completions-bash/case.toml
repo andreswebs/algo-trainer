@@ -1,0 +1,4 @@
+args = ["completions", "bash"]
+exit_code = 0
+absent = ["xdg/config/algo-trainer"]
+stdout_lines = ["_algo__trainer() {"]
