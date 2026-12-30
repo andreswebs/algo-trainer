@@ -7,6 +7,19 @@ use problem_model::{Harness, Signature};
 use super::{Build, Language, RunRequest, ScaffoldFile, execute};
 use crate::error::{Code, Error, Result};
 
+/// What the generated methods throw.
+const NOT_IMPLEMENTED: &str = "Not implemented";
+
+/// How the C++ libraries, libc++ and libstdc++, report that exception when nothing catches it: the
+/// start of the report and its text up to the message.
+const UNCAUGHT: [(&str, &str); 2] = [
+    ("libc++abi: terminating", "std::runtime_error: "),
+    (
+        "terminate called",
+        "after throwing an instance of 'std::runtime_error'\n  what():  ",
+    ),
+];
+
 pub struct Cpp;
 
 impl Language for Cpp {
@@ -61,7 +74,7 @@ impl Language for Cpp {
             .map(|declaration| {
                 format!(
                     "{declaration} {{\n    // TODO: Implement your solution here\n    \
-                     throw std::runtime_error(\"Not implemented\");\n}}"
+                     throw std::runtime_error(\"{NOT_IMPLEMENTED}\");\n}}"
                 )
             })
             .collect();
@@ -124,6 +137,14 @@ impl Language for Cpp {
                 program.display()
             ))
         }
+    }
+
+    fn unimplemented<'a>(&self, stderr: &'a str) -> Option<&'a str> {
+        let report = stderr.trim_end().strip_suffix(NOT_IMPLEMENTED)?;
+        UNCAUGHT.iter().find_map(|(start, end)| {
+            let before = report.strip_suffix(end)?;
+            Some(&before[..before.rfind(start)?])
+        })
     }
 }
 
@@ -216,6 +237,43 @@ mod tests {
             value(method(), Some(Harness::Graph), "HARNESS_INCLUDE"),
             "#include \"leetcode.hpp\"\nusing Node = lc::GraphNode;"
         );
+    }
+
+    #[test]
+    fn only_the_placeholder_makes_a_solution_unimplemented() {
+        let clang = "libc++abi: terminating due to uncaught exception of type";
+        let gcc = "terminate called after throwing an instance of";
+        for (stderr, own_output) in [
+            (
+                format!("{clang} std::runtime_error: Not implemented\n"),
+                Some(""),
+            ),
+            (
+                format!("{gcc} 'std::runtime_error'\n  what():  Not implemented\n"),
+                Some(""),
+            ),
+            (
+                format!("a\n{clang} std::runtime_error: Not implemented"),
+                Some("a\n"),
+            ),
+            (
+                format!("{clang} std::runtime_error: Not implemented: x"),
+                None,
+            ),
+            (
+                format!("{clang} std::runtime_error: x: Not implemented"),
+                None,
+            ),
+            (format!("{clang} std::logic_error: Not implemented"), None),
+            (
+                format!("{gcc} 'std::logic_error'\n  what():  Not implemented\n"),
+                None,
+            ),
+            ("Not implemented\n".to_owned(), None),
+            (String::new(), None),
+        ] {
+            assert_eq!(Cpp.unimplemented(&stderr), own_output, "{stderr:?}");
+        }
     }
 
     /// Counts the parameters of a declaration. A comma inside template arguments separates none.

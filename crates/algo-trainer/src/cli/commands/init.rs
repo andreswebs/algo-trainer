@@ -47,14 +47,18 @@ pub fn run(args: &InitArgs, ctx: &mut Context) -> Result<()> {
 fn print_directories(layout: &Layout, output: &mut Output) {
     output.newline();
     output.log("Directory structure:");
-    for (path, description) in [
-        (layout.problems(), "/     - Current challenges"),
-        (layout.completed(), "/   - Completed problems"),
-        (layout.templates(), "/   - Code templates"),
-        (layout.config(), "/      - Workspace config"),
-        (layout.agent_guide(), " - Tutor guide for AI agents"),
-    ] {
-        output.log(&format!("  {}{description}", path.display()));
+    let entries = [
+        (layout.problems(), "/", "Current challenges"),
+        (layout.completed(), "/", "Completed problems"),
+        (layout.templates(), "/", "Code templates"),
+        (layout.config(), "/", "Workspace config"),
+        (layout.agent_guide(), "", "Tutor guide for AI agents"),
+    ]
+    .map(|(path, end, description)| (format!("{}{end}", path.display()), description));
+    let width = entries.iter().map(|(path, _)| path.chars().count()).max();
+    let width = width.unwrap_or_default();
+    for (path, description) in entries {
+        output.log(&format!("  {path:<width$} - {description}"));
     }
 }
 

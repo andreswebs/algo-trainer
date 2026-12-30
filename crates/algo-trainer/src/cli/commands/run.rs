@@ -97,7 +97,8 @@ fn build_and_run(
         input_file: &input_file,
         rebuild: !args.no_build,
     };
-    let mut solution = match definition(language).build(&request)? {
+    let language = definition(language);
+    let mut solution = match language.build(&request)? {
         Build::Ready(command) => command,
         Build::Failed { output: text } => {
             output.error("Build failed:", None);
@@ -110,14 +111,17 @@ fn build_and_run(
     let millis = (start.elapsed().as_micros() + 500) / 1000;
 
     if execution.exit_code != 0 {
-        output.error(
-            &format!(
-                "Binary exited with code {} after {millis}ms",
-                execution.exit_code
-            ),
-            None,
-        );
-        print_stream("stderr", &execution.stderr, output);
+        let own_stderr = language.unimplemented(&execution.stderr);
+        if own_stderr.is_some() {
+            output.error("The solution is not implemented yet", None);
+            let file = problem_dir.join(language.solution_file());
+            output.info(&format!("Write it in {} and run it again", file.display()));
+        } else {
+            let code = execution.exit_code;
+            let message = format!("Binary exited with code {code} after {millis}ms");
+            output.error(&message, None);
+        }
+        print_stream("stderr", own_stderr.unwrap_or(&execution.stderr), output);
         print_stream("stdout", &execution.stdout, output);
         return Err(printed());
     }

@@ -53,6 +53,10 @@ pub trait Language: Sync {
 
     /// Builds the solution of a problem directory.
     fn build(&self, request: &RunRequest) -> Result<Build>;
+
+    /// When the generated placeholder ended the solution, what the solution itself wrote to
+    /// standard error before that.
+    fn unimplemented<'a>(&self, stderr: &'a str) -> Option<&'a str>;
 }
 
 pub fn definition(id: LanguageId) -> &'static dyn Language {

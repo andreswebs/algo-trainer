@@ -86,7 +86,7 @@ Select problem to complete:
   3. longest-substring-without-repeating-characters
 Enter number or name: 1
 
-Add completion notes (optional):: Great problem for hash tables!
+Add completion notes (optional): Great problem for hash tables!
 ℹ️  Notes added to NOTES.md
 ℹ️  Archiving problem: two-sum
 ✅ Completed and archived: two-sum

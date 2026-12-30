@@ -2,7 +2,10 @@
 args = ["run", "two-sum"]
 exit_code = 1
 needs = ["cmake"]
-stderr_lines = ["--- stderr ---"]
+stderr_lines = [
+    "❌ The solution is not implemented yet",
+    "ℹ️  Write it in <TMP>/problems/two-sum/solution.cpp and run it again",
+]
 
 [[setup]]
 args = ["init"]

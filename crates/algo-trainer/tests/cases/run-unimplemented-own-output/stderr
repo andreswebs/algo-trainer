@@ -1,0 +1,12 @@
+ℹ️  Problem: <TMP>/problems/two-sum
+ℹ️  Language: cpp
+ℹ️  Input: <TMP>/problems/two-sum/input.txt
+ℹ️  Skipping build (--no-build)
+❌ The solution is not implemented yet
+ℹ️  Write it in <TMP>/problems/two-sum/solution.cpp and run it again
+--- stderr ---
+debug
+
+--- stdout ---
+partial
+

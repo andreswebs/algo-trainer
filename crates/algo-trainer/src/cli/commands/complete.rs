@@ -107,7 +107,7 @@ fn notes(args: &CompleteArgs, ctx: &mut Context) -> Option<String> {
     let given = args.notes.as_deref().map(|notes| notes.trim().to_owned());
     given
         .or_else(|| {
-            let message = "Add completion notes (optional):";
+            let message = "Add completion notes (optional)";
             ctx.interactive
                 .then(|| text(&mut ctx.input, &mut ctx.output, message))
                 .flatten()

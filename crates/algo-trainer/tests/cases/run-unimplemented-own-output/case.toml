@@ -1,0 +1,21 @@
+# What the solution itself printed before it reached the placeholder stays visible.
+args = ["run", "two-sum", "--no-build"]
+exit_code = 1
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+args = ["challenge", "two-sum"]
+
+[[setup]]
+file = "problems/two-sum/bin/two-sum"
+content = '''
+#!/bin/sh
+echo partial
+echo debug >&2
+echo "terminate called after throwing an instance of 'std::runtime_error'" >&2
+echo "  what():  Not implemented" >&2
+exit 134
+'''
+mode = "755"
