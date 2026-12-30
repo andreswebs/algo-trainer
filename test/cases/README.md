@@ -20,24 +20,19 @@ AT_CASES_UPDATE=1 bun test test/cases.test.ts
 
 ### Two programs
 
-The program is being ported to Rust. Until the TypeScript program is deleted, two lists say which program a case is for, one case name per line:
-
-| List | Cases |
-| --- | --- |
-| `rust-only.txt` | Expect the output of the Rust program. Skipped unless `AT_TEST_RUST=1`. Each has a row in `docs/specs/rs-migration/case-changes.md` |
-| `rust-pending.txt` | The Rust program does not pass them yet. Skipped with `AT_TEST_RUST=1` |
-
-A name that is not a case fails the run. `AT_TEST_RUST=1` says that `AT_TEST_BINARY` is the Rust program, and `AT_TEST_PENDING=1` runs the pending cases too:
+The program is being ported to Rust. Until the TypeScript program is deleted, two runners read the cases, and both must agree:
 
 ```sh
+# The runner of the Rust program: all cases, or those with a text in their name
+cargo test --test cases
+cargo test --test cases hint
+
+# The runner above, against the Rust program
 cargo build
-
-# The cases that the Rust program must pass
 AT_TEST_RUST=1 AT_TEST_BINARY="${PWD}/target/debug/algo-trainer" bun test test/cases.test.ts
-
-# Every case, to see which pending ones pass
-AT_TEST_RUST=1 AT_TEST_PENDING=1 AT_TEST_BINARY="${PWD}/target/debug/algo-trainer" bun test test/cases.test.ts
 ```
+
+`rust-only.txt` names the cases that expect the output of the Rust program, one per line. The TypeScript program skips them: `AT_TEST_RUST=1` says that `AT_TEST_BINARY` is the Rust program. Each has a row in `docs/specs/rs-migration/case-changes.md`. A name that is not a case fails the run.
 
 ### Update mode
 

@@ -2,8 +2,7 @@
  * Runs the process-level cases under test/cases/, described in test/cases/README.md.
  *
  * AT_TEST_BINARY names the program to run in place of the source. AT_CASES_UPDATE=1 records the
- * actual output as the expected one. AT_TEST_RUST=1 says that the program is the Rust one, and
- * AT_TEST_PENDING=1 runs the cases that it does not pass yet.
+ * actual output as the expected one. AT_TEST_RUST=1 says that the program is the Rust one.
  *
  * @module test/cases
  */
@@ -73,7 +72,6 @@ const TIMEOUT_MS = 120_000;
 const binary = process.env.AT_TEST_BINARY;
 const update = process.env.AT_CASES_UPDATE === '1';
 const rust = process.env.AT_TEST_RUST === '1';
-const pending = process.env.AT_TEST_PENDING === '1';
 const program = binary ? [binary] : [process.execPath, join(import.meta.dir, '../src/main.ts')];
 
 async function run(root: string, invocation: Invocation): Promise<Result> {
@@ -201,10 +199,9 @@ function readList(file: string): Set<string> {
 }
 
 const rustOnly = readList('rust-only.txt');
-const rustPending = readList('rust-pending.txt');
 
 function isSkipped(name: string): boolean {
-  return rust ? rustPending.has(name) && !pending : rustOnly.has(name);
+  return !rust && rustOnly.has(name);
 }
 
 describe.concurrent('cases', () => {

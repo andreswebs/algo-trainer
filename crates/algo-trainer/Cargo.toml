@@ -14,6 +14,10 @@ name = "algo_trainer"
 name = "algo-trainer"
 path = "src/main.rs"
 
+[[test]]
+name = "cases"
+harness = false
+
 [lints]
 workspace = true
 
@@ -33,3 +37,4 @@ problem-model = { path = "../problem-model" }
 [dev-dependencies]
 proptest = "1.12.0"
 tempfile = "3.27.0"
+toml = "1.2.3"
