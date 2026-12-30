@@ -1,4 +1,4 @@
-# Difficulty and tags are read from the metadata of each folder.
+# These problems are not in the database, so the metadata of each folder counts.
 args = ["progress", "--json"]
 exit_code = 0
 

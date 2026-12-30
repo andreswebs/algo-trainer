@@ -12,7 +12,7 @@
     {
       "difficulty": "easy",
       "current": 0,
-      "completed": 0,
+      "completed": 1,
       "total": 19
     },
     {
@@ -26,8 +26,14 @@
     {
       "category": "array",
       "current": 0,
-      "completed": 0,
+      "completed": 1,
       "total": 42
+    },
+    {
+      "category": "hash-table",
+      "current": 0,
+      "completed": 1,
+      "total": 14
     },
     {
       "category": "backtracking",
@@ -118,12 +124,6 @@
       "current": 0,
       "completed": 0,
       "total": 4
-    },
-    {
-      "category": "hash-table",
-      "current": 0,
-      "completed": 0,
-      "total": 14
     },
     {
       "category": "heap",

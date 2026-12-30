@@ -14,6 +14,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Args } from '@std/cli/parse-args';
 import type { Context } from '../../context.ts';
+import type { ProblemManager } from '../../problem/manager.ts';
 import type { CommandResult, Difficulty } from '../../types/global.ts';
 import { pathExists } from '../../utils/fs.ts';
 import { type Logger, outputData } from '../../utils/output.ts';
@@ -146,12 +147,13 @@ async function scanProblemDirectory(dirPath: string): Promise<string[]> {
 async function readProblemMetadata(
   dirPath: string,
   slug: string,
-): Promise<{ difficulty?: Difficulty; tags?: string[] }> {
+): Promise<ProblemStatusMetadata & { slug?: string }> {
   try {
     const metadataPath = join(dirPath, slug, '.problem.json');
     const content = await readFile(metadataPath, 'utf8');
     const metadata = JSON.parse(content);
     return {
+      slug: metadata.slug,
       difficulty: metadata.difficulty,
       tags: metadata.tags || [],
     };
@@ -227,13 +229,22 @@ function buildCategoryStats(
 }
 
 /**
- * Collect ProblemStatusMetadata for each slug by reading its .problem.json file.
+ * Collect the difficulty and tags of each folder, from the problem database if it has the problem
+ *
+ * The slug comes from the metadata, because the folder of a problem that was solved again has a
+ * timestamp in its name.
  */
 function collectWorkspaceMetadata(
-  slugs: string[],
+  folders: string[],
   dirPath: string,
+  manager: ProblemManager,
 ): Promise<ProblemStatusMetadata[]> {
-  return Promise.all(slugs.map((slug) => readProblemMetadata(dirPath, slug)));
+  return Promise.all(
+    folders.map(async (folder) => {
+      const metadata = await readProblemMetadata(dirPath, folder);
+      return manager.getBySlug(metadata.slug ?? folder) ?? metadata;
+    }),
+  );
 }
 
 /**
@@ -247,8 +258,8 @@ async function calculateProgressStats(ctx: Context, workspaceRoot: string): Prom
   const completedSlugs = await scanProblemDirectory(structure.completed);
 
   const [currentMeta, completedMeta] = await Promise.all([
-    collectWorkspaceMetadata(currentSlugs, structure.problems),
-    collectWorkspaceMetadata(completedSlugs, structure.completed),
+    collectWorkspaceMetadata(currentSlugs, structure.problems, manager),
+    collectWorkspaceMetadata(completedSlugs, structure.completed, manager),
   ]);
 
   const queryResult = manager.list({});

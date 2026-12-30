@@ -11,7 +11,7 @@
     },
     {
       "difficulty": "easy",
-      "current": 0,
+      "current": 1,
       "completed": 0,
       "total": 19
     },
@@ -25,7 +25,7 @@
   "byCategory": [
     {
       "category": "array",
-      "current": 0,
+      "current": 1,
       "completed": 0,
       "total": 42
     },
@@ -121,7 +121,7 @@
     },
     {
       "category": "hash-table",
-      "current": 0,
+      "current": 1,
       "completed": 0,
       "total": 14
     },

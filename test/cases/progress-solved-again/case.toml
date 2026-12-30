@@ -1,0 +1,21 @@
+# The second folder of a problem has a timestamp in its name, and counts all the same.
+args = ["progress", "--category"]
+exit_code = 0
+
+[env]
+SOURCE_DATE_EPOCH = "1767225600"
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+args = ["challenge", "two-sum"]
+
+[[setup]]
+args = ["complete", "two-sum"]
+
+[[setup]]
+args = ["challenge", "two-sum"]
+
+[[setup]]
+args = ["complete", "two-sum"]
