@@ -1,0 +1,15 @@
+# A directory without all four directories is no workspace, so the search goes on upwards.
+args = ["challenge", "binary-search"]
+cwd = "outer/inner/problems"
+exit_code = 0
+absent = ["outer/inner/problems/binary-search"]
+
+[[setup]]
+args = ["init", "outer"]
+
+[[setup]]
+args = ["init", "other"]
+
+[[setup]]
+file = "outer/inner/problems/notes.txt"
+content = ""

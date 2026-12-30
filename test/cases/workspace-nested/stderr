@@ -1,0 +1,16 @@
+ℹ️  Generating files for: Binary Search
+✅ Started challenge: Binary Search
+
+Binary Search [EASY]
+ID: 704 | Slug: binary-search
+Tags: array, binary-search
+
+Given an array of distinct integers `nums`, sorted in ascending order, and an integer `target`, retu...
+
+Examples: 2
+Hints available: 3
+
+ℹ️  Language: cpp
+ℹ️  Template style: documented
+ℹ️  Problem directory: <TMP>/outer/inner/problems/binary-search
+ℹ️  Created 7 file(s)

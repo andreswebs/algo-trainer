@@ -8,12 +8,31 @@
  * @module cli/commands/shared
  */
 
+import { getEnvWorkspace } from '../../config/env.ts';
 import type { Context } from '../../context.ts';
 import { createErrorContext, ProblemError, WorkspaceError } from '../../error.ts';
 import { ProblemManager } from '../../problem/manager.ts';
 import type { Problem, WorkspaceStructure } from '../../types/global.ts';
 import type { LineReader } from '../../utils/input.ts';
-import { getWorkspaceStructure, isWorkspaceInitialized } from '../../workspace/manager.ts';
+import {
+  findWorkspace,
+  getWorkspaceStructure,
+  isWorkspaceInitialized,
+} from '../../workspace/manager.ts';
+
+/**
+ * Finds the workspace that a command works in
+ *
+ * AT_WORKSPACE wins over the workspace that holds the current directory, and that one over the
+ * configured workspace. Without any of them, as in `init`, it is the current directory.
+ */
+export async function resolveWorkspaceRoot(ctx: Context): Promise<string> {
+  return (
+    getEnvWorkspace() ??
+    (await findWorkspace(process.cwd())) ??
+    (ctx.config.getConfig().workspace || process.cwd())
+  );
+}
 
 /**
  * Validates that the workspace is initialized and returns its structure.
@@ -23,8 +42,8 @@ import { getWorkspaceStructure, isWorkspaceInitialized } from '../../workspace/m
  * it throws a WorkspaceError with helpful instructions.
  *
  * @param ctx - The context of the command
- * @param workspaceRoot - Optional workspace root path. If not provided, uses config, then the
- *   current directory.
+ * @param workspaceRoot - Optional workspace root path. If not provided, uses
+ *   `resolveWorkspaceRoot`.
  * @returns Promise resolving to WorkspaceStructure with absolute paths
  * @throws {WorkspaceError} If workspace is not initialized
  *
@@ -43,8 +62,7 @@ export async function requireWorkspace(
   workspaceRoot?: string,
 ): Promise<WorkspaceStructure> {
   try {
-    // Mirrors `init` with no path: an unconfigured workspace means the current directory
-    const root = workspaceRoot || ctx.config.getConfig().workspace || process.cwd();
+    const root = workspaceRoot || (await resolveWorkspaceRoot(ctx));
 
     // Check if root is empty or not provided
     if (!root || root.trim().length === 0) {

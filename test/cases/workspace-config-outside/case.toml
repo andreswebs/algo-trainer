@@ -1,0 +1,19 @@
+# Outside every workspace, the configured one counts.
+args = ["challenge", "binary-search"]
+cwd = "elsewhere"
+exit_code = 0
+absent = ["elsewhere/problems", "inner/problems/binary-search"]
+
+[[setup]]
+args = ["init", "inner"]
+
+[[setup]]
+args = ["init", "other"]
+
+[[setup]]
+args = ["challenge", "two-sum"]
+
+
+[[setup]]
+file = "elsewhere/notes.txt"
+content = ""

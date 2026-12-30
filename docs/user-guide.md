@@ -63,6 +63,13 @@ your-workspace/
 └── AGENTS.md      # Tutor guide for AI coding agents
 ```
 
+Every command that needs a workspace uses the first of these:
+
+1. The directory in `AT_WORKSPACE`
+2. The workspace that holds the current directory: the nearest directory, from the current one upwards, with all four subdirectories above
+3. The configured workspace, which `algo-trainer init <path>` sets
+4. The current directory
+
 ---
 
 ## Basic Workflow
@@ -558,6 +565,8 @@ algo-trainer init
 # Or specify workspace path
 algo-trainer init ~/my-practice
 ```
+
+A workspace needs all four of its subdirectories. Git does not store empty directories, so run `algo-trainer init` again in a workspace that you cloned.
 
 ---
 

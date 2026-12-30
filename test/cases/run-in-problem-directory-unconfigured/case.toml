@@ -1,7 +1,7 @@
-# init without a path does not record the workspace, so only its root directory works.
+# init without a path does not record the workspace, so it is found from the current directory.
 args = ["run", "--no-build"]
 cwd = "problems/two-sum"
-exit_code = 4
+exit_code = 0
 
 [[setup]]
 args = ["init"]

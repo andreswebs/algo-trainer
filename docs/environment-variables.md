@@ -24,7 +24,7 @@ This means environment variables will always override values from the configurat
 
 **Type:** String (path)\
 **Default:** `''` (empty string)\
-**Description:** Specifies the workspace directory path where problems and solutions are stored.
+**Description:** Specifies the workspace directory path where problems and solutions are stored. It wins over the workspace that holds the current directory.
 
 ```sh
 export AT_WORKSPACE=/home/user/algo-practice

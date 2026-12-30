@@ -129,9 +129,9 @@ export function loadEnvConfig(logger: Logger): EnvConfig {
   const preferences: Partial<UserPreferences> = {};
 
   // Workspace directory
-  const workspace = process.env[ENV_VARS.WORKSPACE];
-  if (workspace?.trim()) {
-    envConfig.workspace = workspace.trim();
+  const workspace = getEnvWorkspace();
+  if (workspace) {
+    envConfig.workspace = workspace;
   }
 
   // Default language
@@ -190,6 +190,15 @@ export function loadEnvConfig(logger: Logger): EnvConfig {
   }
 
   return envConfig;
+}
+
+/**
+ * Get the workspace directory from the environment
+ *
+ * @returns The directory if set, undefined otherwise
+ */
+export function getEnvWorkspace(): string | undefined {
+  return process.env[ENV_VARS.WORKSPACE]?.trim() || undefined;
 }
 
 /**

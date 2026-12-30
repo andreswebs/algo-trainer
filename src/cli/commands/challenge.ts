@@ -37,6 +37,7 @@ import {
   formatProblemSummary,
   requireProblemManager,
   requireWorkspace,
+  resolveWorkspaceRoot,
 } from './shared.ts';
 
 function showHelp(logger: Logger): void {
@@ -306,7 +307,7 @@ export async function challengeCommand(args: Args, ctx: Context): Promise<Comman
     }
 
     const config = ctx.config.getConfig();
-    const workspaceRoot = config.workspace || process.cwd();
+    const workspaceRoot = await resolveWorkspaceRoot(ctx);
 
     await ensureWorkspaceInitialized(ctx, workspaceRoot);
     await requireWorkspace(ctx, workspaceRoot);

@@ -1,0 +1,15 @@
+# The configured workspace is `other`, but the command runs inside `inner`.
+args = ["challenge", "binary-search"]
+cwd = "inner/problems"
+exit_code = 0
+absent = ["other/problems/binary-search"]
+
+[[setup]]
+args = ["init", "inner"]
+
+[[setup]]
+args = ["init", "other"]
+
+[[setup]]
+args = ["challenge", "two-sum"]
+

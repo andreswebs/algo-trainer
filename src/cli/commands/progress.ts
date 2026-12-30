@@ -20,7 +20,7 @@ import { type Logger, outputData } from '../../utils/output.ts';
 import { getWorkspaceStructure, isWorkspaceInitialized } from '../../workspace/manager.ts';
 import { ExitCode } from '../exit-codes.ts';
 import { showCommandHelp } from './help.ts';
-import { requireProblemManager } from './shared.ts';
+import { requireProblemManager, resolveWorkspaceRoot } from './shared.ts';
 
 function showHelp(logger: Logger): void {
   showCommandHelp(logger, {
@@ -361,9 +361,7 @@ export async function progressCommand(args: Args, ctx: Context): Promise<Command
     // Extract options
     const options = extractProgressOptions(args);
 
-    // Get workspace from config
-    const config = ctx.config.getConfig();
-    const workspaceRoot = config.workspace || process.cwd();
+    const workspaceRoot = await resolveWorkspaceRoot(ctx);
 
     // Check if workspace is initialized
     if (!(await isWorkspaceInitialized(workspaceRoot))) {

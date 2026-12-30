@@ -1,0 +1,11 @@
+# The nearest workspace counts, not the one around it.
+args = ["challenge", "binary-search"]
+cwd = "outer/inner/completed"
+exit_code = 0
+absent = ["outer/problems/binary-search"]
+
+[[setup]]
+args = ["init", "outer/inner"]
+
+[[setup]]
+args = ["init", "outer"]

@@ -1,0 +1,18 @@
+# AT_WORKSPACE wins over the workspace of the current directory.
+args = ["challenge", "binary-search"]
+cwd = "inner"
+exit_code = 0
+absent = ["inner/problems/binary-search"]
+
+[env]
+AT_WORKSPACE = "<TMP>/other"
+
+[[setup]]
+args = ["init", "inner"]
+
+[[setup]]
+args = ["init", "other"]
+
+[[setup]]
+args = ["challenge", "two-sum"]
+

@@ -27,7 +27,7 @@
  */
 
 import { readFile, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { createErrorContext, WorkspaceError } from '../error.ts';
 import type { WorkspaceStructure } from '../types/global.ts';
 import { createDirectory, pathExists } from '../utils/fs.ts';
@@ -208,4 +208,20 @@ export async function isWorkspaceInitialized(root: string): Promise<boolean> {
       }),
     );
   }
+}
+
+/**
+ * Find the initialized workspace that holds a directory
+ *
+ * @param start - Directory to start from; its parents follow, up to the root of the file system
+ * @returns The nearest workspace, or undefined if there is none
+ */
+export async function findWorkspace(start: string): Promise<string | undefined> {
+  let current = resolve(start);
+  while (!(await isWorkspaceInitialized(current))) {
+    const parent = dirname(current);
+    if (parent === current) return undefined;
+    current = parent;
+  }
+  return current;
 }
