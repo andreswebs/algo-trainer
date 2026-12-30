@@ -1,7 +1,7 @@
 # Algo-Trainer User Guide
 
-**Version:** 0.0.1
-**Last Updated:** 2026-01-21
+**Version:** 0.1.0
+**Last Updated:** 2026-12-30
 
 A comprehensive guide to using Algo-Trainer for practicing algorithmic problem solving.
 
@@ -24,14 +24,15 @@ A comprehensive guide to using Algo-Trainer for practicing algorithmic problem s
 
 ### Installation
 
-Ensure you have [Bun](https://bun.sh/) 1.4.3 or later installed. From a clone of the repository, install the dependencies and build the binary:
+Install the [Rust toolchain](https://rustup.rs/). From a clone of the repository, build the program:
 
 ```sh
-bun install
-bun run build
+cargo build --release
 ```
 
-This creates the `bin/algo-trainer` executable. Copy it to a directory on your `PATH`.
+This creates the `target/release/algo-trainer` executable. Copy it to a directory on your `PATH`. These steps are temporary, until there are releases with prebuilt binaries.
+
+`algo-trainer run` builds your solutions with `cmake` and a C++ compiler, so install both.
 
 ### First Time Setup
 
@@ -156,7 +157,7 @@ algo-trainer hint two-sum
 # Get a specific hint level (1-3)
 algo-trainer hint two-sum --level 2
 
-# Show all hints algo-trainer once
+# Show all hints at once
 algo-trainer hint two-sum --all
 ```
 
@@ -232,8 +233,8 @@ A few problems, such as `meeting-rooms-ii`, need a LeetCode Premium subscription
 **By Company:**
 
 ```sh
-# Practice problems from specific companies
-algo-trainer list --verbose  # Shows company tags
+# Some problems name companies. The JSON output shows them
+algo-trainer list --json --limit 100 | jq -r '.problems[] | select(.companies // [] | index("Google")) | .slug'
 ```
 
 ### Managing Active Problems
@@ -294,6 +295,7 @@ algo-trainer challenge sum-of-digits
 - The values in the `input` of an example are in the order of the parameters of the method.
 - `signatures` holds the C++ declaration of the method. Without it, the solution file has a placeholder that you replace yourself.
 - `constraints`, `hints`, `tags`, `companies` and `leetcodeUrl` are optional.
+- `createdAt` and `updatedAt` are optional dates in ISO 8601 form, such as `2026-01-31` or `2026-01-31T09:00:00Z`. A time without an offset is read as UTC. A date in another form is ignored.
 - `outputOrder` is optional. Set it to `any` if `run` should accept the elements of the result in any order, or to `any-nested` if the order inside each element does not matter either.
 
 A file that breaks a rule is skipped, and every command that reads the problems prints a warning with the file and the reason.
@@ -487,8 +489,8 @@ algo-trainer progress --category
 **Goal:** Practice company-specific problems
 
 ```sh
-# Find problems by company (in verbose mode)
-algo-trainer list --verbose | grep -i "google"
+# Find problems by company
+algo-trainer list --json --limit 100 | jq -r '.problems[] | select(.companies // [] | index("Google")) | .slug'
 
 # Mix of difficulties
 algo-trainer challenge -d easy
@@ -659,7 +661,7 @@ algo-trainer challenge two-sum  # Now will work
 **Symptom:**
 
 ```txt
-❌ Invalid hint level: 5
+❌ Invalid hint level: 5. Available levels: 1-3
 ```
 
 **Solution:**
@@ -687,12 +689,10 @@ algo-trainer hint two-sum
 **Solutions:**
 
 ```sh
-# Check exact slug
-algo-trainer list -s "problem name"
-
-# Use correct slug from list
-algo-trainer list | grep -i "two sum"
+# Find the problem by a part of its title
+algo-trainer list -s "two sum"
 # Shows: 1    easy    Two Sum
+
 algo-trainer challenge two-sum  # Use lowercase with hyphens
 ```
 
@@ -791,12 +791,20 @@ algo-trainer complete --help
 algo-trainer list --help
 algo-trainer progress --help
 algo-trainer config --help
+algo-trainer init --help
+algo-trainer run --help
+algo-trainer completions --help
+
+# The same text, with the command `help`
+algo-trainer help challenge
 ```
+
+The help goes to standard output, so you can search it: `algo-trainer list --help | grep tag`.
 
 **Check version:**
 
 ```sh
-algo-trainer --version
+algo-trainer --version  # or -V
 ```
 
 **Report issues:**
@@ -818,7 +826,9 @@ algo-trainer --version
 | `algo-trainer complete`  | Mark as complete     | `algo-trainer complete two-sum`           |
 | `algo-trainer list`      | Browse problems      | `algo-trainer list -d easy -t array`      |
 | `algo-trainer progress`  | View stats           | `algo-trainer progress --detailed`        |
-| `algo-trainer config`    | Manage settings      | `algo-trainer config set language cpp` |
+| `algo-trainer config`    | Manage settings      | `algo-trainer config set language cpp`    |
+| `algo-trainer run`       | Run your solution    | `algo-trainer run two-sum`                |
+| `algo-trainer completions` | Print a completion script | `algo-trainer completions zsh`     |
 
 ### Useful Flags
 
@@ -831,7 +841,14 @@ algo-trainer --version
 | `--force`          | Force overwrite      | challenge, init          |
 | `--json`           | JSON output          | list, progress, config   |
 | `--verbose`        | Detailed output      | list, global             |
-| `--help`           | Show help            | all commands             |
+| `-h, --help`       | Show help            | all commands             |
+| `-V, --version`    | Show the version     | all commands             |
+
+An error in the command line ends with exit code 2 and changes nothing. That includes:
+
+- an unknown flag, and an argument too many: `algo-trainer list extra`
+- a value on a flag that takes none: `--json=false`. Leave the flag out instead
+- the positive form of `--no-color`, `--no-emoji`, `--no-build` or `--no-diff`: there is no `--color`
 
 ### File Locations
 

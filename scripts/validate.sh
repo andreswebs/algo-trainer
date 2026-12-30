@@ -4,5 +4,7 @@ set -o errexit
 set -o nounset
 set -o pipefail
 
-bun run verify
-bun run build
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+cargo test
+cargo build --release

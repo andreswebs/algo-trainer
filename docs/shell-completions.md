@@ -1,236 +1,103 @@
 # Shell Completions
 
-Algo Trainer provides shell completion scripts for popular shells, enabling tab completion for commands, flags, and values.
+`algo-trainer completions <shell>` prints a script that lets your shell complete commands and flags when you press Tab. It supports `bash`, `zsh` and `fish`.
 
-## Supported Shells
+The script completes:
 
-- Zsh
-- Bash
-- Fish
+- the commands, with their descriptions in zsh and fish
+- the flags of each command
+- the values of `--difficulty`
+- in bash and zsh, the shells that `completions` takes
 
-## Features
+It does not complete the slugs of problems, languages, or the settings of `config`.
 
-- Command completion for all CLI commands (challenge, complete, config, hint, init, list, progress, run)
-- Flag completion with descriptions
-- Config subcommand completion
-- Difficulty and language option completion with predefined values
-- Help flag completion for each command
+## Zsh
 
-## Zsh Installation
-
-### Method 1: Manual Installation (Recommended)
-
-1. Copy the completion script to a directory in your `$fpath`:
-
-   ```sh
-   # Create a completions directory if it doesn't exist
-   mkdir -p ~/.zsh/completions
-
-   # Copy the completion script
-   cp completions/_algo-trainer ~/.zsh/completions/
-
-   # Add the directory to your fpath in ~/.zshrc (if not already added)
-   echo 'fpath=(~/.zsh/completions $fpath)' >> ~/.zshrc
-
-   # Initialize completions (if not already done)
-   echo 'autoload -Uz compinit && compinit' >> ~/.zshrc
-   ```
-
-2. Restart your shell or reload your configuration:
-
-   ```sh
-   source ~/.zshrc
-   ```
-
-### Method 2: Using a Plugin Manager
-
-#### Oh My Zsh
+Write the script to a directory in your `fpath`, under the name `_algo-trainer`:
 
 ```sh
-# Copy to Oh My Zsh completions directory
-cp completions/_algo-trainer ~/.oh-my-zsh/completions/
-
-# Reload your shell
-source ~/.zshrc
+mkdir -p ~/.zsh/completions
+algo-trainer completions zsh > ~/.zsh/completions/_algo-trainer
 ```
 
-#### Zinit
-
-Add to your `.zshrc`:
+If the directory is new, add these lines to `~/.zshrc`. If your `~/.zshrc` calls `compinit` already, for example through Oh My Zsh, put only the first line there, above that call:
 
 ```sh
-zinit ice as"completion"
-zinit snippet /path/to/algo-trainer/completions/_algo-trainer
+fpath=(~/.zsh/completions $fpath)
+autoload -Uz compinit && compinit
 ```
 
-#### Antigen
+Then start a new shell.
 
-Add to your `.zshrc`:
+## Bash
 
-```sh
-antigen bundle /path/to/algo-trainer/completions
-```
-
-### Method 3: System-wide Installation (Requires sudo)
+Write the script to the directory where the `bash-completion` package looks for the scripts of a user:
 
 ```sh
-# Copy to system completions directory
-sudo cp completions/_algo-trainer /usr/local/share/zsh/site-functions/
-
-# Rebuild completion cache
-rm -f ~/.zcompdump
-exec zsh
-```
-
-## Bash Shell
-
-### Installation
-
-#### Bash
-
-**Option 1: User installation (recommended)**
-
-Add the following line to your `~/.bashrc` or `~/.bash_profile`:
-
-```sh
-source /path/to/algo-trainer/completions/algo-trainer.bash
-```
-
-Then reload your shell configuration:
-
-```sh
-source ~/.bashrc
-```
-
-**Option 2: System-wide installation**
-
-Copy the completion script to your system's bash completion directory:
-
-```sh
-# On most Linux systems
-sudo cp completions/algo-trainer.bash /etc/bash_completion.d/algo-trainer
-
-# On macOS with bash-completion installed via Homebrew
-cp completions/algo-trainer.bash $(brew --prefix)/etc/bash_completion.d/algo-trainer
-
-# Or to user's local completion directory
 mkdir -p ~/.local/share/bash-completion/completions
-cp completions/algo-trainer.bash ~/.local/share/bash-completion/completions/algo-trainer
+algo-trainer completions bash > ~/.local/share/bash-completion/completions/algo-trainer
 ```
 
-## Fish Shell
-
-### Fish Installation
-
-#### Option 1: Copy to Fish completions directory
+Without that package, add this line to `~/.bashrc` instead. On macOS, add it to `~/.bash_profile`:
 
 ```sh
-cp completions/algo-trainer.fish ~/.config/fish/completions/
+eval "$(algo-trainer completions bash)"
 ```
 
-#### Option 2: Add to fish_complete_path
+Then start a new shell.
 
-Add the completions directory to your Fish configuration:
+## Fish
 
 ```sh
-set -g fish_complete_path $fish_complete_path /path/to/algo-trainer/completions
+mkdir -p ~/.config/fish/completions
+algo-trainer completions fish > ~/.config/fish/completions/algo-trainer.fish
 ```
+
+Fish loads the file by itself.
+
+## After an update
+
+The script does not change when you update the program. Run the command for your shell again, to complete new commands and flags. The `eval` line for bash needs nothing.
 
 ## Troubleshooting
 
-### Completions Not Working
+### Nothing is completed
 
-1. **Check if completions are enabled:**
+1. Check that the shell finds the program:
 
    ```sh
-   echo $fpath
-   # Should include the directory where _algo-trainer is located
+   command -v algo-trainer
    ```
 
-2. **Rebuild completion cache:**
+2. In zsh, check that the directory is in `fpath`, then delete the cache and start a new shell:
 
    ```sh
+   print -l $fpath | grep completions
    rm -f ~/.zcompdump
-   compinit
+   exec zsh
    ```
 
-3. **Verify the completion file is in the right place:**
+3. In bash, check that the script is loaded. This prints a line that starts with `complete` after you have pressed Tab once:
 
    ```sh
-   # Should show the path to _algo-trainer
-   whence -v _algo-trainer
+   complete -p algo-trainer
    ```
 
-4. **Check for syntax errors:**
+4. In fish, ask for the completions directly:
 
    ```sh
-   zsh -n completions/_algo-trainer
-   # Should not show any errors
+   complete -C "algo-trainer " | grep challenge
    ```
 
-For Fish:
+### Old options are shown
 
-1. Make sure Fish is restarted or run `source ~/.config/fish/config.fish`
-2. Verify the completion file is in the correct location: `ls ~/.config/fish/completions/algo-trainer.fish`
-3. Test if Fish can find the completions: `complete -C"algo-trainer " | grep challenge`
-
-### Completions Are Slow
-
-If completions are slow, you might want to enable completion caching:
-
-```sh
-# Add to ~/.zshrc
-zstyle ':completion:*' use-cache on
-zstyle ':completion:*' cache-path ~/.zsh/cache
-```
-
-### Completions Show Wrong Options
-
-Make sure you're using the latest version of the completion script:
-
-```sh
-# Re-copy the completion script
-cp completions/_algo-trainer ~/.zsh/completions/
-
-# Rebuild cache
-rm -f ~/.zcompdump
-compinit
-```
+Write the script again, as in [After an update](#after-an-update). In zsh, delete `~/.zcompdump` as well.
 
 ## Development
 
-If you're developing the completion script:
-
-1. Make changes to `completions/_algo-trainer`
-2. Test without restarting your shell:
-
-   ```sh
-   # Reload the completion
-   unfunction _algo-trainer
-   autoload -U _algo-trainer
-   ```
-
-3. Test the completion:
-
-   ```sh
-   algo-trainer <TAB>
-   ```
-
-## Contributing
-
-Found a bug or want to add completion for a new command? Contributions are welcome! Please:
-
-1. Test your changes thoroughly
-2. Ensure the script has no syntax errors: `zsh -n completions/_algo-trainer`
-3. Document any new completions
-4. Submit a pull request
+There is no completion file in the repository. The program generates the scripts from the definitions of its flags in `crates/algo-trainer/src/cli/args.rs`, so a new command or flag is completed without more work.
 
 ## See Also
 
 - [Environment Variables](./environment-variables.md) - Configuration via environment variables
 - [Interactive Prompts](./interactive-prompts.md) - Interactive command prompts
-  Algo Trainer provides shell completion scripts to enhance your command-line experience with auto-completion for commands, subcommands, and options.
-
-## Updating completions
-
-If you update the Algo Trainer CLI, you may need to reinstall the completion scripts to get the latest commands and options.

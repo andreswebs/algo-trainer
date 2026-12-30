@@ -10,44 +10,6 @@ on:
       - main
 
 jobs:
-  check:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-
-      - uses: oven-sh/setup-bun@v2
-
-      - name: Install dependencies
-        run: bun ci
-
-      - name: Type check
-        run: bun run typecheck
-
-      - name: Format and lint
-        run: bunx biome ci --error-on-warnings
-
-      - name: Dead code
-        run: bun run dead-code
-
-      - name: Test
-        run: bun test
-
-      - name: Generated problem data is current
-        run: |
-          bun run generate-problems
-          git diff --exit-code -- src/data/problems.generated.ts
-
-      - name: Golden files are current
-        run: |
-          bun run generate-golden
-          git diff --exit-code -- test/golden
-
-      - name: Build
-        run: bun run build
-
-      - name: Smoke test the binary
-        run: ./scripts/smoke.sh "${GITHUB_WORKSPACE}/bin/algo-trainer"
-
   rust:
     runs-on: ubuntu-latest
     steps:
@@ -64,20 +26,6 @@ jobs:
 
       - name: Build
         run: cargo build --release
-
-      - uses: oven-sh/setup-bun@v2
-
-      - name: Install dependencies
-        run: bun ci
-
-      - name: Cases
-        env:
-          AT_TEST_RUST: '1'
-          AT_TEST_BINARY: ${{ github.workspace }}/target/release/algo-trainer
-        run: bun test test/cases.test.ts
-
-      - name: Version
-        run: ./target/release/algo-trainer --version | grep -F 'v0.0.1'
 
       - name: Smoke test
         run: ./scripts/smoke.sh "${GITHUB_WORKSPACE}/target/release/algo-trainer"

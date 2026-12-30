@@ -1,0 +1,12 @@
+{
+  "language": "cpp",
+  "workspace": "",
+  "companies": [],
+  "preferences": {
+    "verbosity": "verbose",
+    "templateStyle": "documented",
+    "useEmoji": true,
+    "useColors": true
+  },
+  "version": "0.1.0"
+}

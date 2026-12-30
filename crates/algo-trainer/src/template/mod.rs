@@ -220,7 +220,7 @@ mod tests {
     fn assert_golden(problem: &Problem, style: TemplateStyle) {
         let templates = templates(problem, style);
         let golden = Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../test/golden")
+            .join("tests/golden")
             .join(style.name())
             .join(&problem.slug);
         for (file, content) in [

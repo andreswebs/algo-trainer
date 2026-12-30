@@ -19,7 +19,7 @@ function fail() {
 }
 
 function default_version() {
-    sed -n "s/^export const VERSION = '\(.*\)';$/\1/p" "${SCRIPT_DIR}/../src/version.ts"
+    sed -n 's/^version = "\(.*\)"$/\1/p' "${SCRIPT_DIR}/../Cargo.toml"
 }
 
 # A developer's AT_* variables override the workspace and language, and the real XDG

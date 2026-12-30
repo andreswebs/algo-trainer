@@ -6,15 +6,21 @@ A CLI tool for practicing algorithmic problems offline. Work through coding chal
 
 ## Installation
 
-Requires [Bun](https://bun.sh/) 1.4.3 or later. There is no published package; build the binary from source:
+Build the program from source. These steps are temporary, until there are releases with prebuilt binaries.
 
-```sh
-git clone https://github.com/andreswebs/algo-trainer.git
-cd algo-trainer
-bun install
-bun run build
-cp ./bin/algo-trainer ~/.local/bin # or somewhere else in your PATH
-```
+1. Install the [Rust toolchain](https://rustup.rs/). `rustup` then picks the version that `rust-toolchain.toml` names.
+2. Build the program and copy it to a directory on your `PATH`:
+
+   ```sh
+   git clone https://github.com/andreswebs/algo-trainer.git
+   cd algo-trainer
+   cargo build --release
+   cp ./target/release/algo-trainer ~/.local/bin # or somewhere else in your PATH
+   ```
+
+To build and run your solutions, `algo-trainer run` needs `cmake` and a C++ compiler.
+
+For completion in your shell, see [Shell Completions](docs/shell-completions.md).
 
 ## Usage
 
@@ -74,29 +80,23 @@ The only available language is `cpp` (C++), which is also the default.
 
 ## Development
 
-Install dependencies:
+Check the format, lint, and run the tests (run this before and after every change):
 
 ```sh
-bun install
-```
-
-Type check, check formatting and lint, look for unused code, and run the tests (run this before and after every change):
-
-```sh
-bun run verify
+cargo fmt --check
+cargo clippy --all-targets -- -D warnings
+cargo test
 ```
 
 Other commands:
 
 ```sh
-bun run dev                # run the CLI in watch mode
-bun test                   # run the tests
-bun run test:watch         # run the tests in watch mode
-bun run format             # format with Biome
-bun run lint:fix           # apply Biome lint fixes
-bun run generate-problems  # regenerate src/data/problems.generated.ts
-bun run build              # build bin/algo-trainer
-./scripts/smoke.sh "${PWD}/bin/algo-trainer"  # smoke test the built binary
+cargo run -- list                # run the program from the source
+cargo test --test cases hint     # run the cases with "hint" in their name
+cargo build --release            # build target/release/algo-trainer
+./scripts/validate.sh            # the three checks above and a release build
+./scripts/fix.sh                 # apply lint fixes, format, and build
+./scripts/smoke.sh "${PWD}/target/release/algo-trainer"  # smoke test the built binary
 ```
 
 ## Authors

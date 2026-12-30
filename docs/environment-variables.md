@@ -1,6 +1,6 @@
 # Environment Variable Configuration Guide
 
-This document describes the environment variable support for Algo Trainer CLI (CLI-003).
+This document describes the environment variable support for Algo Trainer CLI.
 
 ## Overview
 
@@ -72,6 +72,21 @@ export AT_TEMPLATE_STYLE=minimal
 algo-trainer challenge two-sum
 ```
 
+### Output Settings
+
+**Type:** Boolean\
+**Valid values:** `1`, `0`, `true`, `false`, `yes`, `no`\
+**Default:** none, the configuration file decides
+
+| Variable      | Effect when true                                                        |
+| ------------- | ----------------------------------------------------------------------- |
+| `AT_VERBOSE`  | Shows more messages. It wins over `AT_QUIET`, with a warning             |
+| `AT_QUIET`    | Suppresses non-essential messages                                       |
+| `AT_NO_COLOR` | Prints without colors                                                   |
+| `AT_NO_EMOJI` | Prints without emoji                                                    |
+
+The flags `--verbose`, `--quiet`, `--no-color` and `--no-emoji` do the same for a single command. Only the flag `--verbose` adds descriptions to `list`.
+
 ### Random Pick
 
 #### `AT_SEED`
@@ -136,11 +151,11 @@ algo-trainer challenge two-sum
 To test environment variable configuration:
 
 ```sh
-bun test test/cases.test.ts -t env
+cargo test --test cases env
 ```
 
 ## Implementation Details
 
-- **Module:** `src/config/env.ts`
-- **Integration:** `src/config/manager.ts`
-- **Tests:** `test/config/env.test.ts`, and the cases under `test/cases/` with `env` in their name
+- **Module:** `crates/algo-trainer/src/config/env.rs`
+- **Integration:** `crates/algo-trainer/src/config/mod.rs`
+- **Tests:** in the module itself, and the cases under `crates/algo-trainer/tests/cases/` with `env` in their name

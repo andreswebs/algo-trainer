@@ -1,7 +1,0 @@
-{
-  "$schema": "https://unpkg.com/fallow/schema.json",
-  "entry": ["src/main.ts", "scripts/**/*.ts"],
-  "rules": {
-    "unused-class-member": "error"
-  }
-}

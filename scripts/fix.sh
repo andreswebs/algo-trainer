@@ -4,6 +4,6 @@ set -o errexit
 set -o nounset
 set -o pipefail
 
-bun run format
-bun run lint:fix
-bun run build
+cargo clippy --all-targets --fix --allow-dirty --allow-staged
+cargo fmt
+cargo build --release

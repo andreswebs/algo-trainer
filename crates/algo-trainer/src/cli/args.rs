@@ -434,14 +434,11 @@ mod tests {
             assert_eq!((error.kind(), error.exit_code()), (kind, 0), "{args:?}");
         }
         let version = |args: &[&str]| parse(args).unwrap_err().to_string();
-        assert_eq!(version(&["-V"]), "Algo Trainer v0.0.1\n");
+        let expected = concat!("Algo Trainer v", env!("CARGO_PKG_VERSION"), "\n");
+        assert_eq!(version(&["-V"]), expected);
         for command in Cli::command().get_subcommands() {
             let name = command.get_name();
-            assert_eq!(
-                version(&[name, "--version"]),
-                "Algo Trainer v0.0.1\n",
-                "{name}"
-            );
+            assert_eq!(version(&[name, "--version"]), expected, "{name}");
         }
     }
 

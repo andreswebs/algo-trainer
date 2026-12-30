@@ -15,7 +15,7 @@ use algo_trainer::workspace::{Layout, Overwrite, scaffold};
 use problem_model::LanguageId;
 
 const REPOSITORY: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
-const GOLDEN_DIR: &str = "test/golden";
+const GOLDEN_DIR: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/golden");
 const GENERATION_TIME: &str = "2026-01-01T00:00:00Z";
 
 /// The same for every problem, so it is not kept with the golden files.
@@ -37,11 +37,11 @@ fn every_problem_directory_is_as_its_golden_files() {
         assert_eq!(*content, source, "{}", file.display());
     }
 
-    let golden_dir = repository.join(GOLDEN_DIR);
+    let golden_dir = Path::new(GOLDEN_DIR);
     if env::var_os("AT_GOLDEN_UPDATE").is_some_and(|value| value == "1") {
-        update(&golden_dir, &generated);
+        update(golden_dir, &generated);
     }
-    let golden = read_tree(&golden_dir);
+    let golden = read_tree(golden_dir);
 
     let names = |tree: &Tree| tree.keys().cloned().collect::<Vec<_>>();
     assert_eq!(names(&generated), names(&golden));

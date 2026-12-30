@@ -1,12 +1,12 @@
 # Interactive Prompts
 
-The CLI now supports interactive prompts for missing required arguments. This improves the user experience by guiding users through the process instead of requiring them to remember all command options.
+When an argument is missing, some commands ask for it, so you need not remember every option.
 
 ## Features
 
 ### Automatic Detection
 
-The CLI automatically detects whether it's running in an interactive terminal or a non-interactive environment (CI, pipelines, etc.). In non-interactive environments, default values are used automatically.
+The CLI automatically detects whether it's running in an interactive terminal or a non-interactive environment (CI, pipelines, etc.). In a non-interactive environment it asks for no missing argument.
 
 ### Smart Prompts
 
@@ -55,11 +55,10 @@ algo-trainer complete
 
 In CI/CD pipelines or when stdin is not a TTY, the CLI:
 
-- Uses default values for all prompts
-- Never blocks waiting for user input
-- Returns `null` for prompts without defaults
-
-This ensures your automation scripts work reliably.
+- `challenge` without a difficulty picks among the problems of all difficulties
+- `complete` without a slug takes the problem in progress when there is only one. With several, it ends with exit code 2
+- `complete` asks for no notes. Give them with `--notes`
+- `challenge` for a problem that already exists reads the answer to the overwrite question from the input. At the end of the input it changes nothing and ends with exit code 0. Use `--force` to overwrite
 
 ## Examples
 
@@ -69,9 +68,9 @@ This ensures your automation scripts work reliably.
 $ algo-trainer challenge
 Select difficulty level:
   1. easy
-  2. medium (default)
+  2. medium
   3. hard
-Enter number or name [medium]: 1
+Enter number or name: 1
 Selected difficulty: easy
 
 ✅ Started challenge: Two Sum
@@ -84,10 +83,10 @@ $ algo-trainer complete
 Select problem to complete:
   1. two-sum
   2. add-two-numbers
-  3. longest-substring
+  3. longest-substring-without-repeating-characters
 Enter number or name: 1
 
-Add completion notes (optional): Great problem for hash tables!
+Add completion notes (optional):: Great problem for hash tables!
 ℹ️  Notes added to NOTES.md
 ℹ️  Archiving problem: two-sum
 ✅ Completed and archived: two-sum
@@ -98,33 +97,21 @@ Add completion notes (optional): Great problem for hash tables!
 
 ### API Reference
 
-All prompt functions are available from `src/cli/prompts.ts`:
+The prompts are in `crates/algo-trainer/src/cli/prompt.rs`. Each takes the reader and the output of the `Context` that every command receives:
 
-```typescript
-import {
-  isInteractive,
-  promptDifficulty,
-  promptSelect,
-  promptText,
-} from './cli/prompts.ts';
+```rust
+// Ask only a person at a terminal
+if ctx.interactive {
+    // A text, or nothing at the end of the input
+    let name = prompt::text(&mut *ctx.input, &mut ctx.output, "Enter your name");
 
-// `ctx` is the Context that every command receives
+    // The index of the chosen option, or nothing at the end of the input
+    let styles = ["minimal", "documented", "comprehensive"];
+    let style = prompt::select(&mut *ctx.input, &mut ctx.output, "Choose template style:", &styles);
 
-// Check if terminal is interactive
-if (isInteractive()) {
-  const name = await promptText(ctx.input, 'Enter your name:');
+    // Yes or no. Every answer but `y` and `yes` is a no
+    let sure = prompt::confirm(&mut *ctx.input, &mut ctx.output, "Overwrite?");
 }
-
-// Select from options
-const style = await promptSelect(
-  ctx.input,
-  'Choose template style:',
-  ['minimal', 'documented', 'comprehensive'],
-  { defaultValue: 'documented' },
-);
-
-// Specialized prompts
-const difficulty = await promptDifficulty(ctx.input, 'medium');
 ```
 
 ### Integration Pattern
@@ -134,7 +121,7 @@ Commands follow this pattern for integrating prompts:
 1. Parse command-line arguments
 2. Check if required values are missing
 3. Prompt for missing values if interactive
-4. Use defaults in non-interactive mode
+4. Go on without them, or fail, when not interactive
 5. Validate all values
 6. Execute command
 

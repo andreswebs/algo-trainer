@@ -1,4 +1,4 @@
-//! Runs the cases of `test/cases/`, described in the `README.md` there. Each case is one test.
+//! Runs the cases of `tests/cases/`, described in the `README.md` there. Each case is one test.
 //!
 //! `cargo test --test cases hint` runs the cases with `hint` in their name. `AT_CASES_UPDATE=1`
 //! records the actual output as the expected one.
@@ -23,9 +23,7 @@ use std::{env, thread};
 
 use serde::Deserialize;
 
-const REPOSITORY: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
-const CASES_DIR: &str = "test/cases";
-const CASE_CHANGES: &str = "docs/specs/rs-migration/case-changes.md";
+const CASES_DIR: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/cases");
 /// Stands for the temporary directory of the case.
 const TMP: &str = "<TMP>";
 
@@ -114,28 +112,19 @@ fn main() -> ExitCode {
     let is_chosen = |name: &str| {
         filters.is_empty() || filters.iter().any(|filter| name.contains(filter.as_str()))
     };
-    let repository = Path::new(REPOSITORY);
-    let cases = repository.join(CASES_DIR);
+    let cases = Path::new(CASES_DIR);
 
-    let names = match case_names(&cases) {
+    let names = match case_names(cases) {
         Ok(names) => names,
         Err(error) => {
             println!("{error}");
             return ExitCode::FAILURE;
         }
     };
-    let mut failures = Vec::new();
-    let lists = "lists";
-    if is_chosen(lists)
-        && let Err(error) = check_lists(repository, &names)
-    {
-        failures.push((lists.to_owned(), error));
-    }
-
     let chosen: Vec<_> = names.iter().filter(|name| is_chosen(name)).collect();
     let next = AtomicUsize::new(0);
     let skipped = Mutex::new(Vec::new());
-    let failed = Mutex::new(&mut failures);
+    let failed = Mutex::new(Vec::new());
     thread::scope(|scope| {
         for _ in 0..thread::available_parallelism().map_or(4, usize::from) {
             scope.spawn(|| {
@@ -151,6 +140,7 @@ fn main() -> ExitCode {
     });
 
     let skipped = skipped.into_inner().unwrap();
+    let failures = failed.into_inner().unwrap();
     for (name, tool) in &skipped {
         println!("{name}: skipped, {tool} is not installed");
     }
@@ -180,30 +170,6 @@ fn case_names(cases: &Path) -> Outcome<BTreeSet<String>> {
         }
     }
     Ok(names)
-}
-
-/// Every case that expects the output of the Rust program alone has a reason in `CASE_CHANGES`.
-fn check_lists(repository: &Path, names: &BTreeSet<String>) -> Outcome {
-    let listed = read(&repository.join(CASES_DIR).join("rust-only.txt"))?;
-    let listed: BTreeSet<_> = listed.lines().filter(|line| !line.is_empty()).collect();
-    let table = read(&repository.join(CASE_CHANGES))?;
-    let explained: BTreeSet<_> = table
-        .lines()
-        .filter_map(|line| line.strip_prefix("| `")?.split('`').next())
-        .collect();
-    let unknown: Vec<_> = listed
-        .iter()
-        .filter(|name| !names.contains(**name))
-        .collect();
-    let different: Vec<_> = listed.symmetric_difference(&explained).collect();
-    if unknown.is_empty() && different.is_empty() {
-        Ok(())
-    } else {
-        Err(format!(
-            "rust-only.txt names cases that do not exist: {unknown:?}\n\
-             only in one of rust-only.txt and {CASE_CHANGES}: {different:?}"
-        ))
-    }
 }
 
 /// Runs one case, or gives the program that it needs and that is not installed.
