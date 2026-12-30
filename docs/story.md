@@ -16,4 +16,6 @@ I had already been planning each major sub-system before implementing it, using 
 
 By January 17, the agent had completed 46 issues this way, but orchestrating the multiple PRs turned out to be as boring as the previous approach, so I stopped there and finished the remaining tasks working synchronously with Cursor over the next few days.
 
-Fast forward to October 2026. I had only touched the project occasionally since January - added some shell tests and a run command to build and run C++ solutions. By then `Claude Opus 5.5` was out, and Deno announced it was being bought by Cloudflare and the runtime would only be maintained by another six months. So I used `Opus 5.5` and Claude Code to migrate the project from Deno to Bun, which took only a day to complete. Later, in December, I added various fixes, cleaned up the code a bit, and added a full curriculum.
+Fast forward to October 2026. I had only touched the project occasionally since January - added some shell tests and a run command to build and run C++ solutions. By then `Claude Opus 5.5` was out, and Deno announced it was being bought by Cloudflare and the runtime would only be maintained by another six months. So I used `Opus 5.5` and Claude Code to migrate the project from Deno to Bun, which took only a day to complete.
+
+Fast forward again, to December 30: added various fixes, cleaned up the code a bit, added a full curriculum... and rewrote it in Rust. The rest is history.
