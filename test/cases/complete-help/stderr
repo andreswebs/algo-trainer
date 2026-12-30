@@ -7,7 +7,7 @@ USAGE:
     algo-trainer complete
 
 OPTIONS:
-    -n, --notes <text>      Add completion notes
+    -n, --notes <text>      Add notes to NOTES.md of the problem
     -l, --language <lang>   Language of the solution to complete (default: configured language)
     --no-archive            Keep files in current (don't move)
     -h, --help              Show this help message

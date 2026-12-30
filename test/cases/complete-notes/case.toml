@@ -1,5 +1,9 @@
+# The note moves to the archive with the problem.
 args = ["complete", "two-sum", "--notes", "used a hash map"]
 exit_code = 0
+
+[env]
+SOURCE_DATE_EPOCH = "1767225600"
 
 [[setup]]
 args = ["init"]

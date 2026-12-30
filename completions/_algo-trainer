@@ -97,7 +97,7 @@ _algo-trainer_challenge() {
 _algo-trainer_complete() {
   _arguments \
     '1:problem slug:' \
-    '(-n --notes)'{-n,--notes}'[Add completion notes]:notes:' \
+    '(-n --notes)'{-n,--notes}'[Add notes to NOTES.md of the problem]:notes:' \
     '(-l --language)'{-l,--language}'[Language of the solution to complete]:language:(cpp)' \
     '--no-archive[Keep files in current (do not move)]' \
     '(-h --help)'{-h,--help}'[Show help message]'

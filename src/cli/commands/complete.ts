@@ -25,6 +25,8 @@ import { archiveProblem } from '../../workspace/archive.ts';
 import { readFolderLanguage, unsupportedFolderError } from '../../workspace/folder-language.ts';
 import { problemExists } from '../../workspace/generation.ts';
 import { getWorkspaceStructure } from '../../workspace/manager.ts';
+import { appendNotes } from '../../workspace/notes.ts';
+import { WORKSPACE_RULES } from '../../workspace/types.ts';
 import { ExitCode } from '../exit-codes.ts';
 import { promptSelect, promptText } from '../prompts.ts';
 import { showCommandHelp } from './help.ts';
@@ -41,7 +43,7 @@ function showHelp(logger: Logger): void {
     description: 'Mark a problem as completed and archive it',
     usage: ['algo-trainer complete <slug>', 'algo-trainer complete'],
     options: [
-      { flags: '-n, --notes <text>', description: 'Add completion notes' },
+      { flags: '-n, --notes <text>', description: 'Add notes to NOTES.md of the problem' },
       {
         flags: '-l, --language <lang>',
         description: 'Language of the solution to complete (default: configured language)',
@@ -206,18 +208,11 @@ async function markCompleted(
 }
 
 /**
- * Emits notes, problem summary, and next-challenge suggestions to stderr.
+ * Emits problem summary and next-challenge suggestions to stderr.
  * Never throws.
  */
-async function emitCompletionSummary(
-  ctx: Context,
-  problemSlug: string,
-  notes: string | undefined,
-): Promise<void> {
+async function emitCompletionSummary(ctx: Context, problemSlug: string): Promise<void> {
   const { logger } = ctx;
-  if (notes) {
-    logger.info(`Notes: ${notes}`);
-  }
 
   try {
     const manager = createProblemManager(ctx);
@@ -271,18 +266,20 @@ export async function completeCommand(args: Args, ctx: Context): Promise<Command
     const problemSlug = await resolveTargetProblem(ctx, options, structure);
     await validateCompletion(problemSlug, structure.root, language);
 
-    let notes = options.notes;
+    let notes = options.notes?.trim();
     if (!notes) {
       const prompted = await promptText(ctx.input, 'Add completion notes (optional):', {
         allowEmpty: true,
       });
-      if (prompted) {
-        notes = prompted;
-      }
+      notes = prompted?.trim();
     }
 
+    if (notes) {
+      await appendNotes(join(structure.problems, problemSlug), notes, ctx.now);
+      logger.info(`Notes added to ${WORKSPACE_RULES.files.notes}`);
+    }
     await markCompleted(ctx, problemSlug, structure.root, language, options.noArchive);
-    await emitCompletionSummary(ctx, problemSlug, notes);
+    await emitCompletionSummary(ctx, problemSlug);
 
     return { success: true, exitCode: ExitCode.SUCCESS };
   } catch (error) {

@@ -1,0 +1,13 @@
+# Without a note there is no file.
+args = ["complete", "two-sum"]
+exit_code = 0
+absent = ["completed/two-sum/NOTES.md"]
+
+[env]
+SOURCE_DATE_EPOCH = "1767225600"
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+args = ["challenge", "two-sum"]

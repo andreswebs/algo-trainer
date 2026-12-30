@@ -183,9 +183,14 @@ When you've solved it:
 # You'll be prompted for notes
 algo-trainer complete two-sum
 
+# Give the notes in the command
+algo-trainer complete two-sum --notes "Used a hash map to get O(n)."
+
 # Complete without archiving
 algo-trainer complete two-sum --no-archive
 ```
+
+Notes are added to the end of `NOTES.md` in the folder of the problem, under a heading with the date. Text that is already in the file stays, so you can also write in it yourself.
 
 ---
 
@@ -360,6 +365,9 @@ ls completed/
 # Review a past solution
 cat completed/two-sum/solution.cpp
 cat completed/two-sum/.problem.json
+
+# Read your notes
+cat completed/two-sum/NOTES.md
 ```
 
 **Metadata includes:**
@@ -367,8 +375,6 @@ cat completed/two-sum/.problem.json
 - Problem ID, slug and language
 - When the files were generated and last changed
 - Hints used
-
-Notes that you give to `complete` are printed but not saved. Keep them in the solution or in the README of the problem.
 
 ---
 

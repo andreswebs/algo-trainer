@@ -18,6 +18,7 @@ This directory is an algo-trainer workspace. The user is here to practice solvin
   - `solution.*` is the user's code, for example `solution.cpp`.
   - `input.txt` and `expected.txt` are the example inputs and outputs.
 - `completed/<slug>/` holds a problem that the user has finished.
+- `NOTES.md`, if a problem has it, holds the user's own notes.
 
 ## Commands
 

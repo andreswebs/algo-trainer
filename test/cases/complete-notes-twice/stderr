@@ -1,0 +1,19 @@
+ℹ️  Notes added to NOTES.md
+✅ Marked as completed: two-sum
+ℹ️  Files kept in current workspace (--no-archive)
+
+Two Sum [EASY]
+ID: 1 | Slug: two-sum
+Tags: array, hash-table
+
+Given an array of integers `nums` and an integer `target`, return indices of the two numbers such th...
+
+Examples: 3
+Hints available: 3
+
+ℹ️  Looking for next challenge...
+ℹ️    - Binary Search (binary-search)
+ℹ️    - Climbing Stairs (climbing-stairs)
+ℹ️    - Contains Duplicate (contains-duplicate)
+ℹ️  
+Start with: algo-trainer challenge binary-search

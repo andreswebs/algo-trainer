@@ -1,0 +1,15 @@
+# Each note has its own heading.
+args = ["complete", "two-sum", "--no-archive", "--notes", "second"]
+exit_code = 0
+
+[env]
+SOURCE_DATE_EPOCH = "1767225600"
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+args = ["challenge", "two-sum"]
+
+[[setup]]
+args = ["complete", "two-sum", "--no-archive", "--notes", "first"]

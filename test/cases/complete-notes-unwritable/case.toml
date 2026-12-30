@@ -1,0 +1,21 @@
+# The problem is not archived when its note cannot be saved.
+args = ["complete", "two-sum", "--notes", "lost"]
+exit_code = 4
+absent = ["completed/two-sum"]
+
+[env]
+SOURCE_DATE_EPOCH = "1767225600"
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+args = ["challenge", "two-sum"]
+
+[[setup]]
+file = "problems/two-sum/NOTES.md"
+content = "Mine\n"
+
+[[setup]]
+chmod = "problems/two-sum/NOTES.md"
+mode = "444"

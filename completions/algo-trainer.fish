@@ -38,7 +38,7 @@ complete -c algo-trainer -n '__fish_seen_subcommand_from challenge' -l seed -d '
 complete -c algo-trainer -n '__fish_seen_subcommand_from challenge' -s h -l help -d 'Show help message'
 
 # complete command options
-complete -c algo-trainer -n '__fish_seen_subcommand_from complete' -s n -l notes -d 'Add completion notes' -r
+complete -c algo-trainer -n '__fish_seen_subcommand_from complete' -s n -l notes -d 'Add notes to NOTES.md of the problem' -r
 complete -c algo-trainer -n '__fish_seen_subcommand_from complete' -s l -l language -d 'Language of the solution to complete' -x -a 'cpp'
 complete -c algo-trainer -n '__fish_seen_subcommand_from complete' -l no-archive -d 'Keep files in current workspace'
 complete -c algo-trainer -n '__fish_seen_subcommand_from complete' -s h -l help -d 'Show help message'

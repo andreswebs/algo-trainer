@@ -1,0 +1,16 @@
+# Text that the user wrote stays, also without a newline at its end.
+args = ["complete", "two-sum", "--notes", "used a hash map"]
+exit_code = 0
+
+[env]
+SOURCE_DATE_EPOCH = "1767225600"
+
+[[setup]]
+args = ["init"]
+
+[[setup]]
+args = ["challenge", "two-sum"]
+
+[[setup]]
+file = "problems/two-sum/NOTES.md"
+content = "My own text"
